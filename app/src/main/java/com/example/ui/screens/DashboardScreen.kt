@@ -1,10 +1,8 @@
 package com.example.ui.screens
 
 import android.app.Activity
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +17,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.ArrowBackIosNew
-import androidx.compose.material.icons.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.AssignmentTurnedIn
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CardGiftcard
@@ -35,24 +32,18 @@ import androidx.compose.material.icons.filled.MoreTime
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PersonRemove
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,57 +55,36 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import com.example.data.model.EmployeeEntity
 import com.example.ui.components.AppCard
-import com.example.ui.components.AttendanceRingGauge
 import com.example.ui.components.DayOfWeekAbsenteeismChart
-import com.example.ui.components.EmptyState
-import com.example.ui.components.KpiTile
-import com.example.ui.components.NotificationCenterDialog
-import com.example.ui.components.PillButton
-import com.example.ui.components.ReferralDialog
 import com.example.ui.components.DepartmentAttendanceBar
+import com.example.ui.components.EmptyState
+import com.example.ui.components.HeaderIconButton
+import com.example.ui.components.KeyValueRow
+import com.example.ui.components.KpiTile
 import com.example.ui.components.MonthlyAttendanceTrendChart
+import com.example.ui.components.NotificationCenterDialog
+import com.example.ui.components.ReferralDialog
 import com.example.ui.components.SalaryPaymentStatusCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.ShimmerCardSkeleton
 import com.example.ui.components.StatusPill
-import com.example.ui.components.SummaryStatCard
-import com.example.ui.theme.AccentAmber
 import com.example.ui.theme.CardShape
 import com.example.ui.theme.HeroCardShape
 import com.example.ui.theme.LocalAppColors
-import com.example.ui.theme.OnPrimaryContainerSleek
-import com.example.ui.theme.OutlineSleek
-import com.example.ui.theme.OutlineVariantSleek
-import com.example.ui.theme.PillShape
-import com.example.ui.theme.PrimaryContainerSleek
-import com.example.ui.theme.PrimarySleek
-import com.example.ui.theme.PrimarySleekDark
-import com.example.ui.theme.StatusAbsentBg
-import com.example.ui.theme.StatusAbsentBorder
-import com.example.ui.theme.StatusAbsentFg
-import com.example.ui.theme.StatusEarlyBg
-import com.example.ui.theme.StatusEarlyFg
-import com.example.ui.theme.StatusLateBg
-import com.example.ui.theme.StatusLateFg
-import com.example.ui.theme.StatusLeaveBg
-import com.example.ui.theme.StatusLeaveFg
-import com.example.ui.theme.StatusPresentBg
-import com.example.ui.theme.StatusPresentBorder
-import com.example.ui.theme.StatusPresentFg
-import com.example.ui.theme.SurfaceVariantSleek
-import com.example.ui.theme.TextPrimarySleek
-import com.example.ui.theme.TextSecondarySleek
 import com.example.ui.viewmodel.AppNavTab
 import com.example.ui.viewmodel.AttendanceViewModel
 import com.example.util.NumberFormatUtils
@@ -141,23 +111,24 @@ fun DashboardScreen(
     val isSyncing by viewModel.isSyncingAllData.collectAsStateWithLifecycle()
     val dailyProgress by viewModel.dailyMarkingProgress.collectAsStateWithLifecycle()
     val monthlySummaries by viewModel.monthlySummaries.collectAsStateWithLifecycle()
+    val isPremiumUser by viewModel.isPremiumUser.collectAsStateWithLifecycle()
+    val abonelikDurumu by viewModel.abonelikDurumu.collectAsStateWithLifecycle()
     val isLoadingData = isCheckingUser || isSyncing
     var showReferralDialog by remember { mutableStateOf(false) }
     var showNotificationCenter by remember { mutableStateOf(false) }
 
     val now = System.currentTimeMillis()
-    val isPremiumUser by viewModel.isPremiumUser.collectAsStateWithLifecycle()
-    val abonelikDurumu by viewModel.abonelikDurumu.collectAsStateWithLifecycle()
     val isSubscriptionActive = isPremiumUser || (abonelikDurumu == "Premium") || (userAccount?.isSubscriptionValid(now) == true)
 
-    val appColors = LocalAppColors.current
+    val c = LocalAppColors.current
     val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
     val trLocale = remember { Locale("tr", "TR") }
     val greetingText = remember {
-        val hour = Calendar.getInstance(Locale("tr", "TR")).get(Calendar.HOUR_OF_DAY)
-        when {
-            hour in 5..11 -> "Günaydın"
-            hour in 12..17 -> "İyi günler"
+        val hour = Calendar.getInstance(trLocale).get(Calendar.HOUR_OF_DAY)
+        when (hour) {
+            in 5..11 -> "Günaydın"
+            in 12..17 -> "İyi günler"
             else -> "İyi akşamlar"
         }
     }
@@ -165,1286 +136,483 @@ fun DashboardScreen(
         val raw = userAccount?.displayName?.trim().orEmpty()
         if (raw.isNotBlank()) raw.substringBefore(" ") else "Patron"
     }
+    val isToday = selectedDate == TimeUtils.getTodayDateString()
+    fun go(tab: AppNavTab) {
+        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        viewModel.setTab(tab)
+    }
 
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .testTag("dashboard_screen"),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // 2027 Expressive Greeting Header + Patron Notification Center Bell
-        item {
+        // ---------------------------------------------------------------- Başlık
+        item(key = "header") {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp, start = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(Modifier.weight(1f)) {
                     Text(
                         text = "$greetingText, $operatorFirstName",
                         style = MaterialTheme.typography.headlineLarge,
-                        color = appColors.textPrimary,
+                        color = c.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${TimeUtils.formatDateToDisplay(selectedDate)} • ${settings.companyName}",
+                        text = settings.companyName,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = appColors.textSecondary,
+                        color = c.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                Surface(
-                    shape = CircleShape,
-                    color = appColors.surfaceContainerLow
-                ) {
-                    IconButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            showNotificationCenter = true
-                        },
-                        modifier = Modifier.testTag("dashboard_notification_bell_btn")
-                    ) {
-                        BadgedBox(
-                            badge = {
-                                if (unreadNotificationCount > 0) {
-                                    Badge(
-                                        containerColor = appColors.secondary,
-                                        contentColor = MaterialTheme.colorScheme.onSecondary
-                                    ) {
-                                        Text(
-                                            text = if (unreadNotificationCount > 99) "99+" else unreadNotificationCount.toString(),
-                                            style = MaterialTheme.typography.labelSmall
-                                        )
-                                    }
-                                }
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Notifications,
-                                contentDescription = "Bildirim Merkezi",
-                                tint = appColors.textPrimary
-                            )
-                        }
-                    }
-                }
+                HeaderIconButton(
+                    icon = Icons.Default.Notifications,
+                    contentDescription = if (unreadNotificationCount > 0) "Bildirim Merkezi, $unreadNotificationCount okunmamış" else "Bildirim Merkezi",
+                    badge = unreadNotificationCount > 0,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        showNotificationCenter = true
+                    },
+                    modifier = Modifier.testTag("dashboard_notification_bell_btn")
+                )
             }
         }
 
-        // Upgrade to Full Version / Google Play Purchase Banner (When not fully subscribed)
-        if (!isSubscriptionActive) {
-            item {
-                AppCard(
-                    shape = CardShape,
-                    containerColor = appColors.statusPresentBg,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("dashboard_upgrade_subscription_card"),
-                    contentPadding = PaddingValues(14.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = appColors.tertiary,
-                                modifier = Modifier.size(40.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Default.PlayArrow,
-                                        contentDescription = "Google Play",
-                                        tint = MaterialTheme.colorScheme.onTertiary,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    text = "Tam Sürüme Geç (Google Play)",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = appColors.statusPresentFg
-                                )
-                                Text(
-                                    text = "Kesintisiz kullanım, sınırsız yedekleme ve raporlama",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = appColors.statusPresentFg.copy(alpha = 0.85f)
-                                )
-                            }
+        // ---------------------------------------------------------------- Bugün kartı (tarih + yoklama ilerlemesi)
+        item(key = "today_hero") {
+            val (markedToday, totalActive) = dailyProgress
+            val progress = if (totalActive > 0) markedToday.toFloat() / totalActive else 0f
+            Surface(shape = HeroCardShape, color = c.heroSurface, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { viewModel.goToPreviousDay() }) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Önceki Gün", tint = c.onHeroSurface)
                         }
-
-                        val context = LocalContext.current
-                        Button(
-                            onClick = {
-                                val activity = context as? Activity
-                                viewModel.executeGooglePlayPurchase(activity)
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = appColors.tertiary,
-                                contentColor = MaterialTheme.colorScheme.onTertiary
-                            ),
-                            shape = PillShape,
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                            modifier = Modifier.testTag("dashboard_buy_full_version_btn")
+                        Column(
+                            Modifier.weight(1f).padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Icon(
-                                Icons.Default.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "Satın Al",
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Hero Workspace Quick Actions Card
-        item {
-            AppCard(
-                shape = HeroCardShape,
-                containerColor = PrimaryContainerSleek,
-                contentPadding = PaddingValues(20.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 10.dp)
-                    ) {
-                        Text(
-                            text = settings.companyName,
-                            color = OnPrimaryContainerSleek,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "Tekstil Yoklama & Puantaj Paneli",
-                            color = OnPrimaryContainerSleek.copy(alpha = 0.78f),
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        onClick = { viewModel.openPortalSelection() },
-                        shape = PillShape,
-                        color = appColors.surface,
-                        modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 48.dp)
-                            .testTag("dashboard_portal_button")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.SwapHoriz,
-                                contentDescription = "Rol Değiştir",
-                                tint = PrimarySleek,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(5.dp))
-                            Text(
-                                text = "Portal",
-                                fontSize = 12.sp,
+                                TimeUtils.formatDateToDisplay(selectedDate),
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = TextPrimarySleek,
+                                color = c.onHeroSurface,
                                 maxLines = 1
                             )
-                        }
-                    }
-
-                    Surface(
-                        onClick = { viewModel.startOnboardingTutorial() },
-                        shape = PillShape,
-                        color = appColors.surface,
-                        modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 48.dp)
-                            .testTag("dashboard_tutorial_button")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.RocketLaunch,
-                                contentDescription = "Nasıl Kullanılır?",
-                                tint = PrimarySleek,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(5.dp))
                             Text(
-                                text = "Rehber",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimarySleek,
-                                maxLines = 1
-                            )
-                        }
-                    }
-
-                    Surface(
-                        onClick = { viewModel.setTab(AppNavTab.SETTINGS) },
-                        shape = PillShape,
-                        color = appColors.surface,
-                        modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 48.dp)
-                            .testTag("dashboard_settings_button")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = "Ayarlar",
-                                tint = PrimarySleek,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(5.dp))
-                            Text(
-                                text = "Ayarlar",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimarySleek,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ShiftInfoBadge("Mesai: ${settings.shiftStartTime}-${settings.shiftEndTime}")
-                    ShiftInfoBadge("Mola: ${settings.lunchBreakMinutes} dk")
-                    ShiftInfoBadge("Tol.: ${settings.gracePeriodMinutes} dk")
-                }
-            }
-        }
-
-        // 10 KİŞİ DAVET ET = 3 AY BEDAVA KAMPANYA BANNERI
-        item {
-            AppCard(
-                shape = CardShape,
-                containerColor = appColors.statusLeaveBg,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = appColors.primary,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    Icons.Default.CardGiftcard,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    "10 Davet = 3 Ay Ücretsiz!",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = appColors.statusLeaveFg,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                StatusPill(
-                                    label = "${referralProfile.invitedCount} / 10",
-                                    fgColor = if (referralProfile.isTargetReached()) appColors.statusPresentFg else appColors.primary,
-                                    bgColor = if (referralProfile.isTargetReached()) appColors.statusPresentBg else appColors.primaryContainer
-                                )
-                            }
-                            Text(
-                                if (referralProfile.isTargetReached()) "3 Aylık Ücretsiz Lisansınız Hazır!"
-                                else "Kod: ${referralProfile.referralCode} • Meslektaşını davet et kazan",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = appColors.statusLeaveFg.copy(alpha = 0.85f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Button(
-                        onClick = { showReferralDialog = true },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (referralProfile.isTargetReached() && !referralProfile.rewardClaimed) appColors.tertiary else appColors.primary,
-                            contentColor = if (referralProfile.isTargetReached() && !referralProfile.rewardClaimed) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onPrimary
-                        ),
-                        shape = PillShape,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                        modifier = Modifier.testTag("dashboard_referral_campaign_button")
-                    ) {
-                        Text(
-                            text = if (referralProfile.isTargetReached() && !referralProfile.rewardClaimed) "Ödülü Al" else "Davet Et",
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-        }
-
-        // Date Bar Navigator
-        item {
-            Card(
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.5f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(
-                        onClick = { viewModel.goToPreviousDay() }
-                    ) {
-                        Icon(
-                            Icons.Default.ArrowBackIosNew,
-                            contentDescription = "Önceki Gün",
-                            tint = PrimarySleek,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = 48.dp)
-                            .clickable {
-                                viewModel.setSelectedDate(TimeUtils.getTodayDateString())
-                            }
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Default.Today,
-                                contentDescription = null,
-                                tint = PrimarySleek,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = TimeUtils.formatDateToDisplay(selectedDate),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimarySleek
-                            )
-                        }
-                        if (selectedDate == TimeUtils.getTodayDateString()) {
-                            Text(
-                                text = "BUGÜNÜN YOKLAMASI",
+                                if (isToday) "Bugün" else "Geçmiş / ileri tarih",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = StatusPresentFg,
-                                fontWeight = FontWeight.Bold
+                                color = c.onHeroMuted
                             )
                         }
+                        IconButton(onClick = { viewModel.goToNextDay() }) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Sonraki Gün", tint = c.onHeroSurface)
+                        }
+                    }
+                    if (!isToday) {
+                        TextButton(
+                            onClick = { viewModel.setSelectedDate(TimeUtils.getTodayDateString()) },
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        ) { Text("Bugünün tarihine git", color = c.onHeroSurface, style = MaterialTheme.typography.labelMedium) }
                     }
 
-                    IconButton(
-                        onClick = { viewModel.goToNextDay() }
-                    ) {
-                        Icon(
-                            Icons.Default.ArrowForwardIos,
-                            contentDescription = "Sonraki Gün",
-                            tint = PrimarySleek,
-                            modifier = Modifier.size(16.dp)
+                    Column(Modifier.padding(horizontal = 14.dp)) {
+                        Spacer(Modifier.height(6.dp))
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(
+                                "${stats.presentCount}",
+                                style = MaterialTheme.typography.displayLarge,
+                                color = c.onHeroSurface
+                            )
+                            Text(
+                                " / ${stats.totalEmployees} geldi",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = c.onHeroMuted,
+                                modifier = Modifier.padding(bottom = 6.dp)
+                            )
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                "%${stats.attendanceRate.toInt()}",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = c.onHeroSurface,
+                                modifier = Modifier.padding(bottom = 6.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        LinearProgressIndicator(
+                            progress = { progress.coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                            color = c.onHeroSurface,
+                            trackColor = c.onHeroSurface.copy(alpha = 0.18f),
+                            strokeCap = StrokeCap.Round,
+                            gapSize = 0.dp,
+                            drawStopIndicator = {}
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            if (totalActive == 0) "Henüz aktif personel yok"
+                            else "Yoklama: $markedToday / $totalActive işaretlendi",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.onHeroMuted
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        Button(
+                            onClick = { go(AppNavTab.DAILY_ATTENDANCE) },
+                            colors = ButtonDefaults.buttonColors(containerColor = c.onHeroSurface, contentColor = c.heroSurface),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 50.dp).testTag("start_attendance_btn")
+                        ) {
+                            Icon(Icons.Default.AssignmentTurnedIn, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Günlük Yoklama Al / Düzenle", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "Mesai ${settings.shiftStartTime}–${settings.shiftEndTime}  ·  Mola ${settings.lunchBreakMinutes} dk  ·  Tolerans ${settings.gracePeriodMinutes} dk",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = c.onHeroMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
             }
         }
 
-        // SALARY PAYMENT REMINDER BANNER (1 GÜN ÖNCEDEN VE O GÜN HATIRLATMA)
-        item {
+        // ---------------------------------------------------------------- Hızlı erişim
+        item(key = "quick_actions") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                QuickAction("Portal", Icons.Default.SwapHoriz, Modifier.weight(1f).testTag("dashboard_portal_button")) { viewModel.openPortalSelection() }
+                QuickAction("Rehber", Icons.Default.RocketLaunch, Modifier.weight(1f).testTag("dashboard_tutorial_button")) { viewModel.startOnboardingTutorial() }
+                QuickAction("Davet", Icons.Default.CardGiftcard, Modifier.weight(1f).testTag("dashboard_referral_campaign_button")) { showReferralDialog = true }
+                QuickAction("Ayarlar", Icons.Default.Settings, Modifier.weight(1f).testTag("dashboard_settings_button")) { go(AppNavTab.SETTINGS) }
+            }
+        }
+
+        // ---------------------------------------------------------------- Maaş günü hatırlatması
+        item(key = "salary_reminder") {
             val calendar = remember { Calendar.getInstance(trLocale) }
             val currentDayOfMonth = calendar.get(Calendar.DAY_OF_MONTH)
             val maxDayInMonth = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-
-            val isTodaySalaryDay = settings.salaryPaymentReminderEnabled && (currentDayOfMonth == settings.salaryPaymentDay || (settings.salaryPaymentDay > maxDayInMonth && currentDayOfMonth == maxDayInMonth))
+            val isTodaySalaryDay = settings.salaryPaymentReminderEnabled &&
+                (currentDayOfMonth == settings.salaryPaymentDay || (settings.salaryPaymentDay > maxDayInMonth && currentDayOfMonth == maxDayInMonth))
             val isTomorrowSalaryDay = settings.salaryPaymentReminderEnabled && !isTodaySalaryDay && (
                 (currentDayOfMonth + 1 == settings.salaryPaymentDay) ||
-                (currentDayOfMonth == maxDayInMonth && settings.salaryPaymentDay == 1)
-            )
-
+                    (currentDayOfMonth == maxDayInMonth && settings.salaryPaymentDay == 1)
+                )
             if (isTodaySalaryDay) {
-                AppCard(
-                    shape = CardShape,
-                    containerColor = appColors.statusAbsentBg,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = appColors.statusAbsentFg,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Warning,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "BUGÜN MAAŞ ÖDEME GÜNÜ!",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = appColors.statusAbsentFg
-                            )
-                            Text(
-                                text = "Ayın ${settings.salaryPaymentDay}'i: Personel maaş hakedişlerini kontrol edip ödemeleri tamamlayabilirsiniz.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = appColors.statusAbsentFg.copy(alpha = 0.85f)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Button(
-                            onClick = { viewModel.setTab(AppNavTab.SALARY_REPORT) },
-                            colors = ButtonDefaults.buttonColors(containerColor = appColors.statusAbsentFg, contentColor = Color.White),
-                            shape = PillShape,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("Maaşları İncele / Öde", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        }
-
-                        OutlinedButton(
-                            onClick = { viewModel.setTab(AppNavTab.BATCH_PRODUCTION) },
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = appColors.statusAbsentFg),
-                            border = BorderStroke(1.dp, appColors.statusAbsentBorder),
-                            shape = PillShape
-                        ) {
-                            Text("Giderlere Git", fontSize = 12.sp)
-                        }
-                    }
-                }
+                AlertCard(
+                    icon = Icons.Default.Warning,
+                    title = "Bugün maaş ödeme günü",
+                    body = "Ayın ${settings.salaryPaymentDay}'i. Hakedişleri kontrol edip ödemeleri tamamlayabilirsiniz.",
+                    fg = c.statusAbsentFg,
+                    bg = c.statusAbsentBg,
+                    primaryLabel = "Maaşları İncele / Öde",
+                    onPrimary = { go(AppNavTab.SALARY_REPORT) },
+                    secondaryLabel = "Giderler",
+                    onSecondary = { go(AppNavTab.BATCH_PRODUCTION) }
+                )
             } else if (isTomorrowSalaryDay) {
-                AppCard(
-                    shape = CardShape,
-                    containerColor = appColors.statusLateBg,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = appColors.statusLateFg,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.AccessTime,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "YARIN MAAŞ ÖDEME GÜNÜ!",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = appColors.statusLateFg
-                            )
-                            Text(
-                                text = "Yarın (Ayın ${settings.salaryPaymentDay}'i) personel maaş ödemesi yapılacaktır. Puantaj ve kesintileri önceden kontrol edebilirsiniz.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = appColors.statusLateFg.copy(alpha = 0.85f)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Button(
-                        onClick = { viewModel.setTab(AppNavTab.SALARY_REPORT) },
-                        colors = ButtonDefaults.buttonColors(containerColor = appColors.statusLateFg, contentColor = Color.White),
-                        shape = PillShape,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Puantaj & Bordro Kontrolü Yap", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
+                AlertCard(
+                    icon = Icons.Default.AccessTime,
+                    title = "Yarın maaş ödeme günü",
+                    body = "Ayın ${settings.salaryPaymentDay}'i ödeme yapılacak. Puantaj ve kesintileri önceden kontrol edin.",
+                    fg = c.statusLateFg,
+                    bg = c.statusLateBg,
+                    primaryLabel = "Puantaj & Bordro Kontrolü",
+                    onPrimary = { go(AppNavTab.SALARY_REPORT) }
+                )
             }
         }
 
         if (isLoadingData) {
             item(key = "dashboard_loading_shimmer") {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ShimmerCardSkeleton(height = 104.dp)
-                    ShimmerCardSkeleton(height = 128.dp)
                     ShimmerCardSkeleton(height = 96.dp)
+                    ShimmerCardSkeleton(height = 120.dp)
                 }
             }
         }
 
-        // BUGÜN YAPILACAKLAR KARTI
+        // ---------------------------------------------------------------- Bugün yapılacaklar
         item(key = "dashboard_todo_card") {
             val (markedToday, totalActive) = dailyProgress
             val unmarkedToday = (totalActive - markedToday).coerceAtLeast(0)
-
             val cal = remember { Calendar.getInstance(trLocale) }
             val currentDay = cal.get(Calendar.DAY_OF_MONTH)
             val maxDay = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
             val targetPayDay = settings.salaryPaymentDay.coerceIn(1, maxDay)
-            val daysUntilSalary = if (targetPayDay >= currentDay) {
-                targetPayDay - currentDay
-            } else {
-                (maxDay - currentDay) + settings.salaryPaymentDay.coerceIn(1, 31)
-            }
-
+            val daysUntilSalary = if (targetPayDay >= currentDay) targetPayDay - currentDay
+            else (maxDay - currentDay) + settings.salaryPaymentDay.coerceIn(1, 31)
             val unpaidCount = remember(monthlySummaries) { monthlySummaries.count { !it.isSalaryPaid } }
-            val advanceEmpCount = remember(monthlySummaries) {
-                monthlySummaries.count { it.salaryCalculation.advancesDeduction > 0.0 }
-            }
-            val totalAdvances = remember(monthlySummaries) {
-                monthlySummaries.sumOf { it.salaryCalculation.advancesDeduction }
-            }
+            val advanceEmpCount = remember(monthlySummaries) { monthlySummaries.count { it.salaryCalculation.advancesDeduction > 0.0 } }
+            val totalAdvances = remember(monthlySummaries) { monthlySummaries.sumOf { it.salaryCalculation.advancesDeduction } }
 
             if (totalActive > 0) {
-                AppCard(
-                    shape = CardShape,
-                    containerColor = appColors.surfaceContainerLow,
-                    contentPadding = PaddingValues(16.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("dashboard_todo_card")
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = appColors.primaryContainer,
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Checklist,
-                                    contentDescription = null,
-                                    tint = appColors.onPrimaryContainer,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Bugün yapılacaklar",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = appColors.textPrimary
-                            )
-                            Text(
-                                text = "Atölye günlük aksiyon özeti",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = appColors.textSecondary
-                            )
-                        }
+                AppCard(modifier = Modifier.fillMaxWidth().testTag("dashboard_todo_card"), contentPadding = PaddingValues(0.dp)) {
+                    Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Checklist, null, tint = c.primary, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text("Bugün yapılacaklar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary)
                     }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
                     val hasTodo = unmarkedToday > 0 || (settings.salaryPaymentReminderEnabled && daysUntilSalary in 0..3) || unpaidCount > 0 || totalAdvances > 0.0
                     if (!hasTodo) {
-                        Text(
-                            text = "Harika! Bugün için bekleyen yoklama veya maaş işlemi bulunmuyor.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = StatusPresentFg,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (unmarkedToday > 0) {
-                                DashboardTodoRow(
-                                    title = "$unmarkedToday personelin bugünkü yoklaması işaretlenmedi",
-                                    actionLabel = "Yoklamaya Git",
-                                    accentColor = StatusLateFg,
-                                    bgColor = StatusLateBg,
-                                    onClick = { viewModel.setTab(AppNavTab.DAILY_ATTENDANCE) }
-                                )
-                            }
-                            if (settings.salaryPaymentReminderEnabled && daysUntilSalary in 0..3) {
-                                val msg = if (daysUntilSalary == 0) {
-                                    "Bugün maaş ödeme günü (Ayın ${settings.salaryPaymentDay}'i)"
-                                } else {
-                                    "Maaş gününe $daysUntilSalary gün kaldı (Ayın ${settings.salaryPaymentDay}'i)"
-                                }
-                                DashboardTodoRow(
-                                    title = msg,
-                                    actionLabel = "Bordro",
-                                    accentColor = StatusAbsentFg,
-                                    bgColor = StatusAbsentBg,
-                                    onClick = { viewModel.setTab(AppNavTab.SALARY_REPORT) }
-                                )
-                            }
-                            if (unpaidCount > 0) {
-                                DashboardTodoRow(
-                                    title = "$unpaidCount personelin bu ayki maaşı henüz ödenmedi",
-                                    actionLabel = "Ödemeler",
-                                    accentColor = appColors.primary,
-                                    bgColor = appColors.primaryContainer,
-                                    onClick = { viewModel.setTab(AppNavTab.SALARY_REPORT) }
-                                )
-                            }
-                            if (totalAdvances > 0.0) {
-                                DashboardTodoRow(
-                                    title = "Bu ay $advanceEmpCount personele ${NumberFormatUtils.formatCurrency(totalAdvances)} avans verildi",
-                                    actionLabel = "İncele",
-                                    accentColor = appColors.tertiary,
-                                    bgColor = appColors.statusPresentBg,
-                                    onClick = { viewModel.setTab(AppNavTab.SALARY_REPORT) }
-                                )
-                            }
+                        Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.CheckCircle, null, tint = c.statusPresentFg, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Bekleyen yoklama veya maaş işlemi yok.", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                         }
+                    } else {
+                        if (unmarkedToday > 0) {
+                            TodoRow("$unmarkedToday personelin bugünkü yoklaması işaretlenmedi", "Yoklama", c.statusLateFg) { go(AppNavTab.DAILY_ATTENDANCE) }
+                        }
+                        if (settings.salaryPaymentReminderEnabled && daysUntilSalary in 0..3) {
+                            val msg = if (daysUntilSalary == 0) "Bugün maaş ödeme günü (ayın ${settings.salaryPaymentDay}'i)"
+                            else "Maaş gününe $daysUntilSalary gün kaldı (ayın ${settings.salaryPaymentDay}'i)"
+                            TodoRow(msg, "Bordro", c.statusAbsentFg) { go(AppNavTab.SALARY_REPORT) }
+                        }
+                        if (unpaidCount > 0) {
+                            TodoRow("$unpaidCount personelin bu ayki maaşı ödenmedi", "Ödemeler", c.primary) { go(AppNavTab.SALARY_REPORT) }
+                        }
+                        if (totalAdvances > 0.0) {
+                            TodoRow("Bu ay $advanceEmpCount personele ${NumberFormatUtils.formatCurrency(totalAdvances)} avans verildi", "İncele", c.tertiary) { go(AppNavTab.SALARY_REPORT) }
+                        }
+                        Spacer(Modifier.height(6.dp))
                     }
                 }
             }
         }
 
         if (!isLoadingData && stats.totalEmployees == 0) {
-            item {
+            item(key = "empty") {
                 EmptyState(
                     icon = Icons.Default.People,
-                    title = "Atölyeniz hazır!",
+                    title = "Atölyeniz hazır",
                     description = "Günlük yoklama ve maaş hesaplamalarını başlatmak için ilk personelini ekle.",
                     actionLabel = "İlk personelini ekle",
-                    onActionClick = { viewModel.setTab(AppNavTab.EMPLOYEES) }
+                    onActionClick = { go(AppNavTab.EMPLOYEES) }
                 )
             }
         }
 
-        // 2-Column Bento-Grid KPIs
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader(
-                    title = "Günlük Durum Özeti",
-                    subtitle = "${stats.totalEmployees} kayıtlı personel"
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+        // ---------------------------------------------------------------- KPI ızgarası
+        item(key = "kpis") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(title = "Günlük durum", subtitle = "${stats.totalEmployees} kayıtlı personel")
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     KpiTile(
                         value = stats.presentCount.toString(),
-                        label = "Bugün Gelen",
+                        label = "Gelen",
                         icon = Icons.Default.CheckCircle,
-                        accentColor = StatusPresentFg,
-                        badgeContainerColor = StatusPresentBg,
+                        accentColor = c.statusPresentFg,
+                        badgeContainerColor = c.statusPresentBg,
                         trendText = "%${stats.attendanceRate.toInt()}",
-                        trendFgColor = StatusPresentFg,
-                        trendBgColor = StatusPresentBg,
-                        isHeroValue = true,
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            viewModel.setTab(AppNavTab.DAILY_ATTENDANCE)
-                        },
+                        onClick = { go(AppNavTab.DAILY_ATTENDANCE) },
                         modifier = Modifier.weight(1f)
                     )
                     KpiTile(
                         value = stats.absentCount.toString(),
                         label = "Gelmeyen",
                         icon = Icons.Default.PersonRemove,
-                        accentColor = StatusAbsentFg,
-                        badgeContainerColor = StatusAbsentBg,
+                        accentColor = c.statusAbsentFg,
+                        badgeContainerColor = c.statusAbsentBg,
                         trendText = if (stats.absentCount > 0) "Dikkat" else "Tam",
-                        trendFgColor = if (stats.absentCount > 0) StatusAbsentFg else StatusPresentFg,
-                        trendBgColor = if (stats.absentCount > 0) StatusAbsentBg else StatusPresentBg,
-                        isHeroValue = true,
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            viewModel.setTab(AppNavTab.DAILY_ATTENDANCE)
-                        },
+                        trendFgColor = if (stats.absentCount > 0) c.statusAbsentFg else c.statusPresentFg,
+                        trendBgColor = if (stats.absentCount > 0) c.statusAbsentBg else c.statusPresentBg,
+                        onClick = { go(AppNavTab.DAILY_ATTENDANCE) },
                         modifier = Modifier.weight(1f)
                     )
                 }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     KpiTile(
                         value = stats.lateCount.toString(),
-                        label = "Geç Kalan",
+                        label = "Geç kalan",
                         icon = Icons.Default.AccessTime,
-                        accentColor = StatusLateFg,
-                        badgeContainerColor = StatusLateBg,
+                        accentColor = c.statusLateFg,
+                        badgeContainerColor = c.statusLateBg,
                         trendText = "${stats.earlyLeaveCount} erken",
-                        trendFgColor = StatusEarlyFg,
-                        trendBgColor = StatusEarlyBg,
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            viewModel.setTab(AppNavTab.DAILY_ATTENDANCE)
-                        },
+                        trendFgColor = c.statusEarlyFg,
+                        trendBgColor = c.statusEarlyBg,
+                        onClick = { go(AppNavTab.DAILY_ATTENDANCE) },
                         modifier = Modifier.weight(1f)
                     )
                     val formattedPayroll = remember(stats.salaryOverview.totalNetPayable) {
                         val value = stats.salaryOverview.totalNetPayable
-                        if (value >= 1_000_000.0) {
-                            String.format(java.util.Locale("tr", "TR"), "%.1fM ₺", value / 1_000_000.0)
-                        } else {
-                            String.format(java.util.Locale("tr", "TR"), "%,.0f ₺", value)
-                        }
+                        if (value >= 1_000_000.0) String.format(trLocale, "%.1fM ₺", value / 1_000_000.0)
+                        else String.format(trLocale, "%,.0f ₺", value)
                     }
                     KpiTile(
                         value = formattedPayroll,
-                        label = "Bu Ay Toplam Maaş",
+                        label = "Bu ay toplam maaş",
                         icon = Icons.Default.TrendingUp,
-                        accentColor = appColors.primary,
-                        badgeContainerColor = appColors.primaryContainer,
+                        accentColor = c.primary,
+                        badgeContainerColor = c.primaryContainer,
                         trendText = "${stats.onLeaveCount} izinli",
-                        trendFgColor = StatusLeaveFg,
-                        trendBgColor = StatusLeaveBg,
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            viewModel.setTab(AppNavTab.SALARY_REPORT)
-                        },
+                        trendFgColor = c.statusLeaveFg,
+                        trendBgColor = c.statusLeaveBg,
+                        onClick = { go(AppNavTab.SALARY_REPORT) },
                         modifier = Modifier.weight(1f)
                     )
                 }
             }
         }
 
-        // Action CTA: Go to Yoklama (PillButton)
-        item {
-            PillButton(
-                text = "Günlük Yoklama Al / Düzenle",
-                icon = Icons.Default.AssignmentTurnedIn,
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    viewModel.setTab(AppNavTab.DAILY_ATTENDANCE)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp)
-                    .testTag("start_attendance_btn")
-            )
-        }
-
-        // Gauges & Analytics Cards
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                AttendanceRingGauge(
-                    percentage = stats.attendanceRate,
-                    title = "Katılım Oranı",
-                    subtitle = "${stats.presentCount} / ${stats.totalEmployees} Personel",
-                    gaugeColor = if (stats.attendanceRate >= 80f) StatusPresentFg else AccentAmber,
-                    modifier = Modifier.weight(1f)
+        // ---------------------------------------------------------------- Oranlar
+        item(key = "rates") {
+            AppCard(Modifier.fillMaxWidth()) {
+                SectionHeader(title = "Oranlar", subtitle = TimeUtils.formatYearMonthToDisplay(selectedYearMonth))
+                Spacer(Modifier.height(12.dp))
+                RateBar(
+                    label = "Bugünkü katılım",
+                    detail = "${stats.presentCount} / ${stats.totalEmployees} personel",
+                    percent = stats.attendanceRate,
+                    color = if (stats.attendanceRate >= 80f) c.statusPresentFg else c.accentAmber
                 )
-
-                AttendanceRingGauge(
-                    percentage = stats.monthlyAbsenteeismRate,
-                    title = "Devamsızlık",
-                    subtitle = TimeUtils.formatYearMonthToDisplay(selectedYearMonth),
-                    gaugeColor = if (stats.monthlyAbsenteeismRate > 15f) StatusAbsentFg else AccentAmber,
-                    modifier = Modifier.weight(1f)
+                Spacer(Modifier.height(12.dp))
+                RateBar(
+                    label = "Aylık devamsızlık",
+                    detail = "Bu ayın iş günleri",
+                    percent = stats.monthlyAbsenteeismRate,
+                    color = if (stats.monthlyAbsenteeismRate > 15f) c.statusAbsentFg else c.accentAmber
                 )
             }
         }
 
-        // 1. Monthly Daily Attendance & Absenteeism Trend Bar Chart
         if (stats.dailyTrends.isNotEmpty()) {
-            item {
-                MonthlyAttendanceTrendChart(
-                    trends = stats.dailyTrends,
-                    selectedYearMonth = selectedYearMonth
-                )
-            }
+            item(key = "trend") { MonthlyAttendanceTrendChart(trends = stats.dailyTrends, selectedYearMonth = selectedYearMonth) }
         }
-
-        // 2. Day of the Week Absenteeism Analysis
         if (stats.dayOfWeekAbsenteeism.isNotEmpty()) {
-            item {
-                DayOfWeekAbsenteeismChart(
-                    statsList = stats.dayOfWeekAbsenteeism,
-                    peakDayName = stats.peakAbsentDayName
+            item(key = "dow") { DayOfWeekAbsenteeismChart(statsList = stats.dayOfWeekAbsenteeism, peakDayName = stats.peakAbsentDayName) }
+        }
+
+        // ---------------------------------------------------------------- Fason & kâr
+        item(key = "finance") {
+            val isProfitPositive = financialSummary.netProfit >= 0
+            AppCard(Modifier.fillMaxWidth(), onClick = { go(AppNavTab.BATCH_PRODUCTION) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(c.primaryContainer), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Factory, null, tint = c.onPrimaryContainer, modifier = Modifier.size(18.dp))
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Fason üretim & kâr", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, maxLines = 1)
+                        Text(TimeUtils.formatYearMonthToDisplay(selectedYearMonth), style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1)
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Detaylar", tint = c.textSecondary)
+                }
+                Spacer(Modifier.height(14.dp))
+                Text("Aylık net kâr", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                Text(
+                    String.format(trLocale, "%,.0f ₺", financialSummary.netProfit),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = if (isProfitPositive) c.statusPresentFg else c.statusAbsentFg,
+                    maxLines = 1
                 )
+                Spacer(Modifier.height(8.dp))
+                KeyValueRow("Aylık çıkan adet", "${String.format(trLocale, "%,d", financialSummary.totalPiecesProducedThisMonth)} adet")
+                KeyValueRow("Aktif parti", "${batchesWithProgress.count { it.batch.status == "ACTIVE" }} iş emri")
             }
         }
 
-        // 3. Fason Üretim & Aylık Net Kâr Kartı
-        item {
-            Card(
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.5f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { viewModel.setTab(AppNavTab.BATCH_PRODUCTION) }
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .background(PrimaryContainerSleek, CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Factory,
-                                    contentDescription = null,
-                                    tint = PrimarySleek,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column {
-                                Text(
-                                    text = "Fason Üretim & Aylık Net Kâr",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextPrimarySleek
-                                )
-                                Text(
-                                    text = "${TimeUtils.formatYearMonthToDisplay(selectedYearMonth)} Dönemi",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondarySleek
-                                )
-                            }
-                        }
+        item(key = "salary_status") { SalaryPaymentStatusCard(salaryOverview = stats.salaryOverview, selectedYearMonth = selectedYearMonth) }
 
-                        Text(
-                            text = "Detaylar >",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = PrimarySleek
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        // Net Profit Box
-                        val isProfitPositive = financialSummary.netProfit >= 0
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            color = if (isProfitPositive) StatusPresentBg else StatusAbsentBg,
-                            shape = MaterialTheme.shapes.small,
-                            border = BorderStroke(1.dp, if (isProfitPositive) StatusPresentBorder else StatusAbsentBorder)
-                        ) {
-                            Column(modifier = Modifier.padding(10.dp)) {
-                                Text("Aylık Net Kâr", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = TextSecondarySleek)
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = String.format(java.util.Locale("tr", "TR"), "%,.0f ₺", financialSummary.netProfit),
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = if (isProfitPositive) StatusPresentFg else StatusAbsentFg
-                                )
-                            }
-                        }
-
-                        // Production Pieces Box
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            color = PrimaryContainerSleek.copy(alpha = 0.5f),
-                            shape = MaterialTheme.shapes.small,
-                            border = BorderStroke(1.dp, PrimarySleek.copy(alpha = 0.2f))
-                        ) {
-                            Column(modifier = Modifier.padding(10.dp)) {
-                                Text("Aylık Çıkan Adet", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = TextSecondarySleek)
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "${String.format(java.util.Locale("tr", "TR"), "%,d", financialSummary.totalPiecesProducedThisMonth)} Adet",
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = PrimarySleek
-                                )
-                            }
-                        }
-
-                        // Active Batches
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            color = SurfaceVariantSleek,
-                            shape = MaterialTheme.shapes.small,
-                            border = BorderStroke(1.dp, OutlineVariantSleek)
-                        ) {
-                            Column(modifier = Modifier.padding(10.dp)) {
-                                Text("Aktif Parti", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = TextSecondarySleek)
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "${batchesWithProgress.count { it.batch.status == "ACTIVE" }} İş Emri",
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = TextPrimarySleek
-                                )
-                            }
-                        }
-                    }
+        item(key = "time_analysis") {
+            AppCard(Modifier.fillMaxWidth()) {
+                SectionHeader(title = "Süre & mesai", subtitle = TimeUtils.formatYearMonthToDisplay(selectedYearMonth))
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MetricBox("Kayıp süre", TimeUtils.formatMinutesToHours(stats.totalMonthlyLateMinutes + stats.totalMonthlyEarlyMinutes), Icons.Default.AccessTime, c.statusLateFg, Modifier.weight(1f))
+                    MetricBox("Fazla mesai", TimeUtils.formatMinutesToHours(stats.totalMonthlyOvertimeMinutes), Icons.Default.Bolt, c.primary, Modifier.weight(1f))
                 }
             }
         }
 
-        // 4. Salary & Payroll Accrual Overview Card
-        item {
-            SalaryPaymentStatusCard(
-                salaryOverview = stats.salaryOverview,
-                selectedYearMonth = selectedYearMonth
-            )
-        }
-
-
-        // Monthly Lost Time & Overtime Cards
-        item {
-            Card(
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.5f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = "Aylık Süre & Mesai Analizi (${TimeUtils.formatYearMonthToDisplay(selectedYearMonth)})",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimarySleek
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        MetricBox(
-                            title = "Kayıp Süre (Geç/Erken)",
-                            value = TimeUtils.formatMinutesToHours(stats.totalMonthlyLateMinutes + stats.totalMonthlyEarlyMinutes),
-                            icon = Icons.Default.AccessTime,
-                            iconColor = StatusLateFg,
-                            modifier = Modifier.weight(1f)
-                        )
-                        MetricBox(
-                            title = "Toplam Fazla Mesai",
-                            value = TimeUtils.formatMinutesToHours(stats.totalMonthlyOvertimeMinutes),
-                            icon = Icons.Default.Bolt,
-                            iconColor = PrimarySleek,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
-        }
-
-        // Department Attendance Analysis
         if (stats.departmentAttendanceMap.isNotEmpty()) {
-            item {
-                Card(
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.5f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text(
-                            text = "Bölüm Bazlı Bugünkü Katılım",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimarySleek
-                        )
-
-                        stats.departmentAttendanceMap.forEach { (dept, rate) ->
-                            DepartmentAttendanceBar(
-                                department = dept,
-                                attendanceRate = rate
-                            )
-                        }
+            item(key = "departments") {
+                AppCard(Modifier.fillMaxWidth()) {
+                    SectionHeader(title = "Bölüm bazlı katılım", subtitle = "Bugün")
+                    Spacer(Modifier.height(12.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        stats.departmentAttendanceMap.forEach { (dept, rate) -> DepartmentAttendanceBar(department = dept, attendanceRate = rate) }
                     }
                 }
             }
         }
 
-        // Top Absenteeism Alert Card
         if (stats.topAbsentEmployees.isNotEmpty()) {
-            item {
-                Card(
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.5f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Warning, contentDescription = null, tint = StatusAbsentFg, modifier = Modifier.size(20.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "En Çok Devamsızlık Yapanlar (Bu Ay)",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimarySleek
-                            )
-                        }
-
-                        stats.topAbsentEmployees.forEach { (emp, count) ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column {
-                                    Text(emp.fullName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                                    Text(emp.department, style = MaterialTheme.typography.labelSmall, color = TextSecondarySleek)
-                                }
-                                Surface(
-                                    shape = MaterialTheme.shapes.extraSmall,
-                                    color = StatusAbsentBg,
-                                    border = BorderStroke(1.dp, StatusAbsentFg.copy(alpha = 0.2f))
-                                ) {
-                                    Text(
-                                        text = "$count Gün Gelmedi",
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = StatusAbsentFg
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            item(key = "top_absent") { RankingCard("En çok devamsızlık", Icons.Default.Warning, c.statusAbsentFg, c.statusAbsentBg, stats.topAbsentEmployees) { "$it gün" } }
         }
-
-        // Top Late Employees Card
         if (stats.topLateEmployees.isNotEmpty()) {
-            item {
-                Card(
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.5f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.MoreTime, contentDescription = null, tint = StatusLateFg, modifier = Modifier.size(20.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "En Çok Geç Kalanlar (Bu Ay)",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimarySleek
-                            )
-                        }
-
-                        stats.topLateEmployees.forEach { (emp, count) ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column {
-                                    Text(emp.fullName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                                    Text(emp.department, style = MaterialTheme.typography.labelSmall, color = TextSecondarySleek)
-                                }
-                                Surface(
-                                    shape = MaterialTheme.shapes.extraSmall,
-                                    color = StatusLateBg,
-                                    border = BorderStroke(1.dp, StatusLateFg.copy(alpha = 0.2f))
-                                ) {
-                                    Text(
-                                        text = "$count Kez Geç Kaldı",
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = StatusLateFg
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            item(key = "top_late") { RankingCard("En çok geç kalanlar", Icons.Default.MoreTime, c.statusLateFg, c.statusLateBg, stats.topLateEmployees) { "$it kez" } }
         }
-
-        // Top Early Leave Employees Card
         if (stats.topEarlyEmployees.isNotEmpty()) {
-            item {
-                Card(
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.5f)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.PersonRemove, contentDescription = null, tint = StatusEarlyFg, modifier = Modifier.size(20.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "En Çok Erken Çıkanlar (Bu Ay)",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimarySleek
-                            )
-                        }
+            item(key = "top_early") { RankingCard("En çok erken çıkanlar", Icons.Default.PersonRemove, c.statusEarlyFg, c.statusEarlyBg, stats.topEarlyEmployees) { "$it kez" } }
+        }
 
-                        stats.topEarlyEmployees.forEach { (emp, count) ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column {
-                                    Text(emp.fullName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                                    Text(emp.department, style = MaterialTheme.typography.labelSmall, color = TextSecondarySleek)
-                                }
-                                Surface(
-                                    shape = MaterialTheme.shapes.extraSmall,
-                                    color = StatusEarlyBg,
-                                    border = BorderStroke(1.dp, StatusEarlyFg.copy(alpha = 0.2f))
-                                ) {
-                                    Text(
-                                        text = "$count Kez Erken Çıktı",
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = StatusEarlyFg
-                                    )
-                                }
-                            }
-                        }
+        // ---------------------------------------------------------------- Davet kampanyası
+        item(key = "referral") {
+            val reached = referralProfile.isTargetReached()
+            AppCard(Modifier.fillMaxWidth(), onClick = { showReferralDialog = true }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(c.statusLeaveBg), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.CardGiftcard, null, tint = c.statusLeaveFg, modifier = Modifier.size(18.dp))
                     }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("10 davet = 3 ay ücretsiz", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.textPrimary, maxLines = 1)
+                        Text(
+                            if (reached) "3 aylık ücretsiz lisansınız hazır" else "Kodunuz: ${referralProfile.referralCode}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    StatusPill(
+                        label = if (reached && !referralProfile.rewardClaimed) "Ödülü al" else "${referralProfile.invitedCount}/10",
+                        fgColor = if (reached) c.statusPresentFg else c.primary,
+                        bgColor = if (reached) c.statusPresentBg else c.primaryContainer
+                    )
                 }
             }
         }
 
-        item {
-            Spacer(modifier = Modifier.height(16.dp))
+        // ---------------------------------------------------------------- Tam sürüm
+        if (!isSubscriptionActive) {
+            item(key = "upgrade") {
+                AppCard(Modifier.fillMaxWidth().testTag("dashboard_upgrade_subscription_card")) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(c.secondaryContainer), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.WorkspacePremium, null, tint = c.onSecondaryContainer, modifier = Modifier.size(18.dp))
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Tam sürüme geç", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.textPrimary)
+                            Text("Kesintisiz kullanım, yedekleme ve raporlama", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Button(
+                        onClick = { viewModel.executeGooglePlayPurchase(context as? Activity) },
+                        colors = ButtonDefaults.buttonColors(containerColor = c.secondary, contentColor = MaterialTheme.colorScheme.onSecondary),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("dashboard_buy_full_version_btn")
+                    ) { Text("Google Play ile satın al", style = MaterialTheme.typography.labelLarge) }
+                }
+            }
         }
     }
 
     if (showReferralDialog) {
-        ReferralDialog(
-            viewModel = viewModel,
-            onDismiss = { showReferralDialog = false }
-        )
+        ReferralDialog(viewModel = viewModel, onDismiss = { showReferralDialog = false })
     }
-
     if (showNotificationCenter) {
         NotificationCenterDialog(
             notifications = patronNotifications,
@@ -1456,107 +624,149 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun ShiftInfoBadge(text: String) {
-    val appColors = LocalAppColors.current
+private fun QuickAction(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = LocalAppColors.current
     Surface(
-        shape = PillShape,
-        color = appColors.surface.copy(alpha = 0.72f)
+        onClick = onClick,
+        shape = CardShape,
+        color = c.surface,
+        border = BorderStroke(1.dp, c.outlineVariant),
+        modifier = modifier.defaultMinSize(minHeight = 72.dp)
     ) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            style = MaterialTheme.typography.labelSmall,
-            color = OnPrimaryContainerSleek,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1
+        Column(
+            Modifier.padding(vertical = 12.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(icon, null, tint = c.primary, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.height(6.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, color = c.textPrimary, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun AlertCard(
+    icon: ImageVector,
+    title: String,
+    body: String,
+    fg: Color,
+    bg: Color,
+    primaryLabel: String,
+    onPrimary: () -> Unit,
+    secondaryLabel: String? = null,
+    onSecondary: (() -> Unit)? = null
+) {
+    Surface(shape = CardShape, color = bg, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = fg)
+                    Spacer(Modifier.height(2.dp))
+                    Text(body, style = MaterialTheme.typography.bodySmall, color = fg)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onPrimary,
+                    colors = ButtonDefaults.buttonColors(containerColor = fg, contentColor = Color.White),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
+                ) { Text(primaryLabel, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                if (secondaryLabel != null && onSecondary != null) {
+                    TextButton(onClick = onSecondary, modifier = Modifier.defaultMinSize(minHeight = 44.dp)) {
+                        Text(secondaryLabel, color = fg, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodoRow(title: String, actionLabel: String, accent: Color, onClick: () -> Unit) {
+    val c = LocalAppColors.current
+    Surface(onClick = onClick, color = Color.Transparent, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.width(3.dp).height(28.dp).clip(RoundedCornerShape(2.dp)).background(accent))
+            Spacer(Modifier.width(12.dp))
+            Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textPrimary, modifier = Modifier.weight(1f).padding(end = 8.dp))
+            Text(actionLabel, style = MaterialTheme.typography.labelLarge, color = accent, maxLines = 1)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = accent, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+@Composable
+private fun RateBar(label: String, detail: String, percent: Float, color: Color) {
+    val c = LocalAppColors.current
+    Column {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.labelLarge, color = c.textPrimary, maxLines = 1)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1)
+            }
+            Text("%${percent.toInt()}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = color)
+        }
+        Spacer(Modifier.height(6.dp))
+        LinearProgressIndicator(
+            progress = { (percent / 100f).coerceIn(0f, 1f) },
+            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
+            color = color,
+            trackColor = c.surfaceContainerHigh,
+            strokeCap = StrokeCap.Round,
+            gapSize = 0.dp,
+            drawStopIndicator = {}
         )
     }
 }
 
 @Composable
-private fun MetricBox(
-    title: String,
-    value: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    iconColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = SurfaceVariantSleek,
-        border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.3f)),
-        modifier = modifier
-    ) {
-        Row(
-            modifier = Modifier.padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(iconColor.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(20.dp))
-            }
-            Spacer(modifier = Modifier.width(10.dp))
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondarySleek
-                )
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimarySleek
-                )
-            }
+private fun MetricBox(title: String, value: String, icon: ImageVector, iconColor: Color, modifier: Modifier = Modifier) {
+    val c = LocalAppColors.current
+    Surface(shape = RoundedCornerShape(12.dp), color = c.surfaceContainerLow, modifier = modifier) {
+        Column(Modifier.padding(12.dp)) {
+            Icon(icon, null, tint = iconColor, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.height(8.dp))
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 @Composable
-private fun DashboardTodoRow(
+private fun RankingCard(
     title: String,
-    actionLabel: String,
-    accentColor: Color,
-    bgColor: Color,
-    onClick: () -> Unit
+    icon: ImageVector,
+    fg: Color,
+    bg: Color,
+    items: List<Pair<EmployeeEntity, Int>>,
+    countLabel: (Int) -> String
 ) {
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.small,
-        color = bgColor.copy(alpha = 0.65f),
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 48.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = LocalAppColors.current.textPrimary,
-                modifier = Modifier.weight(1f).padding(end = 8.dp)
-            )
-            Text(
-                text = actionLabel,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = accentColor,
-                maxLines = 1
-            )
+    val c = LocalAppColors.current
+    AppCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = fg, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.weight(1f))
+            Text("Bu ay", style = MaterialTheme.typography.labelSmall, color = c.textMuted)
         }
+        items.forEachIndexed { index, (emp, count) ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("${index + 1}", style = MaterialTheme.typography.labelLarge, color = c.textMuted, modifier = Modifier.width(22.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(emp.fullName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(emp.department, style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 1)
+                }
+                StatusPill(label = countLabel(count), fgColor = fg, bgColor = bg)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
     }
 }
-
-
