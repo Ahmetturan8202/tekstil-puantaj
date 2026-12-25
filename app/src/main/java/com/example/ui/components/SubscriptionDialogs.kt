@@ -202,7 +202,7 @@ fun SubscriptionManagementDialog(
                     .fillMaxHeight(0.92f)
                     .statusBarsPadding()
                     .navigationBarsPadding(),
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(32.dp),
                 color = LocalAppColors.current.surfaceContainerLow
             ) {
             Column(
@@ -332,7 +332,7 @@ fun SubscriptionManagementDialog(
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Surface(
-                                    shape = RoundedCornerShape(4.dp),
+                                    shape = RoundedCornerShape(6.dp),
                                     color = LocalAppColors.current.primary.copy(alpha = 0.12f)
                                 ) {
                                     Text(
@@ -393,7 +393,7 @@ fun SubscriptionManagementDialog(
                     Card(
                         colors = CardDefaults.cardColors(containerColor = LocalAppColors.current.surfaceContainerLow),
                         shape = MaterialTheme.shapes.medium,
-                        border = BorderStroke(1.dp, LocalAppColors.current.outlineVariant),
+                        border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -451,7 +451,7 @@ fun SubscriptionManagementDialog(
 
                                 if (appliedPromo != null) {
                                     Surface(
-                                        shape = RoundedCornerShape(4.dp),
+                                        shape = RoundedCornerShape(6.dp),
                                         color = LocalAppColors.current.tertiary
                                     ) {
                                         Text(
@@ -1005,7 +1005,7 @@ fun SubscriptionPackageItem(
                     if (badge != null) {
                         Spacer(modifier = Modifier.width(6.dp))
                         Surface(
-                            shape = RoundedCornerShape(4.dp),
+                            shape = RoundedCornerShape(6.dp),
                             color = badgeColor
                         ) {
                             Text(
@@ -1191,7 +1191,7 @@ fun PaymentSuccessDialog(
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(32.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             modifier = Modifier
                 .fillMaxWidth()
@@ -1320,7 +1320,7 @@ fun EArchiveInvoiceDialog(
                     }
 
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(10.dp),
                         color = StatusPresentBg,
                         border = BorderStroke(1.dp, StatusPresentBorder)
                     ) {

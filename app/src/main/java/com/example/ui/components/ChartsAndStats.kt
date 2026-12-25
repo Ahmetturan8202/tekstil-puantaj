@@ -237,7 +237,7 @@ fun DepartmentAttendanceBar(
                 color = TextPrimarySleek
             )
             Surface(
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(10.dp),
                 color = barColor.copy(alpha = 0.12f)
             ) {
                 Text(
@@ -360,7 +360,7 @@ fun MonthlyAttendanceTrendChart(
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Surface(
-                                shape = RoundedCornerShape(6.dp),
+                                shape = RoundedCornerShape(10.dp),
                                 color = StatusPresentBg,
                                 border = BorderStroke(1.dp, StatusPresentBorder)
                             ) {
@@ -374,7 +374,7 @@ fun MonthlyAttendanceTrendChart(
                             }
 
                             Surface(
-                                shape = RoundedCornerShape(6.dp),
+                                shape = RoundedCornerShape(10.dp),
                                 color = StatusAbsentBg,
                                 border = BorderStroke(1.dp, StatusAbsentBorder)
                             ) {
@@ -389,7 +389,7 @@ fun MonthlyAttendanceTrendChart(
 
                             if (selected.lateCount > 0) {
                                 Surface(
-                                    shape = RoundedCornerShape(6.dp),
+                                    shape = RoundedCornerShape(10.dp),
                                     color = StatusLateBg
                                 ) {
                                     Text(
@@ -590,7 +590,7 @@ fun DayOfWeekAbsenteeismChart(
                             if (isPeak) {
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Surface(
-                                    shape = RoundedCornerShape(4.dp),
+                                    shape = RoundedCornerShape(6.dp),
                                     color = StatusAbsentBg
                                 ) {
                                     Text(
@@ -632,7 +632,7 @@ fun DayOfWeekAbsenteeismChart(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)
-                            .clip(RoundedCornerShape(4.dp)),
+                            .clip(RoundedCornerShape(6.dp)),
                         color = if (isPeak) StatusAbsentFg else if (dowStat.absentCount > 0) AccentAmber else OutlineVariantSleek,
                         trackColor = SurfaceVariantSleek
                     )

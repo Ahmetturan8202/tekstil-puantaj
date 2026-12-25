@@ -137,7 +137,7 @@ fun GooglePlayBillingBottomSheet(
 
                 // Sandbox/Test Badge
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = LocalAppColors.current.statusLeaveBg,
                     border = BorderStroke(1.dp, LocalAppColors.current.primary.copy(alpha = 0.3f))
                 ) {
@@ -161,7 +161,7 @@ fun GooglePlayBillingBottomSheet(
                 colors = androidx.compose.material3.CardDefaults.cardColors(
                     containerColor = LocalAppColors.current.surfaceContainerLow
                 ),
-                border = BorderStroke(1.dp, LocalAppColors.current.outlineVariant),
+                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -461,7 +461,7 @@ private fun BillingPlanOptionItem(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Surface(
-                shape = RoundedCornerShape(4.dp),
+                shape = RoundedCornerShape(6.dp),
                 color = if (isSelected) LocalAppColors.current.statusLeaveBg else LocalAppColors.current.surfaceContainer
             ) {
                 Text(

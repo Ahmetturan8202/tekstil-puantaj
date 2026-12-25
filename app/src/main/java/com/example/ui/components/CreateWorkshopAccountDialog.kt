@@ -159,7 +159,7 @@ fun CreateWorkshopAccountDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Card(
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(32.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.5.dp, PrimarySleek.copy(alpha = 0.4f)),
             modifier = Modifier

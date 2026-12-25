@@ -77,7 +77,7 @@ fun ReferralDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(32.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.4f)),
             modifier = Modifier
@@ -326,7 +326,7 @@ fun ReferralDialog(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(10.dp)
-                                        .clip(RoundedCornerShape(5.dp)),
+                                        .clip(RoundedCornerShape(8.dp)),
                                     color = if (profile.isTargetReached()) LocalAppColors.current.tertiary else LocalAppColors.current.primary,
                                     trackColor = LocalAppColors.current.outlineVariant
                                 )
@@ -438,7 +438,7 @@ fun ReferralDialog(
                     Card(
                         shape = MaterialTheme.shapes.medium,
                         colors = CardDefaults.cardColors(containerColor = LocalAppColors.current.surfaceContainerLow),
-                        border = BorderStroke(1.dp, LocalAppColors.current.outlineVariant),
+                        border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -718,7 +718,7 @@ private fun ReferralFriendRowItem(
     Surface(
         shape = MaterialTheme.shapes.small,
         color = LocalAppColors.current.surfaceContainerLow,
-        border = BorderStroke(1.dp, LocalAppColors.current.outlineVariant),
+        border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -765,7 +765,7 @@ private fun ReferralFriendRowItem(
             }
 
             Surface(
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(10.dp),
                 color = LocalAppColors.current.statusPresentBg,
                 border = BorderStroke(1.dp, LocalAppColors.current.statusPresentBorder)
             ) {

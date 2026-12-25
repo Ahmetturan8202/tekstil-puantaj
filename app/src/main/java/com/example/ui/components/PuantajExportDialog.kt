@@ -127,7 +127,7 @@ fun PuantajExportDialog(
         containerColor = c.surface,
         title = {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = RoundedCornerShape(12.dp), color = c.primaryContainer, modifier = Modifier.size(40.dp)) {
+                Surface(shape = RoundedCornerShape(18.dp), color = c.primaryContainer, modifier = Modifier.size(40.dp)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.PictureAsPdf, null, tint = c.onPrimaryContainer, modifier = Modifier.size(22.dp))
                     }
@@ -148,7 +148,7 @@ fun PuantajExportDialog(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 // Özet
-                Surface(shape = RoundedCornerShape(14.dp), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = RoundedCornerShape(20.dp), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Text(
                             "A4 yatay, kaşe ve imzaya hazır resmi tablo",
@@ -164,7 +164,7 @@ fun PuantajExportDialog(
                 }
 
                 // Sekmeler
-                Surface(shape = RoundedCornerShape(12.dp), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = RoundedCornerShape(18.dp), color = c.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         ExportSegmentTab("PDF", Icons.Default.PictureAsPdf, selectedTab == 0, Modifier.weight(1f)) { selectedTab = 0 }
                         ExportSegmentTab("E-posta", Icons.Default.Email, selectedTab == 1, Modifier.weight(1f)) { selectedTab = 1 }
@@ -181,7 +181,7 @@ fun PuantajExportDialog(
                             },
                             modifier = Modifier.fillMaxWidth().height(50.dp).testTag("open_pdf_btn"),
                             colors = ButtonDefaults.buttonColors(containerColor = c.primary),
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(20.dp)
                         ) {
                             Icon(Icons.AutoMirrored.Filled.OpenInNew, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
@@ -193,8 +193,8 @@ fun PuantajExportDialog(
                                 PdfReportGenerator.sharePdf(context, pdfFile, "$formattedMonth Puantaj PDF Raporu")
                             },
                             modifier = Modifier.fillMaxWidth().height(50.dp).testTag("share_pdf_btn"),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, c.outlineVariant)
+                            shape = RoundedCornerShape(20.dp),
+                            border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
                         ) {
                             Icon(Icons.Default.Share, null, tint = c.primary, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
@@ -203,8 +203,8 @@ fun PuantajExportDialog(
                         OutlinedButton(
                             onClick = { copySummaryText() },
                             modifier = Modifier.fillMaxWidth().height(50.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, c.outlineVariant)
+                            shape = RoundedCornerShape(20.dp),
+                            border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
                         ) {
                             Icon(Icons.Default.ContentCopy, null, tint = c.primary, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
@@ -226,7 +226,7 @@ fun PuantajExportDialog(
                             leadingIcon = { Icon(Icons.Default.Email, null) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(18.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
@@ -234,7 +234,7 @@ fun PuantajExportDialog(
                             onValueChange = { emailSubject = it },
                             label = { Text("Konu") },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(18.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
                         OutlinedTextField(
@@ -243,7 +243,7 @@ fun PuantajExportDialog(
                             label = { Text("Mesaj") },
                             minLines = 3,
                             maxLines = 5,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(18.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
                         Button(
@@ -260,7 +260,7 @@ fun PuantajExportDialog(
                             },
                             modifier = Modifier.fillMaxWidth().height(50.dp).testTag("send_email_btn"),
                             colors = ButtonDefaults.buttonColors(containerColor = c.primary),
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(20.dp)
                         ) {
                             Icon(Icons.AutoMirrored.Filled.Send, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
@@ -287,9 +287,9 @@ private fun ExportSegmentTab(
     val c = LocalAppColors.current
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(9.dp),
+        shape = RoundedCornerShape(14.dp),
         color = if (selected) c.surface else c.surfaceContainerLow,
-        border = if (selected) BorderStroke(1.dp, c.outlineVariant) else null,
+        border = if (selected) BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent) else null,
         modifier = modifier.height(40.dp)
     ) {
         Row(

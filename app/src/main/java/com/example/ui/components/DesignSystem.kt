@@ -73,27 +73,27 @@ import com.example.ui.theme.LocalAppColors
 import com.example.ui.theme.PillShape
 
 // =============================================================================
-// "Atölye" bileşen kütüphanesi
-// Düz yüzeyler + ince çizgiler, net hiyerarşi, 48dp dokunma alanları.
+// "Nova" bileşen kütüphanesi (2027)
+// Çizgisiz tonal yüzeyler, büyük yuvarlaklar, hap butonlar, canlı vurgular.
 // =============================================================================
 
-/** Temel kart: beyaz/grafit yüzey, ince çerçeve. Tıklanınca hafif basılma geri bildirimi. */
+/** Temel kart: çizgisiz tonal yüzey, 26dp köşe. Basınca hafifçe küçülür. */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     shape: Shape = CardShape,
-    containerColor: Color = LocalAppColors.current.surface,
-    border: BorderStroke? = BorderStroke(1.dp, LocalAppColors.current.outlineVariant),
+    containerColor: Color = LocalAppColors.current.surfaceContainer,
+    border: BorderStroke? = null,
     shadowElevation: Dp = 0.dp,
-    contentPadding: PaddingValues = PaddingValues(16.dp),
+    contentPadding: PaddingValues = PaddingValues(18.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (onClick != null && isPressed) 0.985f else 1f,
-        animationSpec = tween(120),
+        targetValue = if (onClick != null && isPressed) 0.97f else 1f,
+        animationSpec = tween(140),
         label = "app_card_press"
     )
     val m = modifier.graphicsLayer { scaleX = scale; scaleY = scale }
@@ -118,7 +118,7 @@ fun AppCard(
     }
 }
 
-/** KPI karesi: küçük ikon + değer + etiket. Değer tek satır, sığmazsa küçülmez ama kesilir. */
+/** KPI kutusu (bento): yuvarlak ikon rozeti + iri değer + etiket. */
 @Composable
 fun KpiTile(
     value: String,
@@ -127,7 +127,7 @@ fun KpiTile(
     accentColor: Color,
     badgeContainerColor: Color,
     modifier: Modifier = Modifier,
-    containerColor: Color = LocalAppColors.current.surface,
+    containerColor: Color = LocalAppColors.current.surfaceContainer,
     trendText: String? = null,
     trendFgColor: Color = accentColor,
     trendBgColor: Color = badgeContainerColor,
@@ -135,26 +135,26 @@ fun KpiTile(
     onClick: (() -> Unit)? = null
 ) {
     val c = LocalAppColors.current
-    AppCard(modifier = modifier, onClick = onClick, containerColor = containerColor, contentPadding = PaddingValues(14.dp)) {
+    AppCard(modifier = modifier, onClick = onClick, containerColor = containerColor, contentPadding = PaddingValues(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(badgeContainerColor),
+                Modifier.size(38.dp).clip(CircleShape).background(badgeContainerColor),
                 contentAlignment = Alignment.Center
-            ) { Icon(icon, null, tint = accentColor, modifier = Modifier.size(18.dp)) }
+            ) { Icon(icon, null, tint = accentColor, modifier = Modifier.size(20.dp)) }
             Spacer(Modifier.weight(1f))
             if (!trendText.isNullOrBlank()) {
                 Text(
                     trendText,
                     style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     color = trendFgColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.clip(PillShape).background(trendBgColor).padding(horizontal = 8.dp, vertical = 3.dp)
+                    modifier = Modifier.clip(PillShape).background(trendBgColor).padding(horizontal = 9.dp, vertical = 4.dp)
                 )
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
         Text(
             value,
             style = if (isHeroValue) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall,
@@ -162,6 +162,7 @@ fun KpiTile(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        Spacer(Modifier.height(2.dp))
         Text(
             label,
             style = MaterialTheme.typography.bodySmall,
@@ -172,7 +173,7 @@ fun KpiTile(
     }
 }
 
-/** Durum etiketi. Tıklanabilir sürümü 48dp yüksekliğe tamamlanır. */
+/** Durum etiketi: tam yuvarlak hap. Tıklanabilir sürümü 48dp dokunma alanına tamamlanır. */
 @Composable
 fun StatusPill(
     label: String,
@@ -185,33 +186,31 @@ fun StatusPill(
     onClick: (() -> Unit)? = null
 ) {
     val bg = if (selected) fgColor else bgColor
-    val fg = if (selected) LocalAppColors.current.surface else fgColor
-    val border = if (!selected && borderColor != null) BorderStroke(1.dp, borderColor) else null
+    val fg = if (selected) LocalAppColors.current.background else fgColor
     val content: @Composable RowScope.() -> Unit = {
         if (icon != null) {
             Icon(icon, null, tint = fg, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(5.dp))
         }
-        Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     if (onClick != null) {
         Surface(
             onClick = onClick,
             modifier = modifier.minimumInteractiveComponentSize().defaultMinSize(minHeight = 40.dp),
-            shape = ChipShape,
-            color = bg,
-            border = border
+            shape = PillShape,
+            color = bg
         ) {
-            Row(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, content = content)
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, content = content)
         }
     } else {
-        Surface(modifier = modifier, shape = PillShape, color = bg, border = border) {
-            Row(Modifier.padding(horizontal = 9.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+        Surface(modifier = modifier, shape = PillShape, color = bg) {
+            Row(Modifier.padding(horizontal = 11.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, content = content)
         }
     }
 }
 
-/** Bölüm başlığı + opsiyonel sağ aksiyon. */
+/** Bölüm başlığı: kalın başlık + sağda hap şeklinde aksiyon. */
 @Composable
 fun SectionHeader(
     title: String,
@@ -223,7 +222,7 @@ fun SectionHeader(
     val c = LocalAppColors.current
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.titleLarge, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -232,19 +231,20 @@ fun SectionHeader(
             Text(
                 actionText,
                 style = MaterialTheme.typography.labelLarge,
-                color = c.primary,
+                color = c.onPrimaryContainer,
                 maxLines = 1,
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
-                    .clip(ChipShape)
+                    .clip(PillShape)
+                    .background(c.primaryContainer)
                     .clickable(onClick = onActionClick)
-                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                    .padding(horizontal = 14.dp, vertical = 7.dp)
             )
         }
     }
 }
 
-/** Ana aksiyon butonu. */
+/** Ana aksiyon butonu: tam yuvarlak hap, 52dp. */
 @Composable
 fun PillButton(
     text: String,
@@ -256,25 +256,25 @@ fun PillButton(
         containerColor = LocalAppColors.current.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary
     ),
-    contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
+    contentPadding: PaddingValues = PaddingValues(horizontal = 22.dp, vertical = 14.dp)
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.defaultMinSize(minHeight = 48.dp),
+        modifier = modifier.defaultMinSize(minHeight = 52.dp),
         enabled = enabled,
-        shape = RoundedCornerShape(12.dp),
+        shape = PillShape,
         colors = colors,
         contentPadding = contentPadding
     ) {
         if (icon != null) {
-            Icon(icon, null, modifier = Modifier.size(18.dp))
+            Icon(icon, null, modifier = Modifier.size(19.dp))
             Spacer(Modifier.width(8.dp))
         }
         Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
-/** Boş durum. */
+/** Boş durum: büyük gradyan daire + başlık + açıklama. */
 @Composable
 fun EmptyState(
     icon: ImageVector,
@@ -285,18 +285,18 @@ fun EmptyState(
     onActionClick: (() -> Unit)? = null
 ) {
     val c = LocalAppColors.current
-    AppCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 24.dp, vertical = 28.dp)) {
+    AppCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 24.dp, vertical = 32.dp)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
-                Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(c.primaryContainer),
+                Modifier.size(68.dp).clip(CircleShape).background(Brush.linearGradient(listOf(c.heroSurface, c.heroSurfaceEnd))),
                 contentAlignment = Alignment.Center
-            ) { Icon(icon, null, tint = c.onPrimaryContainer, modifier = Modifier.size(26.dp)) }
-            Spacer(Modifier.height(14.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, textAlign = TextAlign.Center)
+            ) { Icon(icon, null, tint = c.onHeroSurface, modifier = Modifier.size(30.dp)) }
+            Spacer(Modifier.height(16.dp))
+            Text(title, style = MaterialTheme.typography.titleLarge, color = c.textPrimary, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text(description, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, textAlign = TextAlign.Center)
+            Text(description, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = TextAlign.Center)
             if (!actionLabel.isNullOrBlank() && onActionClick != null) {
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(18.dp))
                 PillButton(text = actionLabel, onClick = onActionClick)
             }
         }
@@ -317,11 +317,29 @@ fun ShimmerCardSkeleton(modifier: Modifier = Modifier, height: Dp = 96.dp) {
     Box(modifier.fillMaxWidth().height(height).clip(CardShape).background(brush))
 }
 
+/** Gradyan hero yüzeyi (mor → menekşe). Panelin ana kartı ve ekran üstleri için. */
+@Composable
+fun HeroSurface(
+    modifier: Modifier = Modifier,
+    shape: Shape = com.example.ui.theme.HeroCardShape,
+    contentPadding: PaddingValues = PaddingValues(22.dp),
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val c = LocalAppColors.current
+    Column(
+        modifier
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(c.heroSurface, c.heroSurfaceEnd), start = Offset(0f, 0f), end = Offset(900f, 700f)))
+            .padding(contentPadding),
+        content = content
+    )
+}
+
 // -----------------------------------------------------------------------------
-// Yeni ortak parçalar
+// Ortak parçalar
 // -----------------------------------------------------------------------------
 
-/** Ekran başlığı: büyük başlık + alt satır + sağ aksiyonlar. Her sekmenin en üstünde. */
+/** Ekran başlığı: iri başlık + alt satır + sağ aksiyonlar. */
 @Composable
 fun ScreenHeader(
     title: String,
@@ -331,20 +349,21 @@ fun ScreenHeader(
 ) {
     val c = LocalAppColors.current
     Row(
-        modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 8.dp),
+        modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 18.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.headlineLarge, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = MaterialTheme.typography.labelMedium, color = c.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(2.dp))
             }
+            Text(title, style = MaterialTheme.typography.headlineLarge, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), content = actions)
     }
 }
 
-/** Kare ikon butonu (başlık aksiyonları için). */
+/** Yuvarlak ikon butonu (başlık aksiyonları için). */
 @Composable
 fun HeaderIconButton(
     icon: ImageVector,
@@ -358,24 +377,23 @@ fun HeaderIconButton(
     Box(modifier) {
         Surface(
             onClick = onClick,
-            shape = RoundedCornerShape(12.dp),
-            color = c.surface,
-            border = BorderStroke(1.dp, c.outlineVariant),
-            modifier = Modifier.size(44.dp)
+            shape = CircleShape,
+            color = c.surfaceContainer,
+            modifier = Modifier.size(46.dp)
         ) {
-            Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription, tint = tint, modifier = Modifier.size(20.dp)) }
+            Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription, tint = tint, modifier = Modifier.size(21.dp)) }
         }
         if (badge) {
             Box(
-                Modifier.align(Alignment.TopEnd).padding(6.dp).size(9.dp).clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.error)
-                    .border(1.5.dp, c.surface, CircleShape)
+                Modifier.align(Alignment.TopEnd).padding(5.dp).size(11.dp).clip(CircleShape)
+                    .background(c.tertiary)
+                    .border(2.dp, c.background, CircleShape)
             )
         }
     }
 }
 
-/** Ay / gün geçiş çubuğu: ‹ etiket › — tek satır, kompakt. */
+/** Ay / gün geçiş çubuğu: yuvarlak oklar + ortada iri etiket. */
 @Composable
 fun PeriodSwitcher(
     label: String,
@@ -391,35 +409,34 @@ fun PeriodSwitcher(
     val c = LocalAppColors.current
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        color = c.surface,
-        border = BorderStroke(1.dp, c.outlineVariant)
+        shape = PillShape,
+        color = c.surfaceContainer
     ) {
-        Row(Modifier.padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onPrevious) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, previousDescription, tint = c.textPrimary)
+        Row(Modifier.padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(onClick = onPrevious, shape = CircleShape, color = c.surfaceContainerHigh, modifier = Modifier.size(42.dp)) {
+                Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, previousDescription, tint = c.textPrimary) }
             }
             Column(
                 Modifier.weight(1f)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(PillShape)
                     .then(if (onLabelClick != null) Modifier.clickable(onClick = onLabelClick) else Modifier)
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label, style = MaterialTheme.typography.titleMedium, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!caption.isNullOrBlank()) {
                     Text(caption, style = MaterialTheme.typography.labelSmall, color = c.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            IconButton(onClick = onNext) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, nextDescription, tint = c.textPrimary)
+            Surface(onClick = onNext, shape = CircleShape, color = c.surfaceContainerHigh, modifier = Modifier.size(42.dp)) {
+                Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, nextDescription, tint = c.textPrimary) }
             }
             trailing()
         }
     }
 }
 
-/** Arama alanı. */
+/** Arama alanı: dolgulu hap, çerçevesiz. */
 @Composable
 fun AppSearchField(
     value: String,
@@ -431,7 +448,7 @@ fun AppSearchField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = c.textMuted) },
+        placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Default.Search, null, tint = c.textSecondary) },
         trailingIcon = {
             if (value.isNotEmpty()) {
@@ -439,19 +456,19 @@ fun AppSearchField(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(14.dp),
+        shape = PillShape,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = c.surface,
-            unfocusedContainerColor = c.surface,
-            unfocusedBorderColor = c.outlineVariant,
+            focusedContainerColor = c.surfaceContainer,
+            unfocusedContainerColor = c.surfaceContainer,
+            unfocusedBorderColor = Color.Transparent,
             focusedBorderColor = c.primary
         ),
         modifier = modifier.fillMaxWidth()
     )
 }
 
-/** Yatay kaydırılabilir seçim çipleri (bölüm / durum filtreleri). */
+/** Yatay kaydırılabilir seçim çipleri: seçili olan mor dolgulu hap. */
 @Composable
 fun ChoiceChipRow(
     options: List<String>,
@@ -470,16 +487,15 @@ fun ChoiceChipRow(
             val isSel = opt == selected
             Surface(
                 onClick = { onSelect(opt) },
-                shape = ChipShape,
-                color = if (isSel) c.textPrimary else c.surface,
-                border = if (isSel) null else BorderStroke(1.dp, c.outline),
-                modifier = Modifier.height(36.dp).then(if (testTagPrefix != null) Modifier.testTag("$testTagPrefix$opt") else Modifier)
+                shape = PillShape,
+                color = if (isSel) c.primary else c.surfaceContainer,
+                modifier = Modifier.height(40.dp).then(if (testTagPrefix != null) Modifier.testTag("$testTagPrefix$opt") else Modifier)
             ) {
-                Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
                     Text(
                         opt,
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (isSel) c.surface else c.textPrimary,
+                        color = if (isSel) MaterialTheme.colorScheme.onPrimary else c.textPrimary,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -489,7 +505,7 @@ fun ChoiceChipRow(
     }
 }
 
-/** Bilgi şeridi (ince, ikonlu). */
+/** Bilgi şeridi: yuvarlak ikon rozeti + metin. */
 @Composable
 fun InfoStrip(
     text: String,
@@ -500,17 +516,19 @@ fun InfoStrip(
     trailing: @Composable RowScope.() -> Unit = {}
 ) {
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(bg).padding(horizontal = 12.dp, vertical = 10.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(bg).padding(horizontal = 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = fg, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(10.dp))
+        Box(Modifier.size(30.dp).clip(CircleShape).background(fg.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = fg, modifier = Modifier.size(17.dp))
+        }
+        Spacer(Modifier.width(11.dp))
         Text(text, style = MaterialTheme.typography.bodySmall, color = fg, modifier = Modifier.weight(1f))
         trailing()
     }
 }
 
-/** Etiket–değer satırı (özet listeleri için). */
+/** Etiket–değer satırı. */
 @Composable
 fun KeyValueRow(
     label: String,
@@ -520,27 +538,34 @@ fun KeyValueRow(
     emphasize: Boolean = false
 ) {
     val c = LocalAppColors.current
-    Row(modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.weight(1f))
         Text(
             value,
-            style = if (emphasize) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge,
-            fontWeight = if (emphasize) FontWeight.Bold else FontWeight.SemiBold,
+            style = if (emphasize) MaterialTheme.typography.titleLarge else MaterialTheme.typography.labelLarge,
             color = valueColor,
             textAlign = TextAlign.End
         )
     }
 }
 
-/** Baş harf avatarı. */
+/** Baş harf avatarı: isimden renk seçen gradyan daire. */
 @Composable
 fun InitialAvatar(name: String, modifier: Modifier = Modifier, size: Dp = 40.dp) {
     val c = LocalAppColors.current
     val initials = name.trim().split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "?" }
+    val palettes = listOf(
+        listOf(c.heroSurface, c.heroSurfaceEnd),
+        listOf(Color(0xFFDB2777), Color(0xFFF472B6)),
+        listOf(Color(0xFF0E7490), Color(0xFF22D3EE)),
+        listOf(Color(0xFFEA580C), Color(0xFFFBBF24)),
+        listOf(Color(0xFF15803D), Color(0xFF4ADE80))
+    )
+    val pal = palettes[(name.hashCode() and 0x7fffffff) % palettes.size]
     Box(
-        modifier.size(size).clip(RoundedCornerShape(size * 0.32f)).background(c.primaryContainer),
+        modifier.size(size).clip(CircleShape).background(Brush.linearGradient(pal)),
         contentAlignment = Alignment.Center
     ) {
-        Text(initials, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.onPrimaryContainer)
+        Text(initials, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = Color.White)
     }
 }

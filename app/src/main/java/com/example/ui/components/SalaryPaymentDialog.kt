@@ -255,7 +255,7 @@ fun SalaryPaymentDialog(
                         onClick = {
                             amountText = NumberFormatUtils.formatInteger(calc.netPayableSalary.toLong())
                         },
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(10.dp),
                         color = PrimaryContainerSleek,
                         border = BorderStroke(1.dp, PrimarySleek.copy(alpha = 0.3f))
                     ) {
