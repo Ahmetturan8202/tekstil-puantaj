@@ -1,5 +1,11 @@
 package com.example.ui.components
 
+import android.view.ViewGroup
+import android.view.WindowManager
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -93,8 +99,8 @@ fun CommunicationShortcuts(viewModel: AttendanceViewModel, modifier: Modifier = 
 
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         ShortcutTile(
-            title = "Ekip mesajları",
-            subtitle = "Patron · Usta · Muhasebeci",
+            title = "Mesajlar",
+            subtitle = if (teamUnread > 0) "$teamUnread yeni mesaj" else "Ekip sohbeti",
             icon = Icons.Default.Forum,
             bg = c.primaryContainer,
             fg = c.primary,
@@ -560,6 +566,16 @@ private fun ChatScreenDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        // Pencereyi tam ekran yap: yazma alani sistem cubugunun ustunde, klavye acilinca yukari kayar.
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            dialogWindow?.let { w ->
+                WindowCompat.setDecorFitsSystemWindows(w, false)
+                w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                @Suppress("DEPRECATION")
+                w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            }
+        }
         Surface(modifier = Modifier.fillMaxSize(), color = c.background) {
             Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
                 // Ust bar
