@@ -131,7 +131,7 @@ fun AppUpdateDialog(
 
     fun install(file: File) {
         if (!AppUpdater.canInstallPackages(context)) {
-            Toast.makeText(context, "\"Bu kaynaktan izin ver\" seçeneğini açıp geri dönün, sonra tekrar \"Kur\"a dokunun.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Açılan ekranda bu uygulamaya yükleme izni verip geri dönün, sonra \"Kur\"a dokunun.", Toast.LENGTH_LONG).show()
             AppUpdater.openInstallPermissionSettings(context)
         } else {
             runCatching { AppUpdater.launchInstaller(context, file) }

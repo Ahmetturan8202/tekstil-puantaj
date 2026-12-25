@@ -5,7 +5,6 @@ import android.view.WindowManager
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
-import androidx.core.view.WindowCompat
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -564,20 +563,19 @@ private fun ChatScreenDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
     ) {
-        // Pencereyi tam ekran yap: yazma alani sistem cubugunun ustunde, klavye acilinca yukari kayar.
+        // Pencere sistem cubuklarinin icinde kalir; klavye acilinca pencere kuculur (adjustResize).
         val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect {
             dialogWindow?.let { w ->
-                WindowCompat.setDecorFitsSystemWindows(w, false)
                 w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 @Suppress("DEPRECATION")
                 w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             }
         }
         Surface(modifier = Modifier.fillMaxSize(), color = c.background) {
-            Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
+            Column(Modifier.fillMaxSize()) {
                 // Ust bar
                 Row(
                     Modifier.fillMaxWidth().padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
