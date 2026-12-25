@@ -1,0 +1,6 @@
+{
+  "name": "Tekstil Puantaj",
+  "description": "Tekstil ve konfeksiyon atölyeleri için günlük yoklama, devamsızlık/geç kalma takibi, vardiya ve mesai ayarları, ay sonu puantaj raporu, otomatik bordro/maaş hesaplama, fason parti işleri takibi, üretim hedefleri ve net kâr analiz otomasyonu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,252 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions (Zero-Trust)
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'turanahmet8202@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function currentUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function hasValidRole() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && currentUserDoc().data.role in ['PATRON', 'USTA', 'MUHASEBECI'];
+    }
+
+    function belongsToCompany(companyId) {
+      return isSignedIn()
+        && companyId is string
+        && companyId.size() > 0
+        && (
+          isSuperAdmin()
+          || (
+            hasValidRole()
+            && currentUserDoc().data.companyId is string
+            && currentUserDoc().data.companyId.lower() == companyId.lower()
+          )
+        );
+    }
+
+    function isPatronOfCompany(companyId) {
+      return belongsToCompany(companyId)
+        && (isSuperAdmin() || currentUserDoc().data.role == 'PATRON');
+    }
+
+    // =========================================================================
+    // Users Collection — Users may only write their own users/{uid} document
+    // =========================================================================
+    match /users/{userId} {
+      allow read: if isOwner(userId)
+        || isSuperAdmin()
+        || (
+          hasValidRole()
+          && resource.data.companyId is string
+          && currentUserDoc().data.companyId is string
+          && resource.data.companyId.lower() == currentUserDoc().data.companyId.lower()
+        );
+
+      allow create: if isOwner(userId)
+        && (!('role' in request.resource.data) || request.resource.data.role in ['PATRON', 'USTA', 'MUHASEBECI']);
+
+      allow update: if isOwner(userId) || isSuperAdmin();
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // =========================================================================
+    // Workshops & Company-Scoped Collections
+    // Only PATRON, USTA, or MUHASEBECI belonging to the same companyId
+    // =========================================================================
+    match /workshops/{workshopId} {
+      allow read: if isSuperAdmin()
+        || belongsToCompany(resource.data.companyId)
+        || (isSignedIn() && request.auth.token.email != null
+            && (
+              resource.data.ownerEmail == request.auth.token.email.lower()
+              || resource.data.foremanEmail == request.auth.token.email.lower()
+              || resource.data.accountantEmail == request.auth.token.email.lower()
+            ));
+
+      allow create: if isSignedIn()
+        && request.resource.data.companyId is string
+        && request.resource.data.companyId.size() > 0
+        && (isSuperAdmin() || request.resource.data.ownerUid == request.auth.uid);
+
+      allow update: if isSuperAdmin()
+        || belongsToCompany(resource.data.companyId);
+
+      allow delete: if isSuperAdmin()
+        || isPatronOfCompany(resource.data.companyId);
+
+      // Subcollections under workshops/{workshopId}/...
+      match /{subCollection}/{docId} {
+        allow read, write: if isSuperAdmin()
+          || belongsToCompany(get(/databases/$(database)/documents/workshops/$(workshopId)).data.companyId);
+      }
+    }
+
+    // Top-level company operational collections (scoped by companyId field)
+    match /employees/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create: if belongsToCompany(request.resource.data.companyId);
+      allow update: if belongsToCompany(resource.data.companyId)
+        && belongsToCompany(request.resource.data.companyId);
+      allow delete: if isPatronOfCompany(resource.data.companyId);
+    }
+
+    match /attendances/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create: if belongsToCompany(request.resource.data.companyId);
+      allow update: if belongsToCompany(resource.data.companyId)
+        && belongsToCompany(request.resource.data.companyId);
+      allow delete: if isPatronOfCompany(resource.data.companyId);
+    }
+
+    match /salary_adjustments/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create: if belongsToCompany(request.resource.data.companyId);
+      allow update: if belongsToCompany(resource.data.companyId)
+        && belongsToCompany(request.resource.data.companyId);
+      allow delete: if isPatronOfCompany(resource.data.companyId);
+    }
+
+    match /expenses/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create, update: if isPatronOfCompany(request.resource.data.companyId);
+      allow delete: if isPatronOfCompany(resource.data.companyId);
+    }
+
+    match /incomes/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create, update: if isPatronOfCompany(request.resource.data.companyId);
+      allow delete: if isPatronOfCompany(resource.data.companyId);
+    }
+
+    match /job_batches/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create, update: if isPatronOfCompany(request.resource.data.companyId);
+      allow delete: if isPatronOfCompany(resource.data.companyId);
+    }
+
+    match /audit_logs/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create: if belongsToCompany(request.resource.data.companyId);
+      allow update, delete: if isSuperAdmin();
+    }
+
+    match /yoklamalar/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create: if belongsToCompany(request.resource.data.companyId);
+      allow update: if belongsToCompany(resource.data.companyId)
+        && belongsToCompany(request.resource.data.companyId);
+      allow delete: if isPatronOfCompany(resource.data.companyId);
+    }
+
+    match /avans_odemeler/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create: if belongsToCompany(request.resource.data.companyId);
+      allow update: if belongsToCompany(resource.data.companyId)
+        && belongsToCompany(request.resource.data.companyId);
+      allow delete: if isPatronOfCompany(resource.data.companyId);
+    }
+
+    match /fason_isler/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create, update: if isPatronOfCompany(request.resource.data.companyId);
+      allow delete: if isPatronOfCompany(resource.data.companyId);
+    }
+
+    match /giderler/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create, update: if isPatronOfCompany(request.resource.data.companyId);
+      allow delete: if isPatronOfCompany(resource.data.companyId);
+    }
+
+    match /gelirler/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create, update: if isPatronOfCompany(request.resource.data.companyId);
+      allow delete: if isPatronOfCompany(resource.data.companyId);
+    }
+
+    match /company_settings/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create, update: if isPatronOfCompany(request.resource.data.companyId);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /islem_gecmisi/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create: if belongsToCompany(request.resource.data.companyId);
+      allow update, delete: if isSuperAdmin();
+    }
+
+    // =========================================================================
+    // Notifications — Readable only by targetUid, creatable by same company members
+    // =========================================================================
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && (resource.data.targetUid == request.auth.uid || isSuperAdmin());
+
+      allow create: if isSignedIn()
+        && request.resource.data.targetUid is string
+        && request.resource.data.companyId is string
+        && request.resource.data.companyId.size() > 0
+        && belongsToCompany(request.resource.data.companyId)
+        && request.resource.data.title is string
+        && request.resource.data.body is string;
+
+      // Target user can mark notification as read
+      allow update: if isSignedIn()
+        && resource.data.targetUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read', 'readAt']);
+
+      allow delete: if isSignedIn() && (resource.data.targetUid == request.auth.uid || isSuperAdmin());
+    }
+
+    // =========================================================================
+    // Purchases — Stored per user under purchases/{uid}
+    // =========================================================================
+    match /purchases/{userId} {
+      allow read: if isOwner(userId) || isSuperAdmin();
+      allow create, update: if isOwner(userId)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.purchaseToken is string
+        && request.resource.data.productId is string;
+      allow delete: if isSuperAdmin();
+    }
+
+    // =========================================================================
+    // Promo Codes & Admin Collections — Read authenticated, write ONLY super admin
+    // =========================================================================
+    match /promo_codes/{codeId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSuperAdmin();
+    }
+
+    match /admin/{docId=**} {
+      allow read, write: if isSuperAdmin();
+    }
+
+    // Default deny for any other path
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

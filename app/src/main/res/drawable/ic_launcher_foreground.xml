@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Stylized White Thread Spool centered cleanly inside 66dp safe zone -->
+    <!-- Top spool flange -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,28 C31.8,28 30,29.8 30,32 C30,34.2 31.8,36 34,36 L68,36 C70.2,36 72,34.2 72,32 C72,29.8 70.2,28 68,28 Z" />
+
+    <!-- Bottom spool flange -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,72 C31.8,72 30,73.8 30,76 C30,78.2 31.8,80 34,80 L68,80 C70.2,80 72,78.2 72,76 C72,73.8 70.2,72 68,72 Z" />
+
+    <!-- Wound thread body (clean white cylinder slightly inset from flanges) -->
+    <path
+        android:fillColor="#F4F5FF"
+        android:pathData="M36,38.5 L66,38.5 L66,69.5 L36,69.5 Z" />
+
+    <!-- Subtle top/bottom inner cylinder rim lines -->
+    <path
+        android:strokeColor="#D5DAFF"
+        android:strokeWidth="1.4"
+        android:pathData="M36,39.2 L66,39.2 M36,68.8 L66,68.8" />
+
+    <!-- Diagonal thread wrap grooves (Denim negative space, trimmed flush inside cylinder) -->
+    <path
+        android:strokeColor="#3D4FD6"
+        android:strokeWidth="2.6"
+        android:pathData="M34,47.0 L68,41.0 M34,55.5 L68,49.5 M34,64.0 L68,58.0 M40,70.5 L68,65.5" />
+
+    <!-- Trim cylinder outer edges cleanly over groove caps -->
+    <path
+        android:fillColor="#3D4FD6"
+        android:pathData="M30,38 L36,38 L36,70 L30,70 Z M66,38 L72,38 L72,70 L66,70 Z M36,69.5 L66,69.5 L66,72 L36,72 Z" />
+
+    <!-- Seamless Denim halo knockout around check badge -->
+    <path
+        android:fillColor="#3D4FD6"
+        android:pathData="M67.5,67.5 m-14.5,0 a14.5,14.5 0 1,0 29,0 a14.5,14.5 0 1,0 -29,0" />
+
+    <!-- Check badge circle (Mint Tertiary for attendance confirmation) -->
+    <path
+        android:fillColor="#12A37A"
+        android:pathData="M67.5,67.5 m-11.2,0 a11.2,11.2 0 1,0 22.4,0 a11.2,11.2 0 1,0 -22.4,0" />
+
+    <!-- Crisp white checkmark -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M62.3,67.8 L66.1,71.6 L73.2,63.8" />
+
+</vector>

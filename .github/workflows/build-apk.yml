@@ -1,0 +1,62 @@
+name: APK Derle ve Yayinla
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      KEYSTORE_PATH: ${{ github.workspace }}/ci-test-imza.jks
+      STORE_PASSWORD: tekstiltest2026
+      KEY_PASSWORD: tekstiltest2026
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Firebase ayar dosyasini hazirla
+        run: echo "$GOOGLE_SERVICES_B64" | base64 -d > app/google-services.json
+        env:
+          GOOGLE_SERVICES_B64: ewogICJwcm9qZWN0X2luZm8iOiB7CiAgICAicHJvamVjdF9udW1iZXIiOiAiNjc1ODcyMTUxOTY2IiwKICAgICJwcm9qZWN0X2lkIjogInRla3N0aWwtcHVhbnRhaiIsCiAgICAic3RvcmFnZV9idWNrZXQiOiAidGVrc3RpbC1wdWFudGFqLmZpcmViYXNlc3RvcmFnZS5hcHAiCiAgfSwKICAiY2xpZW50IjogWwogICAgewogICAgICAiY2xpZW50X2luZm8iOiB7CiAgICAgICAgIm1vYmlsZXNka19hcHBfaWQiOiAiMTo2NzU4NzIxNTE5NjY6YW5kcm9pZDpkMjc2MTRhMzgyMWI4YmM3ZGI5ZThmIiwKICAgICAgICAiYW5kcm9pZF9jbGllbnRfaW5mbyI6IHsKICAgICAgICAgICJwYWNrYWdlX25hbWUiOiAiY29tLmFpc3R1ZGlvLnRleHRpbGVhdHRlbmRhbmNlLnR4cHU3YSIKICAgICAgICB9CiAgICAgIH0sCiAgICAgICJvYXV0aF9jbGllbnQiOiBbCiAgICAgICAgewogICAgICAgICAgImNsaWVudF9pZCI6ICI2NzU4NzIxNTE5NjYtYWw2c2Z0ZGsycDBpNWk2cjE1Nmw5MDMycmluaGkxZmouYXBwcy5nb29nbGV1c2VyY29udGVudC5jb20iLAogICAgICAgICAgImNsaWVudF90eXBlIjogMSwKICAgICAgICAgICJhbmRyb2lkX2luZm8iOiB7CiAgICAgICAgICAgICJwYWNrYWdlX25hbWUiOiAiY29tLmFpc3R1ZGlvLnRleHRpbGVhdHRlbmRhbmNlLnR4cHU3YSIsCiAgICAgICAgICAgICJjZXJ0aWZpY2F0ZV9oYXNoIjogIjM0MDExNDIzNDE4NTI3MDM0ZGU4NWNiZjlhMzYxZDJiNTk5M2NmOGUiCiAgICAgICAgICB9CiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAiY2xpZW50X2lkIjogIjY3NTg3MjE1MTk2Ni0zMnN2ZmE4a3V0NGMyb21uN2kzZWg4amhyMzFzMzFobi5hcHBzLmdvb2dsZXVzZXJjb250ZW50LmNvbSIsCiAgICAgICAgICAiY2xpZW50X3R5cGUiOiAzCiAgICAgICAgfQogICAgICBdLAogICAgICAiYXBpX2tleSI6IFsKICAgICAgICB7CiAgICAgICAgICAiY3VycmVudF9rZXkiOiAiQUl6YVN5QjZDZzR2Y1F0cG5SNzJrVTNHdGt1ZnRsUk1DYUo4bzZnIgogICAgICAgIH0KICAgICAgXSwKICAgICAgInNlcnZpY2VzIjogewogICAgICAgICJhcHBpbnZpdGVfc2VydmljZSI6IHsKICAgICAgICAgICJvdGhlcl9wbGF0Zm9ybV9vYXV0aF9jbGllbnQiOiBbCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAiY2xpZW50X2lkIjogIjY3NTg3MjE1MTk2Ni0zMnN2ZmE4a3V0NGMyb21uN2kzZWg4amhyMzFzMzFobi5hcHBzLmdvb2dsZXVzZXJjb250ZW50LmNvbSIsCiAgICAgICAgICAgICAgImNsaWVudF90eXBlIjogMwogICAgICAgICAgICB9CiAgICAgICAgICBdCiAgICAgICAgfQogICAgICB9CiAgICB9CiAgXSwKICAiY29uZmlndXJhdGlvbl92ZXJzaW9uIjogIjEiCn0K
+
+      - name: Test imza anahtarini hazirla
+        run: echo "$TEST_KEYSTORE_B64" | base64 -d > "$KEYSTORE_PATH"
+        env:
+          TEST_KEYSTORE_B64: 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
+
+      - name: Release APK derle
+        run: gradle :app:assembleRelease --stacktrace
+
+      - name: APK dosyasini adlandir
+        run: |
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          cp "$APK" TekstilPuantaj.apk
+
+      - name: GitHub Release olustur
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.${{ github.run_number }}
+          name: Tekstil Puantaj 2.0.${{ github.run_number }}
+          body: Otomatik derlenen test surumu. Telefona indirip kurun.
+          files: TekstilPuantaj.apk
+          make_latest: true

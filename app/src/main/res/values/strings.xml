@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Tekstil Puantaj</string>
+    <string name="widget_attendance_description">Bugünkü personel yoklama özetini gösterir ve tek dokunuşla yoklamayı açar.</string>
+</resources>
