@@ -1,14 +1,11 @@
 package com.example.ui.screens
 
-import com.example.ui.theme.LocalAppColors
-
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,39 +18,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBackIosNew
-import androidx.compose.material.icons.filled.ArrowForwardIos
-import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.Functions
-import androidx.compose.material.icons.filled.Payment
-import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.TrendingDown
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.PriceCheck
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,48 +47,39 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.EmployeeEntity
 import com.example.data.model.MonthlyEmployeeSummary
 import com.example.data.model.TextileDepartments
 import com.example.ui.components.AddAdjustmentDialog
+import com.example.ui.components.AppCard
+import com.example.ui.components.AppSearchField
 import com.example.ui.components.BulkSalaryPaymentDialog
+import com.example.ui.components.ChoiceChipRow
 import com.example.ui.components.EmptyState
+import com.example.ui.components.HeaderIconButton
+import com.example.ui.components.InitialAvatar
+import com.example.ui.components.KeyValueRow
 import com.example.ui.components.PayrollCalculatorDialog
-import com.example.ui.components.PuantajExportDialog
-import com.example.ui.components.SalaryReportExportDialog
+import com.example.ui.components.PeriodSwitcher
 import com.example.ui.components.SalaryPaymentDialog
+import com.example.ui.components.SalaryReportExportDialog
 import com.example.ui.components.SalarySlipDialog
-import com.example.ui.theme.AccentAmber
-import com.example.ui.theme.AccentPinkBg
-import com.example.ui.theme.AccentPinkFg
-import com.example.ui.theme.OnPrimaryContainerSleek
-import com.example.ui.theme.OutlineSleek
-import com.example.ui.theme.OutlineVariantSleek
-import com.example.ui.theme.PrimaryContainerSleek
-import com.example.ui.theme.PrimarySleek
-import com.example.ui.theme.StatusAbsentBg
-import com.example.ui.theme.StatusAbsentFg
-import com.example.ui.theme.StatusLateBg
-import com.example.ui.theme.StatusLateFg
-import com.example.ui.theme.StatusPresentBg
-import com.example.ui.theme.StatusPresentFg
-import com.example.ui.theme.SurfaceVariantSleek
-import com.example.ui.theme.TextPrimarySleek
-import com.example.ui.theme.TextSecondarySleek
+import com.example.ui.components.ScreenHeader
+import com.example.ui.components.StatusPill
+import com.example.ui.theme.HeroCardShape
+import com.example.ui.theme.LocalAppColors
 import com.example.ui.viewmodel.AttendanceViewModel
 import com.example.util.NumberFormatUtils
 import com.example.util.PrivacyMaskUtils
 import com.example.util.TimeUtils
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.CheckCircleOutline
-import androidx.compose.material.icons.filled.HourglassEmpty
-import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.filled.PriceCheck
+import java.util.Locale
 
 @Composable
 fun SalaryReportScreen(
@@ -118,6 +91,7 @@ fun SalaryReportScreen(
     val settings by viewModel.companySettings.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val selectedDept by viewModel.selectedDepartmentFilter.collectAsStateWithLifecycle()
+    val c = LocalAppColors.current
 
     var selectedSalarySlipSummary by remember { mutableStateOf<MonthlyEmployeeSummary?>(null) }
     var adjustmentEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
@@ -130,326 +104,163 @@ fun SalaryReportScreen(
 
     val departments = remember(summaries) {
         val dynamicDepts = summaries.map { it.employee.department }.filter { it.isNotBlank() }.distinct()
-        val baseDepts = TextileDepartments.ALL
-        val combined = (baseDepts + dynamicDepts).distinct()
-        listOf("Tümü") + combined
+        listOf("Tümü") + (TextileDepartments.ALL + dynamicDepts).distinct()
     }
 
-    val totalBasePayroll = summaries.sumOf { it.salaryCalculation.baseSalary }
     val totalNetPayroll = summaries.sumOf { it.salaryCalculation.netPayableSalary }
     val totalDeductions = summaries.sumOf { it.salaryCalculation.totalDeductions }
     val totalOvertimePay = summaries.sumOf { it.salaryCalculation.overtimeEarnings }
     val totalAdvances = summaries.sumOf { it.salaryCalculation.advancesDeduction }
-
     val paidCount = summaries.count { it.isSalaryPaid }
     val unpaidCount = summaries.count { !it.isSalaryPaid }
     val totalPaidAmount = summaries.filter { it.isSalaryPaid }.sumOf { it.salaryCalculation.netPayableSalary }
     val totalUnpaidAmount = summaries.filter { !it.isSalaryPaid }.sumOf { it.salaryCalculation.netPayableSalary }
+    val paidFraction = if (totalNetPayroll > 0) (totalPaidAmount / totalNetPayroll).toFloat().coerceIn(0f, 1f) else 0f
 
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .testTag("salary_report_screen"),
-        contentPadding = PaddingValues(bottom = 32.dp)
+        modifier = modifier.fillMaxSize().testTag("salary_report_screen"),
+        contentPadding = PaddingValues(bottom = 24.dp)
     ) {
-        // Sleek Month Selector Header
+        item(key = "header") {
+            ScreenHeader(title = "Maaşlar", subtitle = "Bordro ve ödemeler") {
+                HeaderIconButton(
+                    icon = if (showSensitiveInfo) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                    contentDescription = if (showSensitiveInfo) "TC ve IBAN gizle" else "TC ve IBAN göster",
+                    onClick = { showSensitiveInfo = !showSensitiveInfo },
+                    modifier = Modifier.testTag("salary_privacy_toggle")
+                )
+            }
+        }
+
         item(key = "month_selector") {
+            PeriodSwitcher(
+                label = TimeUtils.formatYearMonthToDisplay(selectedYearMonth),
+                caption = "Maaş dönemi",
+                onPrevious = { viewModel.goToPreviousMonth() },
+                onNext = { viewModel.goToNextMonth() },
+                previousDescription = "Önceki Ay",
+                nextDescription = "Sonraki Ay",
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+        }
+
+        // Özet kartı: toplam + ödeme ilerlemesi + aksiyonlar (dikey yerleşim, sıkışma yok)
+        item(key = "payroll_overview_card") {
             Surface(
-                color = PrimaryContainerSleek,
-                modifier = Modifier.fillMaxWidth()
+                shape = HeroCardShape,
+                color = c.heroSurface,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = { viewModel.goToPreviousMonth() }) {
-                        Icon(
-                            Icons.Default.ArrowBackIosNew,
-                            contentDescription = "Önceki Ay",
-                            tint = OnPrimaryContainerSleek,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Default.Payment,
-                            contentDescription = null,
-                            tint = PrimarySleek,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "${TimeUtils.formatYearMonthToDisplay(selectedYearMonth)} Maaş Raporu",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = OnPrimaryContainerSleek
-                        )
-                    }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = { showSensitiveInfo = !showSensitiveInfo },
-                            modifier = Modifier.testTag("salary_privacy_toggle")
-                        ) {
-                            Icon(
-                                imageVector = if (showSensitiveInfo) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                contentDescription = if (showSensitiveInfo) "TC ve IBAN gizle" else "TC ve IBAN göster",
-                                tint = OnPrimaryContainerSleek
-                            )
+                Column(Modifier.padding(18.dp)) {
+                    Text("Toplam ödenecek net maaş", style = MaterialTheme.typography.bodySmall, color = c.onHeroMuted)
+                    Text(
+                        NumberFormatUtils.formatCurrency(totalNetPayroll),
+                        style = MaterialTheme.typography.displayMedium,
+                        color = c.onHeroSurface,
+                        maxLines = 1
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    LinearProgressIndicator(
+                        progress = { paidFraction },
+                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                        color = c.onHeroSurface,
+                        trackColor = c.onHeroSurface.copy(alpha = 0.18f),
+                        strokeCap = StrokeCap.Round,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {}
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth()) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Ödenen · $paidCount kişi", style = MaterialTheme.typography.labelSmall, color = c.onHeroMuted)
+                            Text(NumberFormatUtils.formatCurrency(totalPaidAmount), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.onHeroSurface, maxLines = 1)
                         }
-                        IconButton(onClick = { viewModel.goToNextMonth() }) {
-                            Icon(
-                                Icons.Default.ArrowForwardIos,
-                                contentDescription = "Sonraki Ay",
-                                tint = OnPrimaryContainerSleek,
-                                modifier = Modifier.size(16.dp)
-                            )
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                            Text("Kalan · $unpaidCount kişi", style = MaterialTheme.typography.labelSmall, color = c.onHeroMuted)
+                            Text(NumberFormatUtils.formatCurrency(totalUnpaidAmount), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.onHeroSurface, maxLines = 1)
+                        }
+                    }
+                    if (unpaidCount > 0) {
+                        Spacer(Modifier.height(14.dp))
+                        Button(
+                            onClick = { showBulkPayDialog = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = c.onHeroSurface, contentColor = c.heroSurface),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
+                        ) {
+                            Icon(Icons.Default.CheckCircle, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Tümünü öde ($unpaidCount kişi)", style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
             }
         }
 
-        // Summary Payroll Overview Card
-        item(key = "payroll_overview_card") {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+        item(key = "actions_and_metrics") {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            calculatorSelectedEmployeeId = null
+                            showPayrollCalculatorDialog = true
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, c.outline),
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)
                     ) {
-                        Column {
-                            Text(
-                                text = "TOPLAM ÖDENECEK MAAŞ BÜTÇESİ",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = TextPrimarySleek
-                            )
-                            Text(
-                                text = NumberFormatUtils.formatCurrency(totalNetPayroll),
-                                fontSize = 26.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = PrimarySleek
-                            )
-                        }
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            OutlinedButton(
-                                onClick = {
-                                    calculatorSelectedEmployeeId = null
-                                    showPayrollCalculatorDialog = true
-                                },
-                                shape = MaterialTheme.shapes.small,
-                                border = BorderStroke(1.5.dp, PrimarySleek),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
-                            ) {
-                                Icon(Icons.Default.Calculate, contentDescription = null, tint = PrimarySleek, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Hesaplayıcı", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = PrimarySleek)
-                            }
-
-                            Button(
-                                onClick = { showExportDialog = true },
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimarySleek),
-                                shape = MaterialTheme.shapes.small,
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                                modifier = Modifier.testTag("report_export_pdf_excel_btn")
-                            ) {
-                                Icon(Icons.Default.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Rapor Çıktısı Al (PDF/Excel)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                            }
-                        }
+                        Icon(Icons.Default.Calculate, null, tint = c.primary, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Hesaplayıcı", color = c.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                     }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // Salary Payment Status Summary Strip
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = SurfaceVariantSleek,
-                        border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.3f)),
-                        modifier = Modifier.fillMaxWidth()
+                    OutlinedButton(
+                        onClick = { showExportDialog = true },
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, c.outline),
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("report_export_pdf_excel_btn")
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = StatusPresentBg,
-                                        modifier = Modifier.size(24.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = StatusPresentFg, modifier = Modifier.size(14.dp))
-                                        }
-                                    }
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Column {
-                                        Text("Ödenen: $paidCount kişi", style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, color = TextSecondarySleek)
-                                        Text(NumberFormatUtils.formatCurrency(totalPaidAmount), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = StatusPresentFg)
-                                    }
-                                }
-
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = LocalAppColors.current.statusLateBg,
-                                        modifier = Modifier.size(24.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Default.HourglassEmpty, contentDescription = null, tint = LocalAppColors.current.accentAmber, modifier = Modifier.size(14.dp))
-                                        }
-                                    }
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Column {
-                                        Text("Kalan: $unpaidCount kişi", style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, color = TextSecondarySleek)
-                                        Text(NumberFormatUtils.formatCurrency(totalUnpaidAmount), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = LocalAppColors.current.accentAmber)
-                                    }
-                                }
-                            }
-
-                            if (unpaidCount > 0) {
-                                Button(
-                                    onClick = { showBulkPayDialog = true },
-                                    colors = ButtonDefaults.buttonColors(containerColor = StatusPresentFg),
-                                    shape = MaterialTheme.shapes.extraSmall,
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                                ) {
-                                    Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(14.dp))
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Tümünü Öde", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
+                        Icon(Icons.Default.FileDownload, null, tint = c.primary, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("PDF / Excel", color = c.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                     }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        PayrollMetricBadge(
-                            title = "Kesintiler",
-                            value = "-${NumberFormatUtils.formatCurrency(totalDeductions)}",
-                            icon = Icons.Default.TrendingDown,
-                            color = StatusAbsentFg,
-                            modifier = Modifier.weight(1f)
-                        )
-                        PayrollMetricBadge(
-                            title = "Fazla Mesai",
-                            value = "+${NumberFormatUtils.formatCurrency(totalOvertimePay)}",
-                            icon = Icons.Default.TrendingUp,
-                            color = PrimarySleek,
-                            modifier = Modifier.weight(1f)
-                        )
-                        PayrollMetricBadge(
-                            title = "Avanslar",
-                            value = "-${NumberFormatUtils.formatCurrency(totalAdvances)}",
-                            icon = Icons.Default.AttachMoney,
-                            color = LocalAppColors.current.accentAmber,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
+                }
+                AppCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+                    KeyValueRow("Kesintiler", "−${NumberFormatUtils.formatCurrency(totalDeductions)}", valueColor = c.statusAbsentFg)
+                    KeyValueRow("Fazla mesai", "+${NumberFormatUtils.formatCurrency(totalOvertimePay)}", valueColor = c.statusPresentFg)
+                    KeyValueRow("Avanslar", "−${NumberFormatUtils.formatCurrency(totalAdvances)}", valueColor = c.statusLateFg)
                 }
             }
         }
 
         item(key = "search_and_filters") {
-            // Search & Filter Bar
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { viewModel.setSearchQuery(it) },
-                        placeholder = { Text("Personel veya bölüm ara...", style = MaterialTheme.typography.bodyMedium, color = TextSecondarySleek) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextPrimarySleek) },
-                        trailingIcon = {
-                            if (searchQuery.isNotBlank()) {
-                                IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Temizle", tint = TextPrimarySleek)
-                                }
-                            }
-                        },
-                        singleLine = true,
-                        shape = MaterialTheme.shapes.small,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = 52.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        departments.forEach { dept ->
-                            val isSelected = (selectedDept == dept) || (dept == "Tümü" && (selectedDept == null || selectedDept == "Tümü"))
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = { viewModel.setDepartmentFilter(if (dept == "Tümü") null else dept) },
-                                label = { Text(dept, style = MaterialTheme.typography.labelSmall, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold) },
-                                shape = MaterialTheme.shapes.extraSmall,
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = PrimarySleek,
-                                    selectedLabelColor = Color.White,
-                                    containerColor = SurfaceVariantSleek,
-                                    labelColor = TextPrimarySleek
-                                ),
-                                border = FilterChipDefaults.filterChipBorder(
-                                    enabled = true,
-                                    selected = isSelected,
-                                    borderColor = OutlineSleek
-                                )
-                            )
-                        }
-                    }
-                }
+            Column(Modifier.padding(top = 14.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppSearchField(
+                    value = searchQuery,
+                    onValueChange = { viewModel.setSearchQuery(it) },
+                    placeholder = "Personel veya bölüm ara",
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                ChoiceChipRow(
+                    options = departments,
+                    selected = selectedDept ?: "Tümü",
+                    onSelect = { dept -> viewModel.setDepartmentFilter(if (dept == "Tümü") null else dept) }
+                )
             }
         }
 
-        item(key = "divider") {
-            HorizontalDivider(color = OutlineSleek.copy(alpha = 0.4f), thickness = 1.dp)
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-
-        // Salary Cards List
         if (summaries.isEmpty()) {
             item(key = "empty_salary_state") {
-                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     EmptyState(
                         icon = Icons.Default.Payments,
                         title = "Maaş kaydı bulunamadı",
-                        description = "Seçili dönem veya arama kriterleri için görüntülenecek personel maaş kaydı bulunmuyor."
+                        description = "Seçili dönem veya arama kriterleri için görüntülenecek maaş kaydı yok."
                     )
                 }
             }
         } else {
             items(summaries, key = { it.employee.id }) { summary ->
-                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) {
+                Box(Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) {
                     SalaryEmployeeCard(
                         summary = summary,
                         showSensitiveInfo = showSensitiveInfo,
@@ -479,7 +290,6 @@ fun SalaryReportScreen(
             }
         )
     }
-
     paySalarySummary?.let { sum ->
         SalaryPaymentDialog(
             summary = sum,
@@ -497,22 +307,16 @@ fun SalaryReportScreen(
             }
         )
     }
-
     if (showBulkPayDialog) {
         BulkSalaryPaymentDialog(
             summaries = summaries,
             yearMonth = selectedYearMonth,
             onDismiss = { showBulkPayDialog = false },
             onConfirmBulkPay = { date, method ->
-                viewModel.markAllSalariesPaid(
-                    paymentDate = date,
-                    paymentMethod = method,
-                    onComplete = { showBulkPayDialog = false }
-                )
+                viewModel.markAllSalariesPaid(paymentDate = date, paymentMethod = method, onComplete = { showBulkPayDialog = false })
             }
         )
     }
-
     selectedSalarySlipSummary?.let { sum ->
         SalarySlipDialog(
             summary = sum,
@@ -522,7 +326,6 @@ fun SalaryReportScreen(
             onDeleteAdjustment = { adj -> viewModel.deleteAdjustment(adj) }
         )
     }
-
     adjustmentEmployee?.let { emp ->
         AddAdjustmentDialog(
             employee = emp,
@@ -534,7 +337,6 @@ fun SalaryReportScreen(
             }
         )
     }
-
     if (showExportDialog) {
         SalaryReportExportDialog(
             settings = settings,
@@ -545,6 +347,7 @@ fun SalaryReportScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SalaryEmployeeCard(
     summary: MonthlyEmployeeSummary,
@@ -559,416 +362,151 @@ fun SalaryEmployeeCard(
     val calc = summary.salaryCalculation
     val isPaid = summary.isSalaryPaid
     val paymentRecord = summary.salaryPaymentRecord
+    val c = LocalAppColors.current
+    val tr = remember { Locale("tr", "TR") }
+    val attendanceDeduction = calc.absenteeismDeduction + calc.lateArrivalDeduction + calc.earlyLeaveDeduction
 
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, if (isPaid) StatusPresentFg.copy(alpha = 0.4f) else OutlineSleek.copy(alpha = 0.5f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier.fillMaxWidth()
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
+        border = BorderStroke(1.dp, if (isPaid) c.statusPresentBorder else c.outlineVariant),
+        contentPadding = PaddingValues(0.dp)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            // Header Row with Name and Net Amount
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(emp.fullName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = TextPrimarySleek)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        if (isPaid) {
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = StatusPresentBg,
-                                border = BorderStroke(1.dp, StatusPresentFg.copy(alpha = 0.3f))
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = StatusPresentFg, modifier = Modifier.size(12.dp))
-                                    Spacer(modifier = Modifier.width(3.dp))
-                                    Text("ÖDENDİ", style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = StatusPresentFg)
-                                }
-                            }
-                        } else {
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = LocalAppColors.current.statusLateBg,
-                                border = BorderStroke(1.dp, LocalAppColors.current.accentAmber.copy(alpha = 0.3f))
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Default.HourglassEmpty, contentDescription = null, tint = LocalAppColors.current.accentAmber, modifier = Modifier.size(12.dp))
-                                    Spacer(modifier = Modifier.width(3.dp))
-                                    Text("BEKLİYOR", style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = LocalAppColors.current.accentAmber)
-                                }
-                            }
-                        }
-                    }
-                    Text("${emp.department} • ${emp.roleTitle}", style = MaterialTheme.typography.bodySmall, color = TextSecondarySleek)
-
-                    // Özlük & Banka Bilgisi
-                    if (emp.nationalId.isNotBlank() || emp.sgkJobCode.isNotBlank() || emp.iban.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(3.dp))
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (emp.nationalId.isNotBlank()) {
-                                Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.statusLeaveBg) {
-                                    Text(
-                                        "TC: ${PrivacyMaskUtils.maskTcKimlik(emp.nationalId, revealed = showSensitiveInfo)}",
-                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                                        fontSize = 9.5.sp,
-                                        color = LocalAppColors.current.statusLeaveFg,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                }
-                            }
-                            if (emp.sgkJobCode.isNotBlank()) {
-                                Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.statusPresentBg) {
-                                    Text("SGK: ${emp.sgkJobCode}", modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp), fontSize = 9.5.sp, color = LocalAppColors.current.statusPresentFg, fontWeight = FontWeight.Medium)
-                                }
-                            }
-                        }
-                        if (emp.iban.isNotBlank()) {
-                            Text(
-                                "IBAN: ${PrivacyMaskUtils.maskIban(emp.iban, revealed = showSensitiveInfo)}",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 9.5.sp,
-                                color = TextSecondarySleek,
-                                maxLines = 1
-                            )
-                        }
-                    }
-
-                    // SGK Eksik Gün, Resmi Tatil & İzin Dağılımı
-                    if (summary.daysLeavePaid > 0 || summary.daysSickReport > 0 || summary.daysLeaveUnpaid > 0 || calc.holidayExtraPay > 0.0) {
-                        Spacer(modifier = Modifier.height(3.dp))
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (calc.holidayExtraPay > 0.0) {
-                                Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.primaryContainer) {
-                                    Text(
-                                        "Resmi Tatil: +${NumberFormatUtils.formatCurrency(calc.holidayExtraPay)}",
-                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
-                                        fontSize = 9.5.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = LocalAppColors.current.onPrimaryContainer
-                                    )
-                                }
-                            }
-                            if (summary.daysLeavePaid > 0) {
-                                Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.statusLeaveBg) {
-                                    Text("Yıllık İzin: ${summary.daysLeavePaid}g", modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp), fontSize = 9.5.sp, color = LocalAppColors.current.statusLeaveFg)
-                                }
-                            }
-                            if (summary.daysSickReport > 0) {
-                                Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.statusLateBg) {
-                                    Text("Raporlu (01): ${summary.daysSickReport}g", modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp), fontSize = 9.5.sp, color = LocalAppColors.current.statusLateFg)
-                                }
-                            }
-                            if (summary.daysLeaveUnpaid > 0) {
-                                Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.statusAbsentBg) {
-                                    Text("Ücretsiz (21): ${summary.daysLeaveUnpaid}g", modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp), fontSize = 9.5.sp, color = LocalAppColors.current.statusAbsentFg)
-                                }
-                            }
-                        }
-                    }
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                InitialAvatar(name = emp.fullName, size = 40.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(emp.fullName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("${emp.department} · ${emp.roleTitle}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+                StatusPill(
+                    label = if (isPaid) "Ödendi" else "Bekliyor",
+                    fgColor = if (isPaid) c.statusPresentFg else c.statusLateFg,
+                    bgColor = if (isPaid) c.statusPresentBg else c.statusLateBg
+                )
+            }
 
-                Column(horizontalAlignment = Alignment.End) {
-                    Text("Ödenecek Net", style = MaterialTheme.typography.labelSmall, color = TextSecondarySleek)
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f)) {
+                    Text("Ödenecek net", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                     Text(
                         NumberFormatUtils.formatCurrency(calc.netPayableSalary),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
-                        color = if (isPaid) StatusPresentFg else PrimarySleek
+                        color = if (isPaid) c.statusPresentFg else c.textPrimary,
+                        maxLines = 1
                     )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        "${summary.daysPresent} gün · ${String.format(tr, "%.1f", calc.actualTrackedHours)} sa",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = c.textPrimary
+                    )
+                    Text("Birim ${NumberFormatUtils.formatCurrency(calc.hourlyRate)}/sa", style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
                 }
             }
 
-            // Payment Details snippet if paid
             if (isPaid && paymentRecord != null) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = StatusPresentBg.copy(alpha = 0.5f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            "✓ ${paymentRecord.paymentDate} • ${paymentRecord.paymentMethod} ile ödendi",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = 11.sp,
-                            color = StatusPresentFg,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(
-                            "Giderlere Eklendi",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = 10.sp,
-                            color = StatusPresentFg.copy(alpha = 0.8f)
-                        )
-                    }
-                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "${paymentRecord.paymentDate} · ${paymentRecord.paymentMethod} ile ödendi · giderlere eklendi",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.statusPresentFg
+                )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            // Kalem dökümü
+            Spacer(Modifier.height(10.dp))
+            HorizontalDivider(color = c.outlineVariant)
+            Spacer(Modifier.height(4.dp))
+            KeyValueRow("Taban maaş", NumberFormatUtils.formatCurrency(calc.baseSalary))
+            if (calc.overtimeHours > 0 || calc.overtimeEarnings > 0) {
+                KeyValueRow("Fazla mesai (${String.format(tr, "%.1f", calc.overtimeHours)} sa)", "+${NumberFormatUtils.formatCurrency(calc.overtimeEarnings)}", valueColor = c.statusPresentFg)
+            }
+            if (calc.holidayExtraPay > 0.0) {
+                KeyValueRow("Resmi tatil ek ücreti", "+${NumberFormatUtils.formatCurrency(calc.holidayExtraPay)}", valueColor = c.statusPresentFg)
+            }
+            KeyValueRow(
+                "Devamsızlık / geç / erken",
+                "−${NumberFormatUtils.formatCurrency(attendanceDeduction)}",
+                valueColor = if (attendanceDeduction > 0) c.statusAbsentFg else c.textSecondary
+            )
+            KeyValueRow(
+                "Avans",
+                "−${NumberFormatUtils.formatCurrency(calc.advancesDeduction)}",
+                valueColor = if (calc.advancesDeduction > 0) c.statusLateFg else c.textSecondary
+            )
 
-            // Hours & Rate Bar
-            Surface(
-                shape = MaterialTheme.shapes.extraSmall,
-                color = PrimaryContainerSleek.copy(alpha = 0.5f),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 5.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            // Özlük, izin etiketleri
+            val tags = buildList {
+                if (emp.nationalId.isNotBlank()) add("TC ${PrivacyMaskUtils.maskTcKimlik(emp.nationalId, revealed = showSensitiveInfo)}")
+                if (emp.sgkJobCode.isNotBlank()) add("SGK ${emp.sgkJobCode}")
+                if (summary.daysLeavePaid > 0) add("Yıllık izin ${summary.daysLeavePaid}g")
+                if (summary.daysSickReport > 0) add("Raporlu (01) ${summary.daysSickReport}g")
+                if (summary.daysLeaveUnpaid > 0) add("Ücretsiz (21) ${summary.daysLeaveUnpaid}g")
+            }
+            if (tags.isNotEmpty() || emp.iban.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    tags.forEach { t -> StatusPill(label = t, fgColor = c.textSecondary, bgColor = c.surfaceContainer) }
+                }
+                if (emp.iban.isNotBlank()) {
+                    Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "⏱️ ${summary.daysPresent} gün • ${String.format(java.util.Locale("tr", "TR"), "%.1f", calc.actualTrackedHours)} sa Fiili" + if (calc.overtimeHours > 0) " • +${String.format(java.util.Locale("tr", "TR"), "%.1f", calc.overtimeHours)} sa Mesai" else "",
+                        "IBAN ${PrivacyMaskUtils.maskIban(emp.iban, revealed = showSensitiveInfo)}",
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = PrimarySleek
-                    )
-                    Text(
-                        text = "Birim: ${NumberFormatUtils.formatCurrency(calc.hourlyRate)}/sa",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TextSecondarySleek
+                        color = c.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
+        }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Breakdown Pills
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Surface(
-                    shape = MaterialTheme.shapes.extraSmall,
-                    color = SurfaceVariantSleek,
-                    border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.2f)),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Column(modifier = Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Taban", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = TextSecondarySleek)
-                        Text(NumberFormatUtils.formatCurrency(calc.baseSalary), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = TextPrimarySleek)
-                    }
-                }
-
-                Surface(
-                    shape = MaterialTheme.shapes.extraSmall,
-                    color = if (calc.absenteeismDeduction + calc.lateArrivalDeduction + calc.earlyLeaveDeduction > 0) StatusAbsentBg else SurfaceVariantSleek,
-                    border = BorderStroke(1.dp, if (calc.absenteeismDeduction + calc.lateArrivalDeduction + calc.earlyLeaveDeduction > 0) StatusAbsentFg.copy(alpha = 0.2f) else OutlineSleek.copy(alpha = 0.2f)),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Column(modifier = Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Kesinti", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = TextSecondarySleek)
-                        Text(
-                            "-${NumberFormatUtils.formatCurrency(calc.absenteeismDeduction + calc.lateArrivalDeduction + calc.earlyLeaveDeduction)}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = if (calc.absenteeismDeduction + calc.lateArrivalDeduction + calc.earlyLeaveDeduction > 0) StatusAbsentFg else TextSecondarySleek
-                        )
-                    }
-                }
-
-                Surface(
-                    shape = MaterialTheme.shapes.extraSmall,
-                    color = if (calc.overtimeEarnings > 0) AccentPinkBg else SurfaceVariantSleek,
-                    border = BorderStroke(1.dp, if (calc.overtimeEarnings > 0) AccentPinkFg.copy(alpha = 0.2f) else OutlineSleek.copy(alpha = 0.2f)),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Column(modifier = Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Mesai", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = TextSecondarySleek)
-                        Text(
-                            "+${NumberFormatUtils.formatCurrency(calc.overtimeEarnings)}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = if (calc.overtimeEarnings > 0) AccentPinkFg else TextSecondarySleek
-                        )
-                    }
-                }
-
-                Surface(
-                    shape = MaterialTheme.shapes.extraSmall,
-                    color = if (calc.advancesDeduction > 0) LocalAppColors.current.statusLateBg else SurfaceVariantSleek,
-                    border = BorderStroke(1.dp, if (calc.advancesDeduction > 0) LocalAppColors.current.accentAmber.copy(alpha = 0.2f) else OutlineSleek.copy(alpha = 0.2f)),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Column(modifier = Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Avans", style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = TextSecondarySleek)
-                        Text(
-                            "-${NumberFormatUtils.formatCurrency(calc.advancesDeduction)}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = if (calc.advancesDeduction > 0) LocalAppColors.current.accentAmber else TextSecondarySleek
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Primary Salary Pay / Unpaid Button Row
+        Spacer(Modifier.height(12.dp))
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!isPaid) {
                 Button(
                     onClick = onPaySalary,
-                    colors = ButtonDefaults.buttonColors(containerColor = StatusPresentFg),
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 48.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                 ) {
-                    Icon(Icons.Default.PriceCheck, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        "Maaş Ödemesi Yap (${NumberFormatUtils.formatCurrency(calc.netPayableSalary)})",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false
-                    )
+                    Icon(Icons.Default.PriceCheck, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Maaşı öde", style = MaterialTheme.typography.labelLarge)
                 }
-                Spacer(modifier = Modifier.height(8.dp))
             }
-
-            // Secondary Action Buttons
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (isPaid) {
-                    OutlinedButton(
-                        onClick = onMarkUnpaid,
-                        shape = MaterialTheme.shapes.small,
-                        border = BorderStroke(1.dp, StatusAbsentFg.copy(alpha = 0.5f)),
-                        modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 48.dp),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            "Ödenmedi Yap",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = StatusAbsentFg,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
+                    CardAction("Ödenmedi yap", null, c.statusAbsentFg, Modifier.weight(1f), onMarkUnpaid)
                 } else {
-                    OutlinedButton(
-                        onClick = onOpenCalculator,
-                        shape = MaterialTheme.shapes.small,
-                        border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.6f)),
-                        modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 48.dp),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
-                    ) {
-                        Icon(Icons.Default.Calculate, contentDescription = null, tint = PrimarySleek, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(3.dp))
-                        Text(
-                            "Hesapla",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = PrimarySleek,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
+                    CardAction("Hesapla", Icons.Default.Calculate, c.primary, Modifier.weight(1f), onOpenCalculator)
                 }
-
-                OutlinedButton(
-                    onClick = onAddAdjustment,
-                    shape = MaterialTheme.shapes.small,
-                    border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.6f)),
-                    modifier = Modifier
-                        .weight(1.1f)
-                        .defaultMinSize(minHeight = 48.dp),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, tint = PrimarySleek, modifier = Modifier.size(15.dp))
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text(
-                        "Avans/Prim",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = PrimarySleek,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-
-                Button(
-                    onClick = onOpenSlip,
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimarySleek),
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier
-                        .weight(1.2f)
-                        .defaultMinSize(minHeight = 48.dp),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
-                ) {
-                    Icon(Icons.Default.ReceiptLong, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Spacer(modifier = Modifier.width(3.dp))
-                    Text(
-                        "Pusula/Detay",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
+                CardAction("Avans/Prim", Icons.Default.Add, c.primary, Modifier.weight(1f), onAddAdjustment)
+                CardAction("Pusula", Icons.AutoMirrored.Filled.ReceiptLong, c.primary, Modifier.weight(1f), onOpenSlip)
             }
         }
     }
 }
 
 @Composable
-private fun PayrollMetricBadge(
-    title: String,
-    value: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
+private fun CardAction(label: String, icon: ImageVector?, tint: Color, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalAppColors.current
     Surface(
-        shape = MaterialTheme.shapes.small,
-        color = SurfaceVariantSleek,
-        border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.3f)),
-        modifier = modifier
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = c.surfaceContainerLow,
+        modifier = modifier.defaultMinSize(minHeight = 48.dp)
     ) {
-        Column(modifier = Modifier.padding(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(title, style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = TextSecondarySleek, maxLines = 1)
+        Row(Modifier.padding(horizontal = 6.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            if (icon != null) {
+                Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(5.dp))
             }
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(value, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = color, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = tint, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         }
     }
 }
-

@@ -1553,8 +1553,8 @@ fun FinancialProfitTabContent(
 
                 // Payroll Row
                 CostRowItem(
-                    title = "Personel Net Maaş Maliyeti (Puantaj)",
-                    amount = financialSummary.totalPayrollExpense,
+                    title = "Henüz ödenmemiş maaş tahakkuku (puantaj)",
+                    amount = (financialSummary.totalAllExpenses - financialSummary.totalFactoryExpenses).coerceAtLeast(0.0),
                     total = financialSummary.totalAllExpenses,
                     categoryColor = PrimarySleek
                 )
@@ -2289,6 +2289,7 @@ fun ViewBatchOutputsDialog(
 // -------------------------------------------------------------
 // DIALOG 4: ADD / EDIT WORKSHOP EXPENSE (GİDER EKLEME / DÜZENLEME)
 // -------------------------------------------------------------
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun AddEditExpenseDialog(
     expenseToEdit: ExpenseEntity?,
@@ -2409,32 +2410,29 @@ fun AddEditExpenseDialog(
                 Text("Kategori Seçimi", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextMutedSleek)
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Category Selection Chips
-                Row(
+                // Kategori çipleri: FlowRow ile satıra sığmayan çip alt satıra iner (sıkışma yok)
+                androidx.compose.foundation.layout.FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        ExpenseCategories.ALL.chunked(3).forEach { rowList ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                rowList.forEach { cat ->
-                                    val isSel = cat == selectedCategory
-                                    Surface(
-                                        modifier = Modifier.clickable { selectedCategory = cat },
-                                        color = if (isSel) PrimaryContainerSleek else BackgroundSleek,
-                                        shape = RoundedCornerShape(6.dp),
-                                        border = BorderStroke(1.dp, if (isSel) PrimarySleek else OutlineVariantSleek)
-                                    ) {
-                                        Text(
-                                            text = cat,
-                                            fontSize = 11.sp,
-                                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (isSel) PrimarySleek else TextSecondarySleek,
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
-                                        )
-                                    }
-                                }
-                            }
+                    ExpenseCategories.ALL.forEach { cat ->
+                        val isSel = cat == selectedCategory
+                        Surface(
+                            onClick = { selectedCategory = cat },
+                            color = if (isSel) PrimaryContainerSleek else BackgroundSleek,
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, if (isSel) PrimarySleek else OutlineVariantSleek)
+                        ) {
+                            Text(
+                                text = cat,
+                                fontSize = 12.5.sp,
+                                fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSel) PrimarySleek else TextSecondarySleek,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)
+                            )
                         }
                     }
                 }
