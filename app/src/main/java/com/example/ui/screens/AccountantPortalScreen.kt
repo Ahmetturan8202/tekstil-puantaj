@@ -147,6 +147,7 @@ fun AccountantPortalScreen(
         // If Workshop Selected -> SHOW DETAILED ACCOUNTING MODULES
         if (selectedWorkshop == null) {
             AccountantWorkshopListView(
+                viewModel = viewModel,
                 userAccount = userAccount,
                 workshops = clientWorkshops,
                 searchQuery = searchQuery,
@@ -249,6 +250,7 @@ fun AccountantPortalScreen(
 // -------------------------------------------------------------
 @Composable
 private fun AccountantWorkshopListView(
+    viewModel: AttendanceViewModel,
     userAccount: com.example.data.model.UserAccountEntity?,
     workshops: List<WorkshopEntity>,
     searchQuery: String,
