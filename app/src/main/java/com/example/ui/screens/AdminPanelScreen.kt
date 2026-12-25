@@ -310,8 +310,8 @@ private fun WorkshopsListSection(
                 singleLine = true,
                 shape = MaterialTheme.shapes.small,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
+                    focusedContainerColor = LocalAppColors.current.surface,
+                    unfocusedContainerColor = LocalAppColors.current.surface
                 )
             )
         }
@@ -2126,10 +2126,12 @@ private fun AdminStatCard(
     containerColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val sc = LocalAppColors.current
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        shape = MaterialTheme.shapes.large
+        colors = CardDefaults.cardColors(containerColor = sc.surface),
+        border = BorderStroke(1.dp, sc.outlineVariant),
+        shape = RoundedCornerShape(16.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -2137,12 +2139,12 @@ private fun AdminStatCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(title, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                Icon(icon, contentDescription = null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(20.dp))
+                Text(title, color = sc.textSecondary, style = MaterialTheme.typography.labelMedium)
+                Icon(icon, contentDescription = null, tint = containerColor, modifier = Modifier.size(20.dp))
             }
             Spacer(modifier = Modifier.height(6.dp))
-            Text(value, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-            Text(subtitle, color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp)
+            Text(value, color = sc.textPrimary, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = sc.textSecondary, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
