@@ -1792,7 +1792,7 @@ private fun CreatePromoCodeDialog(
                                     modifier = Modifier
                                         .weight(1f)
                                         .testTag("promo_code_input"),
-                                    placeholder = { Text("Örn: YENIMUSTERI50") },
+                                    placeholder = { Text("YENIMUSTERI50", maxLines = 1, softWrap = false) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                                     shape = MaterialTheme.shapes.small
@@ -1982,7 +1982,7 @@ private fun CreatePromoCodeDialog(
                             Spacer(modifier = Modifier.height(8.dp))
 
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 listOf(
@@ -2007,7 +2007,7 @@ private fun CreatePromoCodeDialog(
                         value = note,
                         onValueChange = { note = it },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Not / Kampanya Açıklaması (Opsiyonel)") },
+                        label = { Text("Not (isteğe bağlı)") },
                         placeholder = { Text("Örn: Merter fuarı ziyaretçilerine özel") },
                         shape = MaterialTheme.shapes.small
                     )
@@ -2061,7 +2061,7 @@ private fun CreatePromoCodeDialog(
                 ) {
                     Icon(Icons.Default.Check, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("İndirim Kodunu Oluştur ve Kaydet", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text("Kodu oluştur", fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, softWrap = false)
                 }
             }
         }
