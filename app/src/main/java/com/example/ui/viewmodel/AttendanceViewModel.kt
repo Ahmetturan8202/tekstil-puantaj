@@ -395,6 +395,9 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    /** Mesajlasma gibi sirket kapsamli ozellikler icin aktif sirket kimligi. */
+    fun activeCompanyId(): String = resolveActiveCompanyId()
+
     private fun resolveActiveCompanyId(): String {
         val stored = sharedPrefs.getString("active_company_id", "")?.trim()?.lowercase().orEmpty()
         if (stored.isNotBlank()) return stored
