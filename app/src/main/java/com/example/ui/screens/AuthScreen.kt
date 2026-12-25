@@ -95,6 +95,8 @@ import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.launch
 
 private const val TAG = "GoogleAuthService"
@@ -138,15 +140,31 @@ fun AuthScreen(
     }
 
     // Handle authenticated account -> Always redirect to Portal Selection screen
-    fun handleGoogleAccountSuccess(email: String, displayName: String, photoUrl: String?) {
+    fun handleGoogleAccountSuccess(email: String, displayName: String, photoUrl: String?, idToken: String?) {
         authErrorMessage = null
-        isAuthenticating = false
-        // Google auth success -> Move directly to Portal Selection (Ana Kapı)
-        viewModel.onGoogleSignInSuccess(
-            email = email,
-            displayName = displayName,
-            photoUrl = photoUrl
-        )
+        if (idToken.isNullOrBlank()) {
+            isAuthenticating = false
+            authErrorMessage = "Google kimlik belirteci alınamadı. Lütfen tekrar deneyin."
+            return
+        }
+        isAuthenticating = true
+        // Firestore güvenlik kuralları için önce Firebase Authentication oturumu açılır
+        FirebaseAuth.getInstance()
+            .signInWithCredential(GoogleAuthProvider.getCredential(idToken, null))
+            .addOnSuccessListener { result ->
+                isAuthenticating = false
+                viewModel.onGoogleSignInSuccess(
+                    email = result.user?.email?.trim()?.lowercase() ?: email,
+                    displayName = result.user?.displayName ?: displayName,
+                    photoUrl = result.user?.photoUrl?.toString() ?: photoUrl,
+                    uid = result.user?.uid
+                )
+            }
+            .addOnFailureListener { e ->
+                isAuthenticating = false
+                Log.e(TAG, "Firebase signInWithCredential hatası", e)
+                authErrorMessage = "Bulut oturumu açılamadı: ${e.localizedMessage ?: e.message}"
+            }
     }
 
     // Google Sign-In Activity Result Launcher (Fallback)
@@ -162,7 +180,7 @@ fun AuthScreen(
                     val email = rawEmail.trim().lowercase()
                     val displayName = account.displayName ?: email.substringBefore("@")
                     val photoUrl = account.photoUrl?.toString()
-                    handleGoogleAccountSuccess(email, displayName, photoUrl)
+                    handleGoogleAccountSuccess(email, displayName, photoUrl, account.idToken)
                 } else {
                     isAuthenticating = false
                     val msg = "Google hesabı seçilemedi veya boş döndü."
@@ -227,7 +245,7 @@ fun AuthScreen(
 
                     Log.d(TAG, "Credential Manager ile hesap seçildi: $email, $displayName")
                     credentialManagerSucceeded = true
-                    handleGoogleAccountSuccess(email, displayName, photoUrl)
+                    handleGoogleAccountSuccess(email, displayName, photoUrl, googleIdTokenCredential.idToken)
                     return@launch
                 }
             } catch (_: GetCredentialCancellationException) {
