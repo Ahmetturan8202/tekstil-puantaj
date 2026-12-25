@@ -425,44 +425,46 @@ private fun FloatingPillBottomBar(
 ) {
     val appColors = LocalAppColors.current
     val haptic = LocalHapticFeedback.current
-    // Düz alt gezinme çubuğu: eşit genişlikte sekmeler, her zaman görünen etiketler
-    Surface(
-        color = appColors.surface,
+    // Nova: ekranın altında yüzen kapsül. Seçili sekme genişleyip etiketini gösterir.
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag(barTestTag)
+            .navigationBarsPadding()
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .testTag(barTestTag),
+        contentAlignment = Alignment.Center
     ) {
-        Column {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(appColors.outlineVariant)
-            )
+        Surface(
+            shape = PillShape,
+            color = if (appColors.isDark) appColors.surfaceContainerHigh else appColors.textPrimary,
+            shadowElevation = 12.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 items.forEach { item ->
                     val isSelected = selectedTab == item.tab
                     val indicator by animateColorAsState(
-                        targetValue = if (isSelected) activeContainerColor else Color.Transparent,
+                        targetValue = if (isSelected) appColors.energy else Color.Transparent,
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                         label = "nav_indicator"
                     )
                     val tint by animateColorAsState(
-                        targetValue = if (isSelected) activeContentColor else inactiveContentColor,
+                        targetValue = if (isSelected) appColors.onEnergy else Color.White.copy(alpha = 0.72f),
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                         label = "nav_tint"
                     )
-                    Column(
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .defaultMinSize(minHeight = 56.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .height(50.dp)
+                            .defaultMinSize(minWidth = 50.dp)
+                            .clip(PillShape)
+                            .background(indicator)
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
@@ -470,42 +472,35 @@ private fun FloatingPillBottomBar(
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onSelect(item.tab)
                             }
+                            .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
+                            .padding(horizontal = if (isSelected) 14.dp else 13.dp)
                             .testTag(item.testTag),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .width(52.dp)
-                                .height(30.dp)
-                                .clip(PillShape)
-                                .background(indicator),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = item.icon,
-                                contentDescription = item.label,
-                                tint = tint,
-                                modifier = Modifier.size(21.dp)
+                        Icon(
+                            imageVector = item.icon,
+                            contentDescription = item.label,
+                            tint = tint,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        if (isSelected) {
+                            Spacer(modifier = Modifier.width(7.dp))
+                            Text(
+                                text = item.label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = tint,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
-                        Spacer(modifier = Modifier.height(3.dp))
-                        Text(
-                            text = item.label,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) appColors.textPrimary else inactiveContentColor,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
                     }
                 }
             }
         }
     }
 }
-
 @Composable
 fun TekstilYoklamaApp(
     viewModel: AttendanceViewModel,
