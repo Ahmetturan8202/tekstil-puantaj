@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.layout.widthIn
 import com.example.ui.theme.LocalAppColors
 
 import android.content.ClipData
@@ -374,9 +375,9 @@ private fun DetailedPayrollInspectionTab(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                         Text(
-                            text = "HESAPLANAN NET MAAŞ HAK EDİŞİ",
+                            text = "Hesaplanan net maaş",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = OnPrimaryContainerSleek
@@ -398,7 +399,10 @@ private fun DetailedPayrollInspectionTab(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = PrimarySleek
+                            color = PrimarySleek,
+                            maxLines = 1,
+                            softWrap = false
+
                         )
                     }
                 }
@@ -407,31 +411,19 @@ private fun DetailedPayrollInspectionTab(
                 HorizontalDivider(color = OutlineSleek.copy(alpha = 0.3f))
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Rate Breakdown Grid
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column {
-                        Text("Taban Ücret", style = MaterialTheme.typography.labelSmall, color = TextSecondarySleek)
-                        Text(TimeUtils.formatCurrency(detailedReport.baseSalary), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                // Rate Breakdown Grid (2 x 2)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth()) {
+                        RateCell("Taban ücret", TimeUtils.formatCurrency(detailedReport.baseSalary), Modifier.weight(1f))
+                        RateCell("Günlük birim", TimeUtils.formatCurrency(detailedReport.dailyRate), Modifier.weight(1f))
                     }
-                    Column {
-                        Text("Günlük Birim", style = MaterialTheme.typography.labelSmall, color = TextSecondarySleek)
-                        Text(TimeUtils.formatCurrency(detailedReport.dailyRate), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                    }
-                    Column {
-                        Text("Saatlik Birim", style = MaterialTheme.typography.labelSmall, color = TextSecondarySleek)
-                        Text(TimeUtils.formatCurrency(detailedReport.hourlyRate), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                    }
-                    Column {
-                        Text("Dakika Birimi", style = MaterialTheme.typography.labelSmall, color = TextSecondarySleek)
-                        Text(String.format(Locale.US, "%.2f ₺", detailedReport.minuteRate), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Row(Modifier.fillMaxWidth()) {
+                        RateCell("Saatlik birim", TimeUtils.formatCurrency(detailedReport.hourlyRate), Modifier.weight(1f))
+                        RateCell("Dakika birimi", String.format(Locale.US, "%.2f ₺", detailedReport.minuteRate), Modifier.weight(1f))
                     }
                 }
             }
         }
-
         Spacer(modifier = Modifier.height(12.dp))
 
         // Tracked Attendance Hours Breakdown Card
@@ -557,53 +549,63 @@ private fun DetailedPayrollInspectionTab(
 
 @Composable
 private fun FormulaStepRow(step: PayrollCalculator.PayrollFormulaItem, index: Int) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top
-    ) {
-        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.Top) {
+    val resultColor = when (step.isPositive) {
+        true -> StatusPresentFg
+        false -> StatusAbsentFg
+        null -> TextPrimarySleek
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(22.dp)
+                    .size(26.dp)
                     .clip(CircleShape)
                     .background(PrimaryContainerSleek),
                 contentAlignment = Alignment.Center
             ) {
-                Text("$index", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PrimarySleek)
+                Text("$index", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PrimarySleek)
             }
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                step.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = TextPrimarySleek,
+                modifier = Modifier.weight(1f)
+            )
             Spacer(modifier = Modifier.width(8.dp))
-            Column {
-                Text(step.title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = TextPrimarySleek)
-                Text(step.description, style = MaterialTheme.typography.bodySmall, color = TextSecondarySleek, fontSize = 11.sp)
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = step.formula,
-                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                    fontSize = 11.sp,
-                    color = PrimarySleek
-                )
-            }
+            Text(
+                text = step.resultFormatted,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = resultColor,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                modifier = Modifier.widthIn(max = 170.dp)
+            )
         }
-
-        Spacer(modifier = Modifier.width(8.dp))
-
-        val resultColor = when (step.isPositive) {
-            true -> StatusPresentFg
-            false -> StatusAbsentFg
-            null -> TextPrimarySleek
+        Column(modifier = Modifier.fillMaxWidth().padding(start = 36.dp, top = 4.dp)) {
+            Text(step.description, style = MaterialTheme.typography.bodySmall, color = TextSecondarySleek)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = step.formula,
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                color = PrimarySleek,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(PrimaryContainerSleek.copy(alpha = 0.5f))
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            )
         }
-
-        Text(
-            text = step.resultFormatted,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
-            color = resultColor,
-            fontSize = 13.sp
-        )
     }
 }
 
+@Composable
+private fun RateCell(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = TextSecondarySleek, maxLines = 1)
+        Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = TextPrimarySleek, maxLines = 1)
+    }
+}
 @Composable
 private fun HourStatBox(
     title: String,

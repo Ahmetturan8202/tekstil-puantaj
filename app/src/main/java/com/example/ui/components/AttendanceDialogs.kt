@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -246,7 +247,7 @@ fun LateArrivalDialog(
 
                 // Quick reason chips
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     listOf("Servis Gecikmesi", "Trafik", "Hastane", "İzinli").forEach { reason ->
@@ -436,7 +437,7 @@ fun EarlyLeaveDialog(
 
                 // Quick reason chips
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     listOf("Doktor / Muayene", "Ustabaşı İzni", "Aile Durumu", "Resmi İş").forEach { reason ->

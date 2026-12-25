@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.layout.PaddingValues
 import com.example.ui.theme.LocalAppColors
 
 import androidx.compose.foundation.BorderStroke
@@ -204,7 +205,7 @@ fun ReceiveBatchPaymentDialog(
                             customAmountText = NumberFormatUtils.formatInteger(remainingBalance.toLong())
                         },
                         label = {
-                            Text("Kalanın Tamamı (${NumberFormatUtils.formatCurrency(remainingBalance)})", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Kalanın tamamı", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = StatusPresentFg,
@@ -219,13 +220,13 @@ fun ReceiveBatchPaymentDialog(
                             isFullPaymentSelected = false
                         },
                         label = {
-                            Text("Farklı Tutar Gir", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Farklı tutar", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = PrimarySleek,
                             selectedLabelColor = Color.White
                         ),
-                        modifier = Modifier.weight(0.8f)
+                        modifier = Modifier.weight(1f)
                     )
                 }
 
@@ -351,14 +352,15 @@ fun ReceiveBatchPaymentDialog(
                             }
                         },
                         modifier = Modifier
-                            .weight(1.3f)
+                            .weight(1.6f)
                             .testTag("batch_payment_confirm_button"),
                         shape = MaterialTheme.shapes.small,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = StatusPresentFg)
                     ) {
                         Icon(Icons.Default.PriceCheck, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Tahsilatı Kaydet", fontWeight = FontWeight.Bold)
+                        Text("Tahsilatı kaydet", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
             }

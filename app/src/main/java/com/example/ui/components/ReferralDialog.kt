@@ -207,7 +207,10 @@ fun ReferralDialog(
                                         fontSize = 24.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = LocalAppColors.current.onPrimaryContainer,
-                                        letterSpacing = 2.sp
+                                        letterSpacing = 1.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier.weight(1f)
                                     )
 
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -220,7 +223,7 @@ fun ReferralDialog(
                                         ) {
                                             Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(6.dp))
-                                            Text("Kopyala", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Text("Kopyala", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                         }
                                     }
                                 }
@@ -571,7 +574,7 @@ fun ReferralDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                                     Icon(
                                         Icons.Default.PeopleAlt,
                                         contentDescription = null,
@@ -600,7 +603,7 @@ fun ReferralDialog(
                                 ) {
                                     Icon(Icons.Default.AddCircleOutline, contentDescription = null, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("+ Test Daveti", fontSize = 11.sp)
+                                    Text("Test daveti", fontSize = 12.sp, maxLines = 1, softWrap = false)
                                 }
                             }
 

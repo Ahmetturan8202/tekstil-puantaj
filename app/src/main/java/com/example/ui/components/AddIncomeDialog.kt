@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -369,14 +370,15 @@ fun AddIncomeDialog(
                             }
                         },
                         modifier = Modifier
-                            .weight(1.2f)
+                            .weight(1.6f)
                             .testTag("save_income_button"),
                         shape = MaterialTheme.shapes.small,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = StatusPresentFg)
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (initialIncome == null) "Geliri Kaydet" else "Güncelle", fontWeight = FontWeight.Bold)
+                        Text(if (initialIncome == null) "Geliri kaydet" else "Güncelle", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
             }
