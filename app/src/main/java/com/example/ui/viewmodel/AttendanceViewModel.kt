@@ -340,6 +340,21 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
     )
     val authenticatedGoogleUser: StateFlow<PendingGoogleUser?> = _authenticatedGoogleUser.asStateFlow()
 
+    // Firebase Auth oturumu: Firestore kuralları request.auth ister. Oturum yoksa kullanıcı
+    // Google ile yeniden giriş ekranına yönlendirilir (eski sürümler Firebase'e hiç giriş yapmıyordu).
+    private val _firebaseSignedIn = MutableStateFlow(
+        runCatching { FirebaseAuth.getInstance().currentUser != null }.getOrDefault(false)
+    )
+    val firebaseSignedIn: StateFlow<Boolean> = _firebaseSignedIn.asStateFlow()
+
+    init {
+        runCatching {
+            FirebaseAuth.getInstance().addAuthStateListener { auth ->
+                _firebaseSignedIn.value = auth.currentUser != null
+            }
+        }
+    }
+
     private val _showPortalSelection = MutableStateFlow(false)
     val showPortalSelection: StateFlow<Boolean> = _showPortalSelection.asStateFlow()
 
