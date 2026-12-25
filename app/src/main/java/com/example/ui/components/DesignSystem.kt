@@ -2,18 +2,16 @@ package com.example.ui.components
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,12 +28,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -44,31 +54,37 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.ui.theme.CardShape
+import com.example.ui.theme.ChipShape
 import com.example.ui.theme.LocalAppColors
 import com.example.ui.theme.PillShape
 
-/**
- * Yumuşak tonal yüzeyli, kenarlıksız 2027 kart bileşeni.
- * Tıklanabilir olduğunda basışta 0.97 ölçek yaylı (spring) animasyon uygular.
- */
+// =============================================================================
+// "Atölye" bileşen kütüphanesi
+// Düz yüzeyler + ince çizgiler, net hiyerarşi, 48dp dokunma alanları.
+// =============================================================================
+
+/** Temel kart: beyaz/grafit yüzey, ince çerçeve. Tıklanınca hafif basılma geri bildirimi. */
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     shape: Shape = CardShape,
-    containerColor: Color = LocalAppColors.current.surfaceContainerLow,
-    border: BorderStroke? = null,
+    containerColor: Color = LocalAppColors.current.surface,
+    border: BorderStroke? = BorderStroke(1.dp, LocalAppColors.current.outlineVariant),
     shadowElevation: Dp = 0.dp,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable ColumnScope.() -> Unit
@@ -76,53 +92,33 @@ fun AppCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (onClick != null && isPressed) 0.97f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "app_card_press_scale"
+        targetValue = if (onClick != null && isPressed) 0.985f else 1f,
+        animationSpec = tween(120),
+        label = "app_card_press"
     )
-
-    val animatedModifier = modifier.graphicsLayer {
-        scaleX = scale
-        scaleY = scale
-    }
-
+    val m = modifier.graphicsLayer { scaleX = scale; scaleY = scale }
     if (onClick != null) {
         Surface(
             onClick = onClick,
-            modifier = animatedModifier,
+            modifier = m,
             shape = shape,
             color = containerColor,
             border = border,
             shadowElevation = shadowElevation,
             interactionSource = interactionSource
-        ) {
-            Column(
-                modifier = Modifier.padding(contentPadding),
-                content = content
-            )
-        }
+        ) { Column(Modifier.padding(contentPadding), content = content) }
     } else {
         Surface(
-            modifier = animatedModifier,
+            modifier = m,
             shape = shape,
             color = containerColor,
             border = border,
             shadowElevation = shadowElevation
-        ) {
-            Column(
-                modifier = Modifier.padding(contentPadding),
-                content = content
-            )
-        }
+        ) { Column(Modifier.padding(contentPadding), content = content) }
     }
 }
 
-/**
- * Bento-grid KPI kartı: ikon rozeti + iri tabular rakam + etiket + opsiyonel trend çipi.
- */
+/** KPI karesi: küçük ikon + değer + etiket. Değer tek satır, sığmazsa küçülmez ama kesilir. */
 @Composable
 fun KpiTile(
     value: String,
@@ -131,86 +127,52 @@ fun KpiTile(
     accentColor: Color,
     badgeContainerColor: Color,
     modifier: Modifier = Modifier,
-    containerColor: Color = LocalAppColors.current.surfaceContainerLow,
+    containerColor: Color = LocalAppColors.current.surface,
     trendText: String? = null,
     trendFgColor: Color = accentColor,
     trendBgColor: Color = badgeContainerColor,
     isHeroValue: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
-    val appColors = LocalAppColors.current
-    AppCard(
-        modifier = modifier,
-        onClick = onClick,
-        shape = CardShape,
-        containerColor = containerColor,
-        contentPadding = PaddingValues(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+    val c = LocalAppColors.current
+    AppCard(modifier = modifier, onClick = onClick, containerColor = containerColor, contentPadding = PaddingValues(14.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(badgeContainerColor),
+                Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(badgeContainerColor),
                 contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(20.dp)
+            ) { Icon(icon, null, tint = accentColor, modifier = Modifier.size(18.dp)) }
+            Spacer(Modifier.weight(1f))
+            if (!trendText.isNullOrBlank()) {
+                Text(
+                    trendText,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = trendFgColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clip(PillShape).background(trendBgColor).padding(horizontal = 8.dp, vertical = 3.dp)
                 )
             }
-
-            if (!trendText.isNullOrBlank()) {
-                Surface(
-                    shape = PillShape,
-                    color = trendBgColor
-                ) {
-                    Text(
-                        text = trendText,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = trendFgColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
         }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
+        Spacer(Modifier.height(12.dp))
         Text(
-            text = value,
-            style = if (isHeroValue) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayMedium.copy(fontSize = 30.sp, lineHeight = 34.sp),
-            color = appColors.textPrimary,
+            value,
+            style = if (isHeroValue) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall,
+            color = c.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
         Text(
-            text = label,
+            label,
             style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Medium,
-            color = appColors.textSecondary,
+            color = c.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
     }
 }
 
-/**
- * Durum hapı (StatusPill): ikon + metin, WCAG AA durum renk üçlüleriyle.
- * Tıklanabilir olduğunda min 48dp dokunma alanı garantiler.
- */
+/** Durum etiketi. Tıklanabilir sürümü 48dp yüksekliğe tamamlanır. */
 @Composable
 fun StatusPill(
     label: String,
@@ -222,106 +184,34 @@ fun StatusPill(
     selected: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
-    val effectiveBg = if (selected) fgColor else bgColor
-    val effectiveFg = if (selected) Color.White else fgColor
-    val effectiveBorder = when {
-        selected -> BorderStroke(0.dp, Color.Transparent)
-        borderColor != null -> BorderStroke(1.dp, borderColor)
-        else -> null
+    val bg = if (selected) fgColor else bgColor
+    val fg = if (selected) LocalAppColors.current.surface else fgColor
+    val border = if (!selected && borderColor != null) BorderStroke(1.dp, borderColor) else null
+    val content: @Composable RowScope.() -> Unit = {
+        if (icon != null) {
+            Icon(icon, null, tint = fg, modifier = Modifier.size(15.dp))
+            Spacer(Modifier.width(5.dp))
+        }
+        Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-
-    val baseModifier = if (onClick != null) {
-        modifier
-            .minimumInteractiveComponentSize()
-            .defaultMinSize(minHeight = 48.dp)
-    } else {
-        modifier
-    }
-
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (onClick != null && isPressed) 0.95f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessHigh
-        ),
-        label = "status_pill_scale"
-    )
-
     if (onClick != null) {
         Surface(
             onClick = onClick,
-            modifier = baseModifier.graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
-            shape = PillShape,
-            color = effectiveBg,
-            border = effectiveBorder,
-            interactionSource = interactionSource
+            modifier = modifier.minimumInteractiveComponentSize().defaultMinSize(minHeight = 40.dp),
+            shape = ChipShape,
+            color = bg,
+            border = border
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                if (icon != null) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = effectiveFg,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(5.dp))
-                }
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = effectiveFg,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, content = content)
         }
     } else {
-        Surface(
-            modifier = baseModifier,
-            shape = PillShape,
-            color = effectiveBg,
-            border = effectiveBorder
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                if (icon != null) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = effectiveFg,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                }
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = effectiveFg,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        Surface(modifier = modifier, shape = PillShape, color = bg, border = border) {
+            Row(Modifier.padding(horizontal = 9.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, content = content)
         }
     }
 }
 
-/**
- * Bölüm başlığı (SectionHeader): opsiyonel alt başlık ve sağ aksiyon metni.
- */
+/** Bölüm başlığı + opsiyonel sağ aksiyon. */
 @Composable
 fun SectionHeader(
     title: String,
@@ -330,55 +220,31 @@ fun SectionHeader(
     actionText: String? = null,
     onActionClick: (() -> Unit)? = null
 ) {
-    val appColors = LocalAppColors.current
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = appColors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+    val c = LocalAppColors.current
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = appColors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-
         if (!actionText.isNullOrBlank() && onActionClick != null) {
-            Box(
+            Text(
+                actionText,
+                style = MaterialTheme.typography.labelLarge,
+                color = c.primary,
+                maxLines = 1,
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
-                    .clip(PillShape)
+                    .clip(ChipShape)
                     .clickable(onClick = onActionClick)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = actionText,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = appColors.primary
-                )
-            }
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
+            )
         }
     }
 }
 
-/**
- * Tam hap şeklinde ana aksiyon butonu (PillButton).
- */
+/** Ana aksiyon butonu. */
 @Composable
 fun PillButton(
     text: String,
@@ -390,36 +256,25 @@ fun PillButton(
         containerColor = LocalAppColors.current.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary
     ),
-    contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 14.dp)
+    contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
 ) {
     Button(
         onClick = onClick,
         modifier = modifier.defaultMinSize(minHeight = 48.dp),
         enabled = enabled,
-        shape = PillShape,
+        shape = RoundedCornerShape(12.dp),
         colors = colors,
         contentPadding = contentPadding
     ) {
         if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
+            Icon(icon, null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
         }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
-/**
- * Boş durum göstergesi (EmptyState): ikon rozeti + başlık + açıklama + opsiyonel aksiyon.
- */
+/** Boş durum. */
 @Composable
 fun EmptyState(
     icon: ImageVector,
@@ -429,98 +284,263 @@ fun EmptyState(
     actionLabel: String? = null,
     onActionClick: (() -> Unit)? = null
 ) {
-    val appColors = LocalAppColors.current
-    AppCard(
-        modifier = modifier.fillMaxWidth(),
-        containerColor = appColors.surfaceContainerLow,
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 28.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+    val c = LocalAppColors.current
+    AppCard(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 24.dp, vertical = 28.dp)) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(appColors.primaryContainer),
+                Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(c.primaryContainer),
                 contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = appColors.onPrimaryContainer,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-            Spacer(modifier = Modifier.height(14.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = appColors.textPrimary,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = appColors.textSecondary,
-                textAlign = TextAlign.Center
-            )
+            ) { Icon(icon, null, tint = c.onPrimaryContainer, modifier = Modifier.size(26.dp)) }
+            Spacer(Modifier.height(14.dp))
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(6.dp))
+            Text(description, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, textAlign = TextAlign.Center)
             if (!actionLabel.isNullOrBlank() && onActionClick != null) {
-                Spacer(modifier = Modifier.height(16.dp))
-                PillButton(
-                    text = actionLabel,
-                    onClick = onActionClick
-                )
+                Spacer(Modifier.height(16.dp))
+                PillButton(text = actionLabel, onClick = onActionClick)
             }
         }
     }
 }
 
-/**
- * Veri yüklenirken veya bulut senkronizasyonu sırasında gösterilen shimmer iskelet kartı.
- */
+/** Yüklenme iskeleti. */
 @Composable
-fun ShimmerCardSkeleton(
-    modifier: Modifier = Modifier,
-    height: Dp = 96.dp
-) {
-    val appColors = LocalAppColors.current
-    val transition = rememberInfiniteTransition(label = "shimmer_transition")
-    val translateAnim by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "shimmer_translate"
-    )
-    val shimmerColors = listOf(
-        appColors.surfaceContainerLow,
-        appColors.surfaceContainerHigh,
-        appColors.surfaceContainerLow
-    )
+fun ShimmerCardSkeleton(modifier: Modifier = Modifier, height: Dp = 96.dp) {
+    val c = LocalAppColors.current
+    val t = rememberInfiniteTransition(label = "shimmer")
+    val x by t.animateFloat(0f, 1000f, infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Restart), label = "shimmer_x")
     val brush = Brush.linearGradient(
-        colors = shimmerColors,
-        start = Offset(translateAnim - 200f, translateAnim - 200f),
-        end = Offset(translateAnim, translateAnim)
+        listOf(c.surfaceContainer, c.surfaceContainerHigh, c.surfaceContainer),
+        start = Offset(x - 200f, x - 200f),
+        end = Offset(x, x)
     )
+    Box(modifier.fillMaxWidth().height(height).clip(CardShape).background(brush))
+}
 
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(height),
-        shape = CardShape,
-        color = appColors.surfaceContainerLow
+// -----------------------------------------------------------------------------
+// Yeni ortak parçalar
+// -----------------------------------------------------------------------------
+
+/** Ekran başlığı: büyük başlık + alt satır + sağ aksiyonlar. Her sekmenin en üstünde. */
+@Composable
+fun ScreenHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
+    val c = LocalAppColors.current
+    Row(
+        modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(height)
-                .background(brush)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.headlineLarge, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!subtitle.isNullOrBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+    }
+}
+
+/** Kare ikon butonu (başlık aksiyonları için). */
+@Composable
+fun HeaderIconButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = LocalAppColors.current.textPrimary,
+    badge: Boolean = false
+) {
+    val c = LocalAppColors.current
+    Box(modifier) {
+        Surface(
+            onClick = onClick,
+            shape = RoundedCornerShape(12.dp),
+            color = c.surface,
+            border = BorderStroke(1.dp, c.outlineVariant),
+            modifier = Modifier.size(44.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription, tint = tint, modifier = Modifier.size(20.dp)) }
+        }
+        if (badge) {
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(6.dp).size(9.dp).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.error)
+                    .border(1.5.dp, c.surface, CircleShape)
+            )
+        }
+    }
+}
+
+/** Ay / gün geçiş çubuğu: ‹ etiket › — tek satır, kompakt. */
+@Composable
+fun PeriodSwitcher(
+    label: String,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+    caption: String? = null,
+    onLabelClick: (() -> Unit)? = null,
+    previousDescription: String = "Önceki",
+    nextDescription: String = "Sonraki",
+    trailing: @Composable RowScope.() -> Unit = {}
+) {
+    val c = LocalAppColors.current
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = c.surface,
+        border = BorderStroke(1.dp, c.outlineVariant)
+    ) {
+        Row(Modifier.padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onPrevious) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, previousDescription, tint = c.textPrimary)
+            }
+            Column(
+                Modifier.weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .then(if (onLabelClick != null) Modifier.clickable(onClick = onLabelClick) else Modifier)
+                    .padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!caption.isNullOrBlank()) {
+                    Text(caption, style = MaterialTheme.typography.labelSmall, color = c.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            IconButton(onClick = onNext) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, nextDescription, tint = c.textPrimary)
+            }
+            trailing()
+        }
+    }
+}
+
+/** Arama alanı. */
+@Composable
+fun AppSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
+    val c = LocalAppColors.current
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = c.textMuted) },
+        leadingIcon = { Icon(Icons.Default.Search, null, tint = c.textSecondary) },
+        trailingIcon = {
+            if (value.isNotEmpty()) {
+                IconButton(onClick = { onValueChange("") }) { Icon(Icons.Default.Close, "Aramayı temizle", tint = c.textSecondary) }
+            }
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(14.dp),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = c.surface,
+            unfocusedContainerColor = c.surface,
+            unfocusedBorderColor = c.outlineVariant,
+            focusedBorderColor = c.primary
+        ),
+        modifier = modifier.fillMaxWidth()
+    )
+}
+
+/** Yatay kaydırılabilir seçim çipleri (bölüm / durum filtreleri). */
+@Composable
+fun ChoiceChipRow(
+    options: List<String>,
+    selected: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
+    testTagPrefix: String? = null
+) {
+    val c = LocalAppColors.current
+    Row(
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(contentPadding),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        options.forEach { opt ->
+            val isSel = opt == selected
+            Surface(
+                onClick = { onSelect(opt) },
+                shape = ChipShape,
+                color = if (isSel) c.textPrimary else c.surface,
+                border = if (isSel) null else BorderStroke(1.dp, c.outline),
+                modifier = Modifier.height(36.dp).then(if (testTagPrefix != null) Modifier.testTag("$testTagPrefix$opt") else Modifier)
+            ) {
+                Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        opt,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (isSel) c.surface else c.textPrimary,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Bilgi şeridi (ince, ikonlu). */
+@Composable
+fun InfoStrip(
+    text: String,
+    icon: ImageVector,
+    fg: Color,
+    bg: Color,
+    modifier: Modifier = Modifier,
+    trailing: @Composable RowScope.() -> Unit = {}
+) {
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(bg).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, null, tint = fg, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = MaterialTheme.typography.bodySmall, color = fg, modifier = Modifier.weight(1f))
+        trailing()
+    }
+}
+
+/** Etiket–değer satırı (özet listeleri için). */
+@Composable
+fun KeyValueRow(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    valueColor: Color = LocalAppColors.current.textPrimary,
+    emphasize: Boolean = false
+) {
+    val c = LocalAppColors.current
+    Row(modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.weight(1f))
+        Text(
+            value,
+            style = if (emphasize) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge,
+            fontWeight = if (emphasize) FontWeight.Bold else FontWeight.SemiBold,
+            color = valueColor,
+            textAlign = TextAlign.End
         )
+    }
+}
+
+/** Baş harf avatarı. */
+@Composable
+fun InitialAvatar(name: String, modifier: Modifier = Modifier, size: Dp = 40.dp) {
+    val c = LocalAppColors.current
+    val initials = name.trim().split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "?" }
+    Box(
+        modifier.size(size).clip(RoundedCornerShape(size * 0.32f)).background(c.primaryContainer),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(initials, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.onPrimaryContainer)
     }
 }

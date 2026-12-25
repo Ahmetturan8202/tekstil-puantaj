@@ -95,102 +95,57 @@ fun SubscriptionTopBanner(
     modifier: Modifier = Modifier
 ) {
     if (userAccount == null) return
-
     val now = System.currentTimeMillis()
     val isSubscribed = userAccount.isSubscriptionValid(now)
     val remainingTrialDays = userAccount.getRemainingTrialDays(now)
     val remainingSubDays = userAccount.getRemainingSubscriptionDays(now)
-
-    Surface(
-        color = if (isSubscribed) StatusPresentBg else GoldBadgeBg,
-        border = BorderStroke(1.dp, if (isSubscribed) StatusPresentBorder else GoldBadgeBorder),
+    val c = LocalAppColors.current
+    val urgent = !isSubscribed && remainingTrialDays <= 7
+    val fg = when {
+        isSubscribed -> c.statusPresentFg
+        urgent -> c.statusAbsentFg
+        else -> c.textSecondary
+    }
+    // İnce, tek satırlık lisans şeridi: içeriği itmez, tıklanınca abonelik detayı açılır
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable {
-                if (!isSubscribed && onPurchaseClick != null) {
-                    onPurchaseClick()
-                } else {
-                    onOpenDetails()
-                }
-            }
-            .testTag("subscription_top_banner")
+            .background(if (urgent) c.statusAbsentBg else c.surfaceContainer)
+            .clickable { onOpenDetails() }
+            .padding(start = 16.dp, end = 8.dp)
+            .heightIn(min = 40.dp)
+            .testTag("subscription_top_banner"),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        Icon(
+            imageVector = if (isSubscribed) Icons.Default.WorkspacePremium else Icons.Default.AutoAwesome,
+            contentDescription = null,
+            tint = if (isSubscribed) c.statusPresentFg else c.secondary,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = if (isSubscribed) "Lisans aktif · $remainingSubDays gün kaldı" else "Deneme sürümü · $remainingTrialDays gün kaldı",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = fg,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(
+            onClick = {
+                if (!isSubscribed && onPurchaseClick != null) onPurchaseClick() else onOpenDetails()
+            },
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+            modifier = Modifier.testTag("subscription_banner_action_btn")
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(
-                    imageVector = if (isSubscribed) Icons.Default.WorkspacePremium else Icons.Default.AutoAwesome,
-                    contentDescription = null,
-                    tint = if (isSubscribed) StatusPresentFg else GoldBadgeFg,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Column {
-                    Text(
-                        text = if (isSubscribed) {
-                            "Aylık Lisans Aktif (2.000 TL/Ay)"
-                        } else {
-                            "40 Günlük Ücretsiz Deneme Sürümü"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isSubscribed) StatusPresentFg else GoldBadgeFg
-                    )
-                    Text(
-                        text = if (isSubscribed) {
-                            "Kalan Süre: $remainingSubDays Gün • ${userAccount.email}"
-                        } else {
-                            "Kalan Süre: $remainingTrialDays Gün • ${userAccount.email}"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        fontSize = 11.sp,
-                        color = if (isSubscribed) LocalAppColors.current.statusPresentFg else LocalAppColors.current.goldBadgeFg
-                    )
-                }
-            }
-
-            Surface(
-                onClick = {
-                    if (!isSubscribed && onPurchaseClick != null) {
-                        onPurchaseClick()
-                    } else {
-                        onOpenDetails()
-                    }
-                },
-                shape = MaterialTheme.shapes.extraSmall,
-                color = if (isSubscribed) StatusPresentFg else LocalAppColors.current.tertiary,
-                modifier = Modifier.padding(start = 8.dp).testTag("subscription_banner_action_btn")
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (!isSubscribed) {
-                        Icon(
-                            Icons.Default.PlayArrow,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                    }
-                    Text(
-                        text = if (isSubscribed) "Yönet" else "Satın Al / Tam Sürüme Geç",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        fontSize = 11.sp
-                    )
-                }
-            }
+            Text(
+                text = if (isSubscribed) "Yönet" else "Tam sürüme geç",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = c.primary
+            )
         }
     }
 }
