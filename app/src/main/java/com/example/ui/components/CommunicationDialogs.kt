@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.compose.runtime.SideEffect
@@ -563,19 +566,42 @@ private fun ChatScreenDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
-        // Pencere sistem cubuklarinin icinde kalir; klavye acilinca pencere kuculur (adjustResize).
+        // Android 15+ pencereyi sistem cubuklarinin altina kadar cizer. Cubuk ve klavye
+        // yuksekligini pencerenin kendisinden okuyup elle bosluk birakiyoruz.
         val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect {
+        val ctx = LocalContext.current
+        val density = LocalDensity.current
+        val fallbackTop = remember { sysDimen(ctx, "status_bar_height") }
+        val fallbackBottom = remember { sysDimen(ctx, "navigation_bar_height") }
+        var insetTop by remember { mutableStateOf(0) }
+        var insetBottom by remember { mutableStateOf(0) }
+        DisposableEffect(dialogWindow) {
+            val decor = dialogWindow?.decorView
             dialogWindow?.let { w ->
                 w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 @Suppress("DEPRECATION")
                 w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             }
+            if (decor != null) {
+                ViewCompat.setOnApplyWindowInsetsListener(decor) { v, insets ->
+                    val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+                    val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+                    insetTop = bars.top
+                    insetBottom = maxOf(bars.bottom, ime.bottom)
+                    ViewCompat.onApplyWindowInsets(v, insets)
+                }
+                ViewCompat.requestApplyInsets(decor)
+            }
+            onDispose { decor?.let { ViewCompat.setOnApplyWindowInsetsListener(it, null) } }
         }
+        val topPx = if (insetTop > 0) insetTop else fallbackTop
+        val bottomPx = if (insetBottom > 0) insetBottom else fallbackBottom
+        val topPad = with(density) { topPx.toDp() }
+        val bottomPad = with(density) { bottomPx.toDp() }
         Surface(modifier = Modifier.fillMaxSize(), color = c.background) {
-            Column(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().padding(top = topPad, bottom = bottomPad)) {
                 // Ust bar
                 Row(
                     Modifier.fillMaxWidth().padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
@@ -754,4 +780,9 @@ private fun dayLabel(ms: Long): String {
         same(cal, yesterday) -> "Dün"
         else -> SimpleDateFormat("d MMMM yyyy", trLocale).format(Date(ms))
     }
+}
+
+private fun sysDimen(context: android.content.Context, name: String): Int {
+    val id = context.resources.getIdentifier(name, "dimen", "android")
+    return if (id > 0) context.resources.getDimensionPixelSize(id) else 0
 }
