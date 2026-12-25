@@ -200,7 +200,9 @@ fun PayrollCalculatorDialog(
                         onClick = { selectedTab = 0 },
                         text = {
                             Text(
-                                "Bordro İncele",
+                                "Bordro",
+                                maxLines = 1,
+                                softWrap = false,
                                 fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal,
                                 fontSize = 13.sp
                             )
@@ -211,7 +213,9 @@ fun PayrollCalculatorDialog(
                         onClick = { selectedTab = 1 },
                         text = {
                             Text(
-                                "Maaş Simülatörü",
+                                "Simülatör",
+                                maxLines = 1,
+                                softWrap = false,
                                 fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal,
                                 fontSize = 13.sp
                             )
@@ -222,7 +226,9 @@ fun PayrollCalculatorDialog(
                         onClick = { selectedTab = 2 },
                         text = {
                             Text(
-                                "Toplu İcmal",
+                                "Toplu icmal",
+                                maxLines = 1,
+                                softWrap = false,
                                 fontWeight = if (selectedTab == 2) FontWeight.Bold else FontWeight.Normal,
                                 fontSize = 13.sp
                             )
@@ -375,20 +381,13 @@ private fun DetailedPayrollInspectionTab(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                        Text(
-                            text = "Hesaplanan net maaş",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = OnPrimaryContainerSleek
-                        )
-                        Text(
-                            text = TimeUtils.formatCurrency(detailedReport.netPayableSalary),
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = PrimarySleek
-                        )
-                    }
+                    Text(
+                        text = "Hesaplanan net maaş",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = OnPrimaryContainerSleek,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                    )
 
                     Surface(
                         color = MaterialTheme.colorScheme.surface,
@@ -402,10 +401,17 @@ private fun DetailedPayrollInspectionTab(
                             color = PrimarySleek,
                             maxLines = 1,
                             softWrap = false
-
                         )
                     }
                 }
+                Text(
+                    text = TimeUtils.formatCurrency(detailedReport.netPayableSalary),
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = PrimarySleek,
+                    maxLines = 1,
+                    softWrap = false
+                )
 
                 Spacer(modifier = Modifier.height(12.dp))
                 HorizontalDivider(color = OutlineSleek.copy(alpha = 0.3f))
@@ -452,7 +458,7 @@ private fun DetailedPayrollInspectionTab(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     HourStatBox(
-                        title = "Planlanan Süre",
+                        title = "Planlanan",
                         value = "${String.format(Locale.US, "%.1f", detailedReport.expectedMonthlyHours)} sa",
                         subtitle = "${detailedReport.standardWorkDays} gün × ${String.format(Locale.US, "%.1f", dailyHours)} sa",
                         color = PrimarySleek,
@@ -572,17 +578,15 @@ private fun FormulaStepRow(step: PayrollCalculator.PayrollFormulaItem, index: In
                 color = TextPrimarySleek,
                 modifier = Modifier.weight(1f)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+        }
+        Column(modifier = Modifier.fillMaxWidth().padding(start = 36.dp, top = 2.dp)) {
             Text(
                 text = step.resultFormatted,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = resultColor,
-                textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                modifier = Modifier.widthIn(max = 170.dp)
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = resultColor
             )
-        }
-        Column(modifier = Modifier.fillMaxWidth().padding(start = 36.dp, top = 4.dp)) {
+            Spacer(modifier = Modifier.height(2.dp))
             Text(step.description, style = MaterialTheme.typography.bodySmall, color = TextSecondarySleek)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -696,40 +700,46 @@ private fun LivePayrollSimulatorTab(
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = PrimarySleek)
         ) {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(18.dp)
             ) {
                 Column {
                     Text(
-                        "SİMÜLASYON NET MAAŞ SONUCU",
+                        "Simülasyon net maaş",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = Color.White.copy(alpha = 0.8f)
                     )
                     Text(
                         TimeUtils.formatCurrency(simResult.netPayableSalary),
-                        fontSize = 26.sp,
+                        fontSize = 30.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
+                        color = Color.White,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        "Saat Başı: ${TimeUtils.formatCurrency(simResult.hourlyRate)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
-                    Text(
-                        "Çalışılan: ${String.format(Locale.US, "%.1f", simResult.actualWorkedHours)} Saat",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.9f)
-                    )
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        "Saat başı ${TimeUtils.formatCurrency(simResult.hourlyRate)}",
+                        "${String.format(Locale.US, "%.1f", simResult.actualWorkedHours)} saat çalışma"
+                    ).forEach { info ->
+                        Text(
+                            info,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.18f))
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                        )
+                    }
                 }
             }
         }
@@ -748,7 +758,7 @@ private fun LivePayrollSimulatorTab(
                 FilterChip(
                     selected = salaryType == type,
                     onClick = { salaryType = type },
-                    label = { Text(type.title) },
+                    label = { Text(type.title.substringBefore(" "), maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = PrimaryContainerSleek,
                         selectedLabelColor = PrimarySleek
