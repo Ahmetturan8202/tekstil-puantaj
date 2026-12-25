@@ -445,7 +445,7 @@ private fun FloatingPillBottomBar(
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 items.forEach { item ->
                     val isSelected = selectedTab == item.tab
@@ -461,8 +461,8 @@ private fun FloatingPillBottomBar(
                     )
                     Row(
                         modifier = Modifier
+                            .weight(if (isSelected) 2.3f else 1f)
                             .height(50.dp)
-                            .defaultMinSize(minWidth = 50.dp)
                             .clip(PillShape)
                             .background(indicator)
                             .clickable(
@@ -473,7 +473,7 @@ private fun FloatingPillBottomBar(
                                 onSelect(item.tab)
                             }
                             .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
-                            .padding(horizontal = if (isSelected) 14.dp else 13.dp)
+                            .padding(horizontal = 4.dp)
                             .testTag(item.testTag),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
@@ -492,7 +492,8 @@ private fun FloatingPillBottomBar(
                                 fontWeight = FontWeight.ExtraBold,
                                 color = tint,
                                 maxLines = 1,
-                                softWrap = false
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
