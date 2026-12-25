@@ -23,67 +23,67 @@ enum class ThemeMode(val label: String) {
 }
 
 private val DarkColorScheme = darkColorScheme(
-    primary = DenimIndigoDark,
-    onPrimary = Color(0xFF10207A),
-    primaryContainer = DenimContainerDark,
-    onPrimaryContainer = DenimOnContainerDark,
-    secondary = ThreadCoralDark,
-    onSecondary = Color(0xFF5C1B08),
-    secondaryContainer = ThreadContainerDark,
-    onSecondaryContainer = ThreadOnContainerDark,
-    tertiary = MintDark,
-    onTertiary = Color(0xFF003828),
-    tertiaryContainer = MintContainerDark,
-    onTertiaryContainer = MintOnContainerDark,
-    background = ObsidianBackgroundDark,
-    onBackground = OnSurfaceDark,
-    surface = ObsidianSurfaceDark,
-    onSurface = OnSurfaceDark,
-    surfaceVariant = ObsidianSurfaceContainerDark,
-    onSurfaceVariant = OnSurfaceVariantDark,
-    surfaceContainerLowest = ObsidianSurfaceLowestDark,
-    surfaceContainerLow = ObsidianSurfaceLowDark,
-    surfaceContainer = ObsidianSurfaceContainerDark,
-    surfaceContainerHigh = ObsidianSurfaceHighDark,
-    surfaceContainerHighest = ObsidianSurfaceHighestDark,
-    outline = OutlineSoftDark,
-    outlineVariant = OutlineVariantSoftDark,
-    error = Color(0xFFFFA4A4),
-    onError = Color(0xFF5F1414),
-    errorContainer = Color(0xFF3F1717),
-    onErrorContainer = Color(0xFFFFDAD6)
+    primary = PetrolDark,
+    onPrimary = Color(0xFF00332E),
+    primaryContainer = PetrolContainerDark,
+    onPrimaryContainer = PetrolOnContainerDark,
+    secondary = SaffronDark,
+    onSecondary = Color(0xFF3D2200),
+    secondaryContainer = SaffronContainerDark,
+    onSecondaryContainer = SaffronOnContainerDark,
+    tertiary = NavyDark,
+    onTertiary = Color(0xFF0B1A5C),
+    tertiaryContainer = NavyContainerDark,
+    onTertiaryContainer = NavyOnContainerDark,
+    background = GraphiteBackground,
+    onBackground = InkDark,
+    surface = GraphiteSurface,
+    onSurface = InkDark,
+    surfaceVariant = GraphiteContainer,
+    onSurfaceVariant = InkSecondaryDark,
+    surfaceContainerLowest = GraphiteLowest,
+    surfaceContainerLow = GraphiteLow,
+    surfaceContainer = GraphiteContainer,
+    surfaceContainerHigh = GraphiteHigh,
+    surfaceContainerHighest = GraphiteHighest,
+    outline = HairlineDark,
+    outlineVariant = HairlineVariantDark,
+    error = Color(0xFFFFA89E),
+    onError = Color(0xFF5C120B),
+    errorContainer = Color(0xFF3D1916),
+    onErrorContainer = Color(0xFFFFDAD5)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = DenimIndigoLight,
+    primary = PetrolLight,
     onPrimary = Color.White,
-    primaryContainer = DenimContainerLight,
-    onPrimaryContainer = DenimOnContainerLight,
-    secondary = ThreadCoralLight,
+    primaryContainer = PetrolContainerLight,
+    onPrimaryContainer = PetrolOnContainerLight,
+    secondary = SaffronLight,
     onSecondary = Color.White,
-    secondaryContainer = ThreadContainerLight,
-    onSecondaryContainer = ThreadOnContainerLight,
-    tertiary = MintLight,
+    secondaryContainer = SaffronContainerLight,
+    onSecondaryContainer = SaffronOnContainerLight,
+    tertiary = NavyLight,
     onTertiary = Color.White,
-    tertiaryContainer = MintContainerLight,
-    onTertiaryContainer = MintOnContainerLight,
-    background = WarmBackgroundLight,
-    onBackground = OnSurfaceLight,
-    surface = WarmSurfaceLight,
-    onSurface = OnSurfaceLight,
-    surfaceVariant = WarmSurfaceContainerLight,
-    onSurfaceVariant = OnSurfaceVariantLight,
-    surfaceContainerLowest = WarmSurfaceLowestLight,
-    surfaceContainerLow = WarmSurfaceLowLight,
-    surfaceContainer = WarmSurfaceContainerLight,
-    surfaceContainerHigh = WarmSurfaceHighLight,
-    surfaceContainerHighest = WarmSurfaceHighestLight,
-    outline = OutlineSoftLight,
-    outlineVariant = OutlineVariantSoftLight,
-    error = Color(0xFFD93A3A),
+    tertiaryContainer = NavyContainerLight,
+    onTertiaryContainer = NavyOnContainerLight,
+    background = PaperBackground,
+    onBackground = InkLight,
+    surface = PaperSurface,
+    onSurface = InkLight,
+    surfaceVariant = PaperContainer,
+    onSurfaceVariant = InkSecondaryLight,
+    surfaceContainerLowest = PaperLowest,
+    surfaceContainerLow = PaperLow,
+    surfaceContainer = PaperContainer,
+    surfaceContainerHigh = PaperHigh,
+    surfaceContainerHighest = PaperHighest,
+    outline = HairlineLight,
+    outlineVariant = HairlineVariantLight,
+    error = Color(0xFFBA2F23),
     onError = Color.White,
-    errorContainer = Color(0xFFFCE4E4),
-    onErrorContainer = Color(0xFF690005)
+    errorContainer = Color(0xFFFBE7E5),
+    onErrorContainer = Color(0xFF5C120B)
 )
 
 @Composable
@@ -93,47 +93,30 @@ fun MyApplicationTheme(
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
+    val useDynamic = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val baseColorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+        useDynamic -> if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
 
-    val extendedColors = if (darkTheme) {
-        if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            DarkAppExtendedColors.copy(
-                primary = baseColorScheme.primary,
-                primaryContainer = baseColorScheme.primaryContainer,
-                onPrimaryContainer = baseColorScheme.onPrimaryContainer,
-                secondary = baseColorScheme.secondary,
-                secondaryContainer = baseColorScheme.secondaryContainer,
-                onSecondaryContainer = baseColorScheme.onSecondaryContainer,
-                tertiary = baseColorScheme.tertiary,
-                tertiaryContainer = baseColorScheme.tertiaryContainer,
-                onTertiaryContainer = baseColorScheme.onTertiaryContainer
-            )
-        } else {
-            DarkAppExtendedColors
-        }
-    } else {
-        if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            LightAppExtendedColors.copy(
-                primary = baseColorScheme.primary,
-                primaryContainer = baseColorScheme.primaryContainer,
-                onPrimaryContainer = baseColorScheme.onPrimaryContainer,
-                secondary = baseColorScheme.secondary,
-                secondaryContainer = baseColorScheme.secondaryContainer,
-                onSecondaryContainer = baseColorScheme.onSecondaryContainer,
-                tertiary = baseColorScheme.tertiary,
-                tertiaryContainer = baseColorScheme.tertiaryContainer,
-                onTertiaryContainer = baseColorScheme.onTertiaryContainer
-            )
-        } else {
-            LightAppExtendedColors
-        }
-    }
+    val base = if (darkTheme) DarkAppExtendedColors else LightAppExtendedColors
+    val extendedColors = if (useDynamic) {
+        base.copy(
+            primary = baseColorScheme.primary,
+            primaryContainer = baseColorScheme.primaryContainer,
+            onPrimaryContainer = baseColorScheme.onPrimaryContainer,
+            secondary = baseColorScheme.secondary,
+            secondaryContainer = baseColorScheme.secondaryContainer,
+            onSecondaryContainer = baseColorScheme.onSecondaryContainer,
+            tertiary = baseColorScheme.primary,
+            tertiaryContainer = baseColorScheme.primaryContainer,
+            onTertiaryContainer = baseColorScheme.onPrimaryContainer,
+            info = baseColorScheme.tertiary,
+            infoContainer = baseColorScheme.tertiaryContainer,
+            onInfoContainer = baseColorScheme.onTertiaryContainer
+        )
+    } else base
 
     val view = LocalView.current
     if (!view.isInEditMode) {

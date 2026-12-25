@@ -4,18 +4,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
+// "Atölye" şekil ölçeği: yumuşak ama ciddi köşeler.
 val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(36.dp)
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(18.dp),
+    extraLarge = RoundedCornerShape(24.dp)
 )
 
-// Semantic shape tokens for 2027 M3 Expressive components
-val CardShape = RoundedCornerShape(24.dp)
-val HeroCardShape = RoundedCornerShape(28.dp)
+val CardShape = RoundedCornerShape(16.dp)
+val HeroCardShape = RoundedCornerShape(20.dp)
 val PillShape = RoundedCornerShape(percent = 50)
-val DialogShape = RoundedCornerShape(32.dp)
-val BottomSheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
-val FloatingNavShape = RoundedCornerShape(32.dp)
+val DialogShape = RoundedCornerShape(24.dp)
+val BottomSheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+val FloatingNavShape = RoundedCornerShape(20.dp)
+val ChipShape = RoundedCornerShape(10.dp)
