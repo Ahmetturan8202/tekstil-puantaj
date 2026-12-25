@@ -17,8 +17,10 @@ android {
     applicationId = "com.aistudio.textileattendance.txpu7a"
     minSdk = 26
     targetSdk = 36
-    versionCode = 3
-    versionName = "2.0.1"
+    // CI her derlemede GITHUB_RUN_NUMBER verir; uygulama ici guncelleme bu numarayi karsilastirir.
+    val ciBuildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+    versionCode = ciBuildNumber
+    versionName = "2.0.$ciBuildNumber"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
