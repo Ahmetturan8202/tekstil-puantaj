@@ -198,6 +198,7 @@ fun AppRootNavigation(
     val isAccountantMode by viewModel.isAccountantMode.collectAsStateWithLifecycle()
     val showPortalSelection by viewModel.showPortalSelection.collectAsStateWithLifecycle()
     val authenticatedGoogleUser by viewModel.authenticatedGoogleUser.collectAsStateWithLifecycle()
+    val firebaseSignedIn by viewModel.firebaseSignedIn.collectAsStateWithLifecycle()
     val appLockEnabled by viewModel.appLockEnabled.collectAsStateWithLifecycle()
     val kvkkAccepted by viewModel.kvkkAccepted.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -286,6 +287,10 @@ fun AppRootNavigation(
     Box(modifier = Modifier.fillMaxSize()) {
         val currentAccount = userAccount
         when {
+            // Firebase oturumu yoksa bulut verilerine erişilemez: önce Google ile giriş
+            !firebaseSignedIn -> {
+                AuthScreen(viewModel = viewModel)
+            }
             // Portal Selection Screen (Ana Kapı): Shown after Google Sign-In before redirecting
             showPortalSelection || (authenticatedGoogleUser != null && currentAccount == null && !needsOnboarding) -> {
                 PortalSelectionScreen(viewModel = viewModel)
