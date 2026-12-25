@@ -163,161 +163,63 @@ fun ProductionProfitScreen(
     var editingExpense by remember { mutableStateOf<ExpenseEntity?>(null) }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(BackgroundSleek)
+        modifier = modifier.fillMaxSize()
     ) {
-        // Month Selector Header
-        Surface(
-            color = SurfaceSleek,
-            tonalElevation = 1.dp,
-            border = BorderStroke(1.dp, OutlineVariantSleek)
+        // Başlık + ay seçici + segmentli alt sekmeler
+        com.example.ui.components.ScreenHeader(title = "Fason & Finans", subtitle = "Partiler, gelir, gider ve kâr")
+        com.example.ui.components.PeriodSwitcher(
+            label = TimeUtils.formatYearMonthToDisplay(selectedYearMonth),
+            onPrevious = { viewModel.goToPreviousMonth() },
+            onNext = { viewModel.goToNextMonth() },
+            previousDescription = "Önceki Ay",
+            nextDescription = "Sonraki Ay",
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        val subTabs = listOf(
+            Triple("Partiler", Icons.Default.PrecisionManufacturing, 0),
+            Triple("Gelir (${incomes.size})", Icons.Default.Payments, 1),
+            Triple("Gider (${expenses.size})", Icons.Default.ReceiptLong, 2),
+            Triple("Kâr", Icons.Default.Analytics, 3)
+        )
+        val segColors = com.example.ui.theme.LocalAppColors.current
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .background(segColors.surfaceContainer, RoundedCornerShape(14.dp))
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+            subTabs.forEach { (label, icon, index) ->
+                val sel = selectedSubTab == index
+                Surface(
+                    onClick = { selectedSubTab = index },
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (sel) segColors.surface else Color.Transparent,
+                    shadowElevation = if (sel) 1.dp else 0.dp,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
                 ) {
-                    IconButton(
-                        onClick = { viewModel.goToPreviousMonth() }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Önceki Ay",
-                            tint = PrimarySleek
-                        )
-                    }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.CalendarMonth,
-                            contentDescription = null,
-                            tint = PrimarySleek,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = if (sel) segColors.primary else segColors.textSecondary)
                         Text(
-                            text = TimeUtils.formatYearMonthToDisplay(selectedYearMonth),
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimarySleek
+                            label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                            color = if (sel) segColors.textPrimary else segColors.textSecondary,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
-
-                    IconButton(
-                        onClick = { viewModel.goToNextMonth() }
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = "Sonraki Ay",
-                            tint = PrimarySleek
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // 4-Segment Tab Row: Partiler, Gelirler, Giderler, Finans & Net Kâr
-                TabRow(
-                    selectedTabIndex = selectedSubTab,
-                    containerColor = SurfaceVariantSleek,
-                    indicator = { tabPositions ->
-                        TabRowDefaults.SecondaryIndicator(
-                            Modifier.tabIndicatorOffset(tabPositions[selectedSubTab]),
-                            color = PrimarySleek,
-                            height = 3.dp
-                        )
-                    },
-                    divider = {}
-                ) {
-                    Tab(
-                        selected = selectedSubTab == 0,
-                        onClick = { selectedSubTab = 0 },
-                        text = {
-                            Text(
-                                "Fason Partiler",
-                                fontSize = 12.sp,
-                                fontWeight = if (selectedSubTab == 0) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selectedSubTab == 0) PrimarySleek else TextSecondarySleek
-                            )
-                        },
-                        icon = {
-                            Icon(
-                                Icons.Default.PrecisionManufacturing,
-                                contentDescription = null,
-                                modifier = Modifier.size(17.dp),
-                                tint = if (selectedSubTab == 0) PrimarySleek else TextMutedSleek
-                            )
-                        }
-                    )
-                    Tab(
-                        selected = selectedSubTab == 1,
-                        onClick = { selectedSubTab = 1 },
-                        text = {
-                            Text(
-                                "Gelirler (${incomes.size})",
-                                fontSize = 12.sp,
-                                fontWeight = if (selectedSubTab == 1) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selectedSubTab == 1) StatusPresentFg else TextSecondarySleek
-                            )
-                        },
-                        icon = {
-                            Icon(
-                                Icons.Default.Payments,
-                                contentDescription = null,
-                                modifier = Modifier.size(17.dp),
-                                tint = if (selectedSubTab == 1) StatusPresentFg else TextMutedSleek
-                            )
-                        }
-                    )
-                    Tab(
-                        selected = selectedSubTab == 2,
-                        onClick = { selectedSubTab = 2 },
-                        text = {
-                            Text(
-                                "Giderler (${expenses.size})",
-                                fontSize = 12.sp,
-                                fontWeight = if (selectedSubTab == 2) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selectedSubTab == 2) PrimarySleek else TextSecondarySleek
-                            )
-                        },
-                        icon = {
-                            Icon(
-                                Icons.Default.ReceiptLong,
-                                contentDescription = null,
-                                modifier = Modifier.size(17.dp),
-                                tint = if (selectedSubTab == 2) PrimarySleek else TextMutedSleek
-                            )
-                        }
-                    )
-                    Tab(
-                        selected = selectedSubTab == 3,
-                        onClick = { selectedSubTab = 3 },
-                        text = {
-                            Text(
-                                "Finans & Kâr",
-                                fontSize = 12.sp,
-                                fontWeight = if (selectedSubTab == 3) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selectedSubTab == 3) PrimarySleek else TextSecondarySleek
-                            )
-                        },
-                        icon = {
-                            Icon(
-                                Icons.Default.Analytics,
-                                contentDescription = null,
-                                modifier = Modifier.size(17.dp),
-                                tint = if (selectedSubTab == 3) PrimarySleek else TextMutedSleek
-                            )
-                        }
-                    )
                 }
             }
         }
+        Spacer(modifier = Modifier.height(6.dp))
 
         // Sub-Tab Content
         when (selectedSubTab) {

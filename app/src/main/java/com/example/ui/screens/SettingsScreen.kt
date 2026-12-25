@@ -234,34 +234,23 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
             .testTag("settings_screen")
     ) {
-        // Sleek Header
-        Surface(
-            color = PrimaryContainerSleek,
-            modifier = Modifier.fillMaxWidth()
+        // Başlık
+        Row(
+            modifier = Modifier.padding(start = 4.dp, end = 12.dp, top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    onClick = { viewModel.setTab(AppNavTab.DASHBOARD) }
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Geri Dön (Panel)",
-                        tint = PrimarySleek,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(6.dp))
-                Column {
-                    Text("Vardiya ve Çalışma Kuralları", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = OnPrimaryContainerSleek)
-                    Text("Yoklama saatleri, haftalık günler ve maaş kesinti kuralları", style = MaterialTheme.typography.bodySmall, color = TextSecondarySleek)
-                }
+            IconButton(onClick = { viewModel.setTab(AppNavTab.DASHBOARD) }) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Geri Dön (Panel)",
+                    tint = appColors.textPrimary
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Ayarlar", style = MaterialTheme.typography.headlineLarge, color = appColors.textPrimary)
+                Text("Görünüm, vardiya, maaş kuralları ve yedekleme", style = MaterialTheme.typography.bodyMedium, color = appColors.textSecondary, maxLines = 1)
             }
         }
-
-        HorizontalDivider(color = OutlineSleek.copy(alpha = 0.4f), thickness = 1.dp)
 
         Column(
             modifier = Modifier
@@ -329,6 +318,12 @@ fun SettingsScreen(
                                 viewModel.setThemeMode(mode)
                             },
                             selected = themeMode == mode,
+                            colors = SegmentedButtonDefaults.colors(
+                                activeContainerColor = appColors.primaryContainer,
+                                activeContentColor = appColors.onPrimaryContainer,
+                                inactiveContainerColor = appColors.surface,
+                                inactiveContentColor = appColors.textPrimary
+                            ),
                             label = {
                                 Text(
                                     text = mode.label,
