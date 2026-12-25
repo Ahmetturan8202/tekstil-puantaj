@@ -282,7 +282,11 @@ class AttendanceRepository(private val database: AppDatabase) {
             // 5. Total Effective Income & Outflow & Net Profit
             // Total Effective Income: max of actual cash income or earned production revenue + other income
             val effectiveRevenue = if (totalCashIncome > 0.0) totalCashIncome else (totalProductionRevenue + otherIncome)
-            val netProfit = effectiveRevenue - totalExpenses
+            // Ödenmiş maaşlar zaten gider kaydı olarak eklenir; henüz ödenmemiş (tahakkuk eden)
+            // maaşlar da kârdan düşülmeli, yoksa ay ortasında "Toplam Gider 0" görünüyordu.
+            val accruedUnpaidPayroll = payrollSummaries.filter { !it.isSalaryPaid }.sumOf { it.salaryCalculation.netPayableSalary }
+            val totalAllExpenses = totalExpenses + accruedUnpaidPayroll
+            val netProfit = effectiveRevenue - totalAllExpenses
 
             val margin = if (effectiveRevenue > 0.0) (netProfit / effectiveRevenue) * 100.0 else 0.0
 
@@ -294,7 +298,7 @@ class AttendanceRepository(private val database: AppDatabase) {
                 totalProductionRevenue = totalProductionRevenue,
                 totalFactoryExpenses = totalExpenses,
                 totalPayrollExpense = totalPayroll,
-                totalAllExpenses = totalExpenses,
+                totalAllExpenses = totalAllExpenses,
                 netProfit = netProfit,
                 profitMarginPercentage = margin,
                 totalPiecesProducedThisMonth = totalPieces,
