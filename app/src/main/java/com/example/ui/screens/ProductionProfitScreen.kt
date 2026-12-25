@@ -2036,9 +2036,10 @@ fun AddDailyOutputDialog(
                                 quantityStr = (cur + inc).toString()
                             },
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = RoundedCornerShape(16.dp),
+                            contentPadding = PaddingValues(horizontal = 2.dp, vertical = 10.dp)
                         ) {
-                            Text("+$inc", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("+$inc", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
                     }
                 }

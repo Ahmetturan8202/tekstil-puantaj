@@ -399,7 +399,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             GoogleLogoIcon(modifier = Modifier.size(22.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
@@ -557,7 +557,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Surface(
                                 shape = CircleShape,
                                 color = LocalAppColors.current.statusLeaveBg,
@@ -712,7 +712,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Icon(Icons.Default.CloudDone, contentDescription = null, tint = LocalAppColors.current.tertiary, modifier = Modifier.size(22.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Firestore Otomatik Bulut Senkronizasyonu", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = LocalAppColors.current.statusPresentFg)
@@ -1228,7 +1228,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Surface(
                                 shape = CircleShape,
                                 color = PrimaryContainerSleek,
@@ -1330,9 +1330,9 @@ fun SettingsScreen(
                     )
 
                     // Foreman Name & Phone Row
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         OutlinedTextField(
                             value = foremanName,
@@ -1344,7 +1344,7 @@ fun SettingsScreen(
                             },
                             singleLine = true,
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .testTag("foreman_name_input"),
                             shape = MaterialTheme.shapes.small
                         )
@@ -1360,7 +1360,7 @@ fun SettingsScreen(
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .testTag("foreman_phone_input"),
                             shape = MaterialTheme.shapes.small
                         )
@@ -1506,9 +1506,9 @@ fun SettingsScreen(
                     )
 
                     // Accountant Name & Phone Row
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         OutlinedTextField(
                             value = accountantName,
@@ -1520,7 +1520,7 @@ fun SettingsScreen(
                             },
                             singleLine = true,
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .testTag("accountant_name_input"),
                             shape = MaterialTheme.shapes.small
                         )
@@ -1536,7 +1536,7 @@ fun SettingsScreen(
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .testTag("accountant_phone_input"),
                             shape = MaterialTheme.shapes.small
                         )

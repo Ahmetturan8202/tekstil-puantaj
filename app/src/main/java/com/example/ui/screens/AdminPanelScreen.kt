@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.MaterialTheme
 
 import com.example.ui.theme.LocalAppColors
@@ -1877,7 +1878,7 @@ private fun CreatePromoCodeDialog(
                                         discountType = DiscountType.PERCENTAGE
                                         discountValueText = "50"
                                     },
-                                    label = { Text("Yüzde (%) İndirim") },
+                                    label = { Text("Yüzde (%)", maxLines = 1, softWrap = false) },
                                     leadingIcon = { Icon(Icons.Default.Percent, contentDescription = null, modifier = Modifier.size(16.dp)) },
                                     modifier = Modifier.weight(1f)
                                 )
@@ -1888,7 +1889,7 @@ private fun CreatePromoCodeDialog(
                                         discountType = DiscountType.FIXED_TL
                                         discountValueText = "1000"
                                     },
-                                    label = { Text("Sabit Tutar (TL)") },
+                                    label = { Text("Sabit (TL)", maxLines = 1, softWrap = false) },
                                     leadingIcon = { Icon(Icons.Default.AttachMoney, contentDescription = null, modifier = Modifier.size(16.dp)) },
                                     modifier = Modifier.weight(1f)
                                 )
@@ -1918,14 +1919,14 @@ private fun CreatePromoCodeDialog(
 
                             // Quick Presets
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 if (discountType == DiscountType.PERCENTAGE) {
                                     listOf("10", "20", "30", "50", "75").forEach { p ->
                                         SuggestionChip(
                                             onClick = { discountValueText = p },
-                                            label = { Text("%$p", fontSize = 11.sp) }
+                                            label = { Text("%$p", fontSize = 12.sp, maxLines = 1, softWrap = false) }
                                         )
                                     }
                                 } else {
@@ -1994,7 +1995,7 @@ private fun CreatePromoCodeDialog(
                                     FilterChip(
                                         selected = expiryDaysAhead == days,
                                         onClick = { expiryDaysAhead = days },
-                                        label = { Text(label, fontSize = 11.sp) }
+                                        label = { Text(label, fontSize = 12.sp, maxLines = 1, softWrap = false) }
                                     )
                                 }
                             }
