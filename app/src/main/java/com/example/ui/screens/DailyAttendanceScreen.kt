@@ -71,6 +71,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.AttendanceEntity
 import com.example.data.model.AttendanceStatus
@@ -587,7 +588,7 @@ private fun ActionButton(
         modifier = modifier.height(54.dp)
     ) {
         Column(
-            Modifier.padding(vertical = 6.dp, horizontal = 1.dp),
+            Modifier.padding(vertical = 6.dp, horizontal = 0.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -597,6 +598,8 @@ private fun ActionButton(
                 label,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
+                fontSize = 10.sp,
+                letterSpacing = 0.sp,
                 color = if (isActive) activeColor else c.textSecondary,
                 maxLines = 1,
                 softWrap = false,

@@ -1,5 +1,12 @@
 package com.example.ui.screens
 
+import com.example.ui.components.AppCard
+import com.example.ui.components.AppSearchField
+import com.example.ui.components.EmptyState
+import com.example.ui.components.KeyValueRow
+import com.example.ui.components.SectionHeader
+import com.example.ui.components.StatusPill
+import androidx.compose.material3.TextButton
 import com.example.ui.theme.LocalAppColors
 
 import android.widget.Toast
@@ -162,63 +169,43 @@ fun AccountantPortalScreen(
                 onLogout = { viewModel.logout() }
             )
         } else {
-            // Aktif Seçili Atölye Bilgisi ve Değiştirme Butonu (Kompakt Üst Bar)
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                shape = MaterialTheme.shapes.small,
-                colors = CardDefaults.cardColors(containerColor = LocalAppColors.current.statusPresentFg),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            // Seçili atölye çubuğu
+            val sc = LocalAppColors.current
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = sc.heroSurface,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .background(LocalAppColors.current.tertiary, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Default.Business, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-                        }
-                        Column {
-                            Text(
-                                text = selectedWorkshop?.workshopName ?: "",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = "Patron: ${selectedWorkshop?.ownerName ?: "-"}",
-                                fontSize = 11.sp,
-                                color = LocalAppColors.current.statusPresentBorder,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                    Icon(Icons.Default.Business, contentDescription = null, tint = sc.secondary, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = selectedWorkshop?.workshopName ?: "",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = sc.onHeroSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "Patron: ${selectedWorkshop?.ownerName ?: "-"}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = sc.onHeroMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
-                    OutlinedButton(
+                    TextButton(
                         onClick = { viewModel.selectWorkshopForAccountant(null) },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                        shape = MaterialTheme.shapes.extraSmall,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                        border = BorderStroke(1.dp, LocalAppColors.current.statusPresentBorder)
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                     ) {
-                        Icon(Icons.Default.SwapHoriz, contentDescription = null, modifier = Modifier.size(14.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Atölye Değiştir", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Icon(Icons.Default.SwapHoriz, contentDescription = null, tint = sc.onHeroSurface, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Değiştir", color = sc.onHeroSurface)
                     }
                 }
             }
@@ -287,110 +274,58 @@ private fun AccountantWorkshopListView(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)
     ) {
-        // TOP HEADER: Mali Müşavir Portal Bilgisi (Kaydırılabilir Header Item)
         item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("accountant_top_bar"),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = LocalAppColors.current.statusPresentFg),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            val hc = LocalAppColors.current
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = hc.heroSurface,
+                modifier = Modifier.fillMaxWidth().testTag("accountant_top_bar")
             ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .background(LocalAppColors.current.tertiary, CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    Icons.Default.Calculate,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = "💼 Mali Müşavir Portalı",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Surface(
-                                        shape = RoundedCornerShape(4.dp),
-                                        color = LocalAppColors.current.statusPresentFg
-                                    ) {
-                                        Text(
-                                            text = "SMMM Yetkisi",
-                                            fontSize = 9.5.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = LocalAppColors.current.statusPresentBg,
-                                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.5.dp)
-                                        )
-                                    }
-                                }
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "${userAccount?.displayName ?: "Mali Müşavir"} (${userAccount?.email ?: ""})",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontSize = 11.sp,
-                                    color = LocalAppColors.current.statusPresentBorder,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(shape = RoundedCornerShape(12.dp), color = hc.secondary, modifier = Modifier.size(40.dp)) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.Calculate, contentDescription = null, tint = hc.heroSurface, modifier = Modifier.size(22.dp))
                             }
                         }
-
-                        Spacer(modifier = Modifier.width(6.dp))
-
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Mali müşavir paneli", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = hc.onHeroSurface)
+                            Text(
+                                text = userAccount?.displayName ?: "Mali Müşavir",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = hc.onHeroMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (!userAccount?.email.isNullOrBlank()) {
+                                Text(userAccount?.email ?: "", style = MaterialTheme.typography.labelSmall, color = hc.onHeroMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = onOpenPortal,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = hc.onHeroSurface),
+                            border = BorderStroke(1.dp, hc.onHeroMuted.copy(alpha = 0.5f)),
+                            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("accountant_portal_btn")
                         ) {
-                            OutlinedButton(
-                                onClick = onOpenPortal,
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                shape = MaterialTheme.shapes.extraSmall,
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalAppColors.current.statusPresentBorder),
-                                border = BorderStroke(1.dp, LocalAppColors.current.statusPresentBorder.copy(alpha = 0.6f)),
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("accountant_portal_btn")
-                            ) {
-                                Icon(Icons.Default.SwapHoriz, contentDescription = "Portal", modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Portal", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            }
-
-                            OutlinedButton(
-                                onClick = onLogout,
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                shape = MaterialTheme.shapes.extraSmall,
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalAppColors.current.statusAbsentBorder),
-                                border = BorderStroke(1.dp, LocalAppColors.current.statusAbsentBorder.copy(alpha = 0.6f)),
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("accountant_logout_btn")
-                            ) {
-                                Icon(Icons.Default.ExitToApp, contentDescription = "Çıkış Yap", modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Çıkış", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                            }
+                            Icon(Icons.Default.SwapHoriz, contentDescription = "Portal", modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Portal")
+                        }
+                        OutlinedButton(
+                            onClick = onLogout,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = hc.onHeroSurface),
+                            border = BorderStroke(1.dp, hc.onHeroMuted.copy(alpha = 0.5f)),
+                            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("accountant_logout_btn")
+                        ) {
+                            Icon(Icons.Default.ExitToApp, contentDescription = "Çıkış Yap", modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Çıkış")
                         }
                     }
                 }
@@ -446,75 +381,25 @@ private fun AccountantWorkshopListView(
             }
         }
         item {
-            // Search Bar
-            OutlinedTextField(
+            AppSearchField(
                 value = searchQuery,
                 onValueChange = onSearchChange,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("accountant_search_workshop"),
-                placeholder = { Text("Atölye adı, patron adı veya il/ilçe ara...") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                singleLine = true,
-                shape = MaterialTheme.shapes.small
+                placeholder = "Atölye, patron veya ilçe ara",
+                modifier = Modifier.testTag("accountant_search_workshop")
             )
         }
 
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Müşteri Tekstil Atölyelerim (${filtered.size})",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimarySleek
-                )
-                Text(
-                    text = "Yetkilendirilmiş Müşteriler",
-                    fontSize = 12.sp,
-                    color = TextSecondarySleek
-                )
-            }
+            SectionHeader(title = "Müşteri atölyeler (${filtered.size})", subtitle = "Size yetki veren atölyeler")
         }
 
         if (filtered.isEmpty()) {
             item {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 32.dp),
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(containerColor = SurfaceCard)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Business,
-                            contentDescription = null,
-                            tint = TextMutedSleek,
-                            modifier = Modifier.size(48.dp)
-                        )
-                        Text(
-                            text = "Yetkili Atölye Bulunamadı",
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimarySleek
-                        )
-                        Text(
-                            text = "Patronlar 'Ayarlar -> Mali Müşavir' sekmesinden sizin e-posta adresinizi yetkilendirdiklerinde burada görünecektir.",
-                            fontSize = 12.sp,
-                            color = TextSecondarySleek,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
+                EmptyState(
+                    icon = Icons.Default.Business,
+                    title = "Yetkili atölye yok",
+                    description = "Patronlar Ayarlar > Mali Müşavir bölümünden e-posta adresinizi yetkilendirdiğinde atölyeler burada görünür."
+                )
             }
         } else {
             items(filtered, key = { it.id }) { workshop ->
@@ -536,115 +421,38 @@ private fun WorkshopClientCard(
     workshop: WorkshopEntity,
     onClick: () -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .testTag("workshop_client_${workshop.id}"),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = BorderStroke(1.dp, LocalAppColors.current.tertiary.copy(alpha = 0.25f))
+    val c = LocalAppColors.current
+    val isPaid = workshop.licenseStatus.contains("PAID", ignoreCase = true)
+    AppCard(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().testTag("workshop_client_${workshop.id}")
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .background(LocalAppColors.current.tertiary.copy(alpha = 0.12f), MaterialTheme.shapes.small),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Default.Business,
-                            contentDescription = null,
-                            tint = LocalAppColors.current.tertiary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    Column {
-                        Text(
-                            text = workshop.workshopName,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimarySleek
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(Icons.Default.Person, contentDescription = null, tint = TextSecondarySleek, modifier = Modifier.size(13.dp))
-                            Text(
-                                text = "Patron: ${workshop.ownerName}",
-                                fontSize = 12.sp,
-                                color = TextSecondarySleek
-                            )
-                        }
-                    }
-                }
-
-                // License Badge
-                val isPaid = workshop.licenseStatus.contains("PAID", ignoreCase = true)
-                Box(
-                    modifier = Modifier
-                        .background(
-                            if (isPaid) LocalAppColors.current.statusPresentBg else LocalAppColors.current.statusLateBg,
-                            MaterialTheme.shapes.extraSmall
-                        )
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = if (isPaid) "Aktif Lisans" else "Deneme Sürümü",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isPaid) LocalAppColors.current.tertiary else LocalAppColors.current.accentAmber
-                    )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = RoundedCornerShape(12.dp), color = c.primaryContainer, modifier = Modifier.size(44.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Business, contentDescription = null, tint = c.onPrimaryContainer, modifier = Modifier.size(22.dp))
                 }
             }
-
-            Divider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-
-            // Stats Grid
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text("Kayıtlı Personel", fontSize = 11.sp, color = TextSecondarySleek)
-                    Text("${workshop.registeredStaffCount} Kişi", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimarySleek)
-                }
-                Column {
-                    Text("Aylık Maaş Yükü", fontSize = 11.sp, color = TextSecondarySleek)
-                    Text("₺${NumberFormatUtils.formatCurrency(workshop.monthlyStaffSalaries)}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = LocalAppColors.current.tertiary)
-                }
-                Column {
-                    Text("Konum", fontSize = 11.sp, color = TextSecondarySleek)
-                    Text(workshop.cityDistrict.split("/").firstOrNull()?.trim() ?: "İstanbul", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = TextPrimarySleek)
-                }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(workshop.workshopName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Patron: ${workshop.ownerName}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-
-            // Action Button
-            Button(
-                onClick = onClick,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = LocalAppColors.current.tertiary),
-                shape = MaterialTheme.shapes.small
-            ) {
-                Icon(Icons.Default.TableView, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Puantaj, SGK ve Maaş İcmalini İncele", fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-            }
+            StatusPill(
+                label = if (isPaid) "Lisanslı" else "Deneme",
+                fgColor = if (isPaid) c.statusPresentFg else c.statusLateFg,
+                bgColor = if (isPaid) c.statusPresentBg else c.statusLateBg
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        KeyValueRow("Kayıtlı personel", "${workshop.registeredStaffCount} kişi")
+        KeyValueRow("Aylık maaş yükü", "₺${NumberFormatUtils.formatCurrency(workshop.monthlyStaffSalaries)}", valueColor = c.primary)
+        KeyValueRow("Konum", workshop.cityDistrict.split("/").firstOrNull()?.trim()?.ifBlank { null } ?: "İstanbul")
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.TableView, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Puantaj, SGK ve maaş icmalini aç", style = MaterialTheme.typography.labelLarge, color = c.primary, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -665,87 +473,76 @@ private fun AccountantWorkshopDetailView(
     onTabSelect: (Int) -> Unit,
     onExportExcel: () -> Unit
 ) {
-    val tabTitles = listOf("Maaş & Prim İcmali", "SGK Eksik Gün & APHB", "Mali Özet")
 
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        // Module Tab Selector
-        TabRow(
-            selectedTabIndex = selectedTab,
-            containerColor = SurfaceCard,
-            contentColor = LocalAppColors.current.tertiary
+        val ac = LocalAppColors.current
+        // Modül sekmeleri
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = ac.surfaceContainerLow,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
-            tabTitles.forEachIndexed { index, title ->
-                Tab(
-                    selected = selectedTab == index,
-                    onClick = { onTabSelect(index) },
-                    text = {
-                        Text(
-                            text = title,
-                            fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal,
-                            fontSize = 12.sp,
-                            maxLines = 1
-                        )
+            Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf("Maaş icmali", "SGK", "Mali özet").forEachIndexed { index, title ->
+                    val sel = selectedTab == index
+                    Surface(
+                        onClick = { onTabSelect(index) },
+                        shape = RoundedCornerShape(9.dp),
+                        color = if (sel) ac.surface else ac.surfaceContainerLow,
+                        border = if (sel) BorderStroke(1.dp, ac.outlineVariant) else null,
+                        modifier = Modifier.weight(1f).height(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                title,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                                color = if (sel) ac.textPrimary else ac.textSecondary,
+                                maxLines = 1
+                            )
+                        }
                     }
+                }
+            }
+        }
+
+        // Dönem ve çıktı
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = ac.primary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = TimeUtils.formatYearMonthToDisplay(selectedYearMonth),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = ac.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = onToggleSensitiveInfo, modifier = Modifier.testTag("accountant_privacy_toggle")) {
+                Icon(
+                    imageVector = if (showSensitiveInfo) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                    contentDescription = if (showSensitiveInfo) "TC ve IBAN gizle" else "TC ve IBAN göster",
+                    tint = ac.textPrimary
                 )
             }
-        }
-
-        // Export & Action Bar
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(SurfaceCard)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Button(
+                onClick = onExportExcel,
+                modifier = Modifier.defaultMinSize(minHeight = 44.dp).testTag("report_export_pdf_excel_btn"),
+                colors = ButtonDefaults.buttonColors(containerColor = ac.primary),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = LocalAppColors.current.tertiary, modifier = Modifier.size(16.dp))
-                    Text(
-                        text = "Dönem: ${TimeUtils.formatYearMonthToDisplay(selectedYearMonth)}",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.5.sp,
-                        color = TextPrimarySleek,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = onToggleSensitiveInfo,
-                        modifier = Modifier.testTag("accountant_privacy_toggle")
-                    ) {
-                        Icon(
-                            imageVector = if (showSensitiveInfo) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            contentDescription = if (showSensitiveInfo) "TC ve IBAN gizle" else "TC ve IBAN göster",
-                            tint = TextPrimarySleek
-                        )
-                    }
-                    Button(
-                        onClick = onExportExcel,
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("report_export_pdf_excel_btn"),
-                        colors = ButtonDefaults.buttonColors(containerColor = LocalAppColors.current.tertiary),
-                        shape = MaterialTheme.shapes.extraSmall
-                    ) {
-                        Icon(Icons.Default.FileDownload, contentDescription = null, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Rapor Çıktısı Al (PDF/Excel)", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
+                Icon(Icons.Default.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("PDF / Excel", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             }
         }
-
-        Divider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
 
         // TAB CONTENTS
         when (selectedTab) {

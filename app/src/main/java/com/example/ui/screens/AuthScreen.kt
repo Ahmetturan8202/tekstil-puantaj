@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -281,420 +282,200 @@ fun AuthScreen(
     }
 
     val appColors = LocalAppColors.current
-    Box(
+    Column(
         modifier = modifier
             .fillMaxSize()
             .background(appColors.background)
+            .verticalScroll(rememberScrollState())
             .testTag("auth_screen")
     ) {
-        // Denim -> Coral Soft Aura Gradient Header Backdrop
-        Box(
+        // ---------------- Üst marka bloğu ----------------
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(340.dp)
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            appColors.primary.copy(alpha = if (appColors.isDark) 0.30f else 0.18f),
-                            appColors.secondary.copy(alpha = if (appColors.isDark) 0.18f else 0.14f),
-                            Color.Transparent
-                        )
-                    )
-                )
-        )
+                .background(appColors.heroSurface, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                .statusBarsPadding()
+                .padding(horizontal = 24.dp)
+                .padding(top = 28.dp, bottom = 28.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(shape = RoundedCornerShape(14.dp), color = appColors.secondary, modifier = Modifier.size(48.dp)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Factory, contentDescription = "Tekstil Puantaj Logo", tint = appColors.heroSurface, modifier = Modifier.size(26.dp))
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text("Tekstil Puantaj", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = appColors.onHeroSurface)
+                    Text("Atölye yönetimi", style = MaterialTheme.typography.bodySmall, color = appColors.onHeroMuted)
+                }
+            }
+            Spacer(Modifier.height(28.dp))
+            Text(
+                "Yoklama, maaş ve fason işleri tek yerde.",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = appColors.onHeroSurface
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "Tekstil ve konfeksiyon atölyeleri için puantaj, bordro ve üretim takibi.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = appColors.onHeroMuted
+            )
+            Spacer(Modifier.height(20.dp))
+            AuthFeatureLine("Günlük yoklama: sadece istisnaları işaretleyin")
+            AuthFeatureLine("Otomatik maaş, mesai ve kesinti hesabı")
+            AuthFeatureLine("PDF puantaj ve ücret pusulası")
+        }
 
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .verticalScroll(rememberScrollState())
+                .fillMaxWidth()
                 .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // App Brand Logo & Title
-            Surface(
-                shape = HeroCardShape,
-                color = appColors.primary,
-                shadowElevation = 8.dp,
-                modifier = Modifier.size(80.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        Icons.Default.Factory,
-                        contentDescription = "Tekstil Puantaj Logo",
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(42.dp)
-                    )
-                }
-            }
-
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "Tekstil Puantaj",
-                        style = MaterialTheme.typography.displayMedium,
-                        color = appColors.textPrimary,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Surface(
-                        shape = PillShape,
-                        color = appColors.statusPresentBg
-                    ) {
-                        Text(
-                            text = "v1.0",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = appColors.statusPresentFg,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = "Tekstil & Konfeksiyon Atölyeleri İçin Akıllı Puantaj, Maaş ve Üretim Takip Sistemi",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = appColors.textSecondary,
-                    textAlign = TextAlign.Center
-                )
-            }
-
-            // 40-Day Free Trial Highlight Card
-            Surface(
-                shape = HeroCardShape,
-                color = appColors.goldBadgeBg,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = appColors.goldBadgeFg,
-                        modifier = Modifier.size(42.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Default.AutoAwesome,
-                                contentDescription = null,
-                                tint = appColors.goldBadgeBg,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "40 GÜN ÜCRETSİZ TAM SÜRÜM",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = appColors.goldBadgeFg,
-                            letterSpacing = 0.5.sp
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "Google hesabınızla giriş yapın veya yeni kayıt olun. 40 gün boyunca tüm özellikleri sınırsız kullanın.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = appColors.goldBadgeFg.copy(alpha = 0.85f)
-                        )
+            // Deneme sürümü notu
+            Surface(shape = RoundedCornerShape(14.dp), color = appColors.goldBadgeBg, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.AutoAwesome, null, tint = appColors.goldBadgeFg, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("40 gün ücretsiz tam sürüm", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = appColors.goldBadgeFg)
+                        Text("Kart bilgisi istenmez. Tüm özellikler açık.", style = MaterialTheme.typography.bodySmall, color = appColors.goldBadgeFg.copy(alpha = 0.85f))
                     }
                 }
             }
 
-            // Error Message Card
+            // Hata kartı
             if (authErrorMessage != null) {
-                Card(
-                    shape = HeroCardShape,
-                    colors = CardDefaults.cardColors(containerColor = appColors.statusAbsentBg),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("auth_error_card")
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = appColors.statusAbsentBg,
+                    modifier = Modifier.fillMaxWidth().testTag("auth_error_card")
                 ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.ErrorOutline,
-                                    contentDescription = null,
-                                    tint = appColors.statusAbsentFg,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = "Sistem Bildirimi",
-                                    fontSize = 13.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = appColors.statusAbsentFg
-                                )
-                            }
+                    Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.ErrorOutline, null, tint = appColors.statusAbsentFg, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Giriş yapılamadı", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = appColors.statusAbsentFg, modifier = Modifier.weight(1f))
                             IconButton(onClick = { authErrorMessage = null }) {
                                 Icon(Icons.Default.Close, contentDescription = "Kapat", tint = appColors.statusAbsentFg)
                             }
                         }
-
-                        Text(
-                            text = authErrorMessage ?: "",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = appColors.statusAbsentFg
-                        )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
+                        Text(authErrorMessage ?: "", style = MaterialTheme.typography.bodySmall, color = appColors.statusAbsentFg, modifier = Modifier.padding(end = 8.dp))
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(end = 8.dp)) {
                             OutlinedButton(
                                 onClick = { launchGoogleAuth(forRegister = false) },
-                                shape = PillShape,
+                                shape = RoundedCornerShape(12.dp),
                                 border = BorderStroke(1.dp, appColors.statusAbsentBorder),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Icon(Icons.Default.Refresh, contentDescription = null, tint = appColors.statusAbsentFg, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Girişi Tekrar Dene", fontSize = 11.5.sp, color = appColors.statusAbsentFg, fontWeight = FontWeight.Bold)
+                                Icon(Icons.Default.Refresh, null, tint = appColors.statusAbsentFg, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Tekrar dene", color = appColors.statusAbsentFg, maxLines = 1)
                             }
-
                             Button(
                                 onClick = { launchGoogleAuth(forRegister = true) },
-                                shape = PillShape,
+                                shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = appColors.primary),
-                                modifier = Modifier.weight(1.2f)
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Hesap Oluştur", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                Icon(Icons.Default.PersonAdd, null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Hesap oluştur", maxLines = 1)
                             }
                         }
                     }
                 }
             }
 
-            // PRIMARY AUTHENTICATION CARD WITH ONLY TWO MAIN BUTTONS
-            Card(
-                shape = HeroCardShape,
-                colors = CardDefaults.cardColors(containerColor = appColors.surfaceContainerLow),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("auth_action_card")
+            // Ana giriş kartı
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = appColors.surface,
+                border = BorderStroke(1.dp, appColors.outlineVariant),
+                modifier = Modifier.fillMaxWidth().testTag("auth_action_card")
             ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "Google Hesabınızla Devam Edin",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimarySleek
-                        )
-                        Spacer(modifier = Modifier.height(3.dp))
-                        Text(
-                            text = "Güvenli giriş ve kayıt işlemleri Android yerleşik Google Sign-In & Credential Manager altyapısıyla gerçekleştirilir.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondarySleek,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 16.sp
-                        )
-                    }
-
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Google hesabınızla devam edin", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = appColors.textPrimary)
+                    Text(
+                        "Şifre gerekmez. Rolünüzü (patron, usta, muhasebeci) bir sonraki adımda seçersiniz.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = appColors.textSecondary
+                    )
+                    Spacer(Modifier.height(4.dp))
                     if (isAuthenticating) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.padding(vertical = 20.dp)
+                        Row(
+                            Modifier.fillMaxWidth().height(56.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
                         ) {
-                            CircularProgressIndicator(
-                                color = PrimarySleek,
-                                modifier = Modifier.size(40.dp),
-                                strokeWidth = 3.dp
-                            )
+                            CircularProgressIndicator(color = appColors.primary, modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
+                            Spacer(Modifier.width(12.dp))
                             Text(
-                                if (isRegisterMode) "Google Hesabı ile yeni kayıt hazırlanıyor..." else "Google Hesabı ve yetkiler doğrulanıyor...",
+                                if (isRegisterMode) "Yeni hesap hazırlanıyor…" else "Hesap doğrulanıyor…",
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = PrimarySleek
+                                color = appColors.primary
                             )
                         }
                     } else {
-                        // =========================================================
-                        // BUTON 1: 'Giriş Yap' (Login Existing User with Google)
-                        // =========================================================
-                        Surface(
+                        Button(
                             onClick = { launchGoogleAuth(forRegister = false) },
-                            shape = PillShape,
-                            color = appColors.primary,
-                            shadowElevation = 2.dp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("btn_login_google")
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = appColors.primary),
+                            modifier = Modifier.fillMaxWidth().height(56.dp).testTag("btn_login_google")
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(42.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.AutoMirrored.Filled.Login,
-                                            contentDescription = null,
-                                            tint = appColors.primary,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
+                            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(26.dp)) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text("G", color = appColors.primary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 }
-
-                                Spacer(modifier = Modifier.width(14.dp))
-
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "Giriş Yap",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = MaterialTheme.colorScheme.onPrimary
-                                    )
-                                    Text(
-                                        text = "Kayıtlı Google hesabınızla sisteme bağlanın",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
-                                    )
-                                }
-
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.size(20.dp)
-                                )
                             }
+                            Spacer(Modifier.width(12.dp))
+                            Text("Giriş Yap", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, modifier = Modifier.size(20.dp))
                         }
-
-                        // =========================================================
-                        // BUTON 2: 'Yeni Hesap Oluştur' (Register / Onboard with Google)
-                        // =========================================================
-                        Surface(
+                        OutlinedButton(
                             onClick = { launchGoogleAuth(forRegister = true) },
-                            shape = PillShape,
-                            color = appColors.tertiaryContainer,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("btn_register_google")
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, appColors.outline),
+                            modifier = Modifier.fillMaxWidth().height(56.dp).testTag("btn_register_google")
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = appColors.tertiary,
-                                    modifier = Modifier.size(42.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Default.PersonAdd,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onTertiary,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.width(14.dp))
-
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Text(
-                                            text = "Yeni Hesap Oluştur",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = appColors.onTertiaryContainer,
-                                            modifier = Modifier.weight(1f),
-                                            maxLines = 1
-                                        )
-                                        Surface(
-                                            shape = PillShape,
-                                            color = appColors.tertiary.copy(alpha = 0.2f)
-                                        ) {
-                                            Text(
-                                                text = "İlk Kayıt",
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = appColors.onTertiaryContainer,
-                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                    }
-                                    Text(
-                                        text = "Google ile bağlanıp rolünüzü ve atölyenizi tanımlayın",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = appColors.onTertiaryContainer.copy(alpha = 0.85f)
-                                    )
-                                }
-
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                    contentDescription = null,
-                                    tint = appColors.onTertiaryContainer,
-                                    modifier = Modifier.size(20.dp)
-                                )
+                            Icon(Icons.Default.PersonAdd, null, tint = appColors.primary, modifier = Modifier.size(22.dp))
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("Yeni Hesap Oluştur", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = appColors.textPrimary)
+                                Text("İlk kez kullanıyorsanız", style = MaterialTheme.typography.bodySmall, color = appColors.textSecondary)
                             }
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = appColors.textSecondary, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
             }
 
-            // Security & Privacy Guarantee Footer
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.padding(vertical = 4.dp)
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
             ) {
-                Icon(
-                    Icons.Default.Shield,
-                    contentDescription = null,
-                    tint = appColors.tertiary,
-                    modifier = Modifier.size(16.dp)
-                )
-                Text(
-                    text = "256-Bit SSL Şifreleme • Google Güvenli Kimlik Doğrulama",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = appColors.textSecondary
-                )
+                Icon(Icons.Default.Shield, null, tint = appColors.textMuted, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Google güvenli kimlik doğrulama · şifreli bağlantı", style = MaterialTheme.typography.bodySmall, color = appColors.textMuted)
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
         }
+    }
+}
+
+@Composable
+private fun AuthFeatureLine(text: String) {
+    val c = LocalAppColors.current
+    Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Default.CheckCircle, null, tint = c.secondary, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = c.onHeroSurface)
     }
 }
 
@@ -715,4 +496,3 @@ fun GoogleLogoIcon(modifier: Modifier = Modifier) {
         }
     }
 }
-

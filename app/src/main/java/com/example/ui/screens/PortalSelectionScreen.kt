@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.UserRole
 import com.example.ui.components.AppCard
+import com.example.ui.components.InitialAvatar
 import com.example.ui.theme.DialogShape
 import com.example.ui.theme.HeroCardShape
 import com.example.ui.theme.LocalAppColors
@@ -92,164 +94,70 @@ fun PortalSelectionScreen(
         containerColor = appColors.background
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
-            // Denim -> Coral Soft Aura Gradient Backdrop
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(340.dp)
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                appColors.primary.copy(alpha = if (appColors.isDark) 0.28f else 0.16f),
-                                appColors.secondary.copy(alpha = if (appColors.isDark) 0.16f else 0.12f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            )
-
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()
                     .padding(innerPadding)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // Top Account Pill Card
-                AppCard(
-                    shape = HeroCardShape,
-                    containerColor = appColors.surfaceContainerHigh,
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                // Hesap satırı
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    InitialAvatar(
+                        name = authenticatedGoogleUser?.displayName?.ifBlank { null } ?: authenticatedGoogleUser?.email ?: "G",
+                        size = 44.dp
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = authenticatedGoogleUser?.displayName?.ifBlank { "Google Kullanıcısı" } ?: "Google Hesabı",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = appColors.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = authenticatedGoogleUser?.email ?: "Oturum açık",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = appColors.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { viewModel.switchGoogleAccount() },
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, appColors.outlineVariant),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = appColors.textPrimary),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.testTag("portal_btn_switch_account")
                     ) {
-                        val initial = authenticatedGoogleUser?.displayName?.take(1)?.uppercase()
-                            ?: authenticatedGoogleUser?.email?.take(1)?.uppercase()
-                            ?: "G"
-                        Surface(
-                            shape = CircleShape,
-                            color = appColors.primary,
-                            modifier = Modifier.size(44.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = initial,
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = authenticatedGoogleUser?.displayName?.ifBlank { "Google Kullanıcısı" } ?: "Google Hesabı",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = appColors.textPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = authenticatedGoogleUser?.email ?: "Oturum açık",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = appColors.textSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        OutlinedButton(
-                            onClick = { viewModel.switchGoogleAccount() },
-                            shape = PillShape,
-                            border = BorderStroke(1.dp, appColors.outline),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = appColors.textPrimary
-                            ),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            modifier = Modifier.testTag("portal_btn_switch_account")
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Logout,
-                                contentDescription = "Çıkış",
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Çıkış",
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
+                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Çıkış", modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Hesap değiştir", style = MaterialTheme.typography.labelMedium)
                     }
                 }
 
-                // Portal Selection Main Title
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp, bottom = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Surface(
-                        shape = PillShape,
-                        color = appColors.primaryContainer,
-                        modifier = Modifier.padding(bottom = 10.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Security,
-                                contentDescription = null,
-                                tint = appColors.onPrimaryContainer,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = "GÜVENLİ ANA KAPI",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = appColors.onPrimaryContainer,
-                                letterSpacing = 0.8.sp
-                            )
-                        }
-                    }
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    "Hangi rolle devam edeceksiniz?",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = appColors.textPrimary
+                )
+                Text(
+                    "Her rol yalnızca kendi yetkisindeki ekranları görür. Yetkiniz bulutta doğrulanır.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = appColors.textSecondary
+                )
+                Spacer(Modifier.height(4.dp))
 
-                    Text(
-                        text = "Giriş Yapılacak Portalı Seçin",
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = appColors.textPrimary,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Text(
-                        text = "Lütfen erişmek istediğiniz rolü seçin. Firestore üzerinden yetkiniz doğrulanacak ve ilgili panele yönlendirileceksiniz.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = appColors.textSecondary,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    )
-                }
-
-                // 1- PATRON GİRİŞİ
                 PortalCard(
-                    title = "1- Patron Girişi",
-                    badge = "Atölye Sahibi & Yönetim",
-                    description = "Tüm atölye operasyonu, personel, puantaj, maaş & avans icmali, fason parti ve kasa takibi.",
+                    title = "Patron",
+                    badge = "Atölye sahibi",
+                    description = "Personel, yoklama, maaş ve avans, fason partiler ve kasa.",
                     icon = Icons.Default.PrecisionManufacturing,
                     accentColor = appColors.primary,
                     badgeBgColor = appColors.primaryContainer,
@@ -268,13 +176,12 @@ fun PortalSelectionScreen(
                     }
                 )
 
-                // 2- USTA GİRİŞİ
                 PortalCard(
-                    title = "2- Usta Girişi",
-                    badge = "Yetkili Ustabaşı / Şef",
-                    description = "Sadece günlük personel yoklaması, mesai saatleri ve eksik gün (izin/rapor) girişi.",
+                    title = "Usta",
+                    badge = "Ustabaşı / şef",
+                    description = "Sadece günlük yoklama, mesai ve izin/rapor girişi.",
                     icon = Icons.Default.Engineering,
-                    accentColor = appColors.secondary,
+                    accentColor = appColors.onSecondaryContainer,
                     badgeBgColor = appColors.secondaryContainer,
                     testTag = "portal_btn_usta",
                     enabled = !isChecking,
@@ -291,13 +198,12 @@ fun PortalSelectionScreen(
                     }
                 )
 
-                // 3- MUHASEBECİ GİRİŞİ
                 PortalCard(
-                    title = "3- Muhasebeci Girişi",
-                    badge = "Mali Müşavir / Muhasebe",
-                    description = "Müşavir paneli, bağlı atölyeler, aylık SGK puantaj dökümleri, resmi bordro ve Excel çıktısı.",
+                    title = "Muhasebeci",
+                    badge = "Mali müşavir",
+                    description = "Bağlı atölyeler, SGK puantaj dökümü, resmi bordro ve Excel.",
                     icon = Icons.Default.Calculate,
-                    accentColor = appColors.tertiary,
+                    accentColor = appColors.onTertiaryContainer,
                     badgeBgColor = appColors.tertiaryContainer,
                     testTag = "portal_btn_muhasebeci",
                     enabled = !isChecking,
@@ -314,56 +220,28 @@ fun PortalSelectionScreen(
                     }
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Text(
-                    text = "Çoklu yetki sistemi: Her rol kendi veri alanını ve yetkilerini kullanır.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = appColors.textMuted,
-                    textAlign = TextAlign.Center
-                )
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    Icon(Icons.Default.Security, null, tint = appColors.textMuted, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Rol yetkileri bulutta doğrulanır", style = MaterialTheme.typography.bodySmall, color = appColors.textMuted)
+                }
             }
 
-            // Checking Progress Overlay
-            AnimatedVisibility(
-                visible = isChecking,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
+            // Yetki kontrolü
+            AnimatedVisibility(visible = isChecking, enter = fadeIn(), exit = fadeOut()) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(appColors.textPrimary.copy(alpha = 0.35f)),
+                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Surface(
-                        shape = HeroCardShape,
-                        color = appColors.surface,
-                        shadowElevation = 10.dp,
-                        modifier = Modifier.padding(32.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            CircularProgressIndicator(
-                                color = appColors.primary,
-                                strokeWidth = 3.dp,
-                                modifier = Modifier.size(36.dp)
-                            )
-                            Text(
-                                text = "Firestore Yetki Kontrolü...",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = appColors.textPrimary
-                            )
-                            Text(
-                                text = "Kullanıcı rolü ve atölye bağlantısı doğrulanıyor, lütfen bekleyin.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = appColors.textSecondary,
-                                textAlign = TextAlign.Center
-                            )
+                    Surface(shape = HeroCardShape, color = appColors.surface, modifier = Modifier.padding(32.dp)) {
+                        Row(Modifier.padding(horizontal = 24.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(color = appColors.primary, strokeWidth = 2.5.dp, modifier = Modifier.size(28.dp))
+                            Spacer(Modifier.width(16.dp))
+                            Column {
+                                Text("Yetki kontrol ediliyor…", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = appColors.textPrimary)
+                                Text("Rol ve atölye bağlantısı doğrulanıyor", style = MaterialTheme.typography.bodySmall, color = appColors.textSecondary)
+                            }
                         }
                     }
                 }
@@ -513,79 +391,28 @@ private fun PortalCard(
 ) {
     val appColors = LocalAppColors.current
     AppCard(
-        shape = HeroCardShape,
-        containerColor = appColors.surfaceContainerLow,
         onClick = if (enabled) onClick else null,
-        contentPadding = PaddingValues(20.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(testTag)
+        contentPadding = PaddingValues(16.dp),
+        modifier = Modifier.fillMaxWidth().testTag(testTag)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                shape = CircleShape,
-                color = badgeBgColor,
-                modifier = Modifier.size(54.dp)
-            ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = RoundedCornerShape(14.dp), color = badgeBgColor, modifier = Modifier.size(52.dp)) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = accentColor,
-                        modifier = Modifier.size(28.dp)
-                    )
+                    Icon(icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(26.dp))
                 }
             }
-
-            Spacer(modifier = Modifier.width(14.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = appColors.textPrimary
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Surface(
-                    shape = PillShape,
-                    color = badgeBgColor
-                ) {
-                    Text(
-                        text = badge,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = accentColor,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                    )
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = appColors.textPrimary)
+                    Spacer(Modifier.width(8.dp))
+                    Text(badge, style = MaterialTheme.typography.labelSmall, color = appColors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+                Spacer(Modifier.height(2.dp))
+                Text(description, style = MaterialTheme.typography.bodySmall, color = appColors.textSecondary)
             }
-
-            Surface(
-                shape = CircleShape,
-                color = badgeBgColor,
-                modifier = Modifier.size(38.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = accentColor,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
+            Spacer(Modifier.width(8.dp))
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = appColors.textSecondary, modifier = Modifier.size(20.dp))
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodySmall,
-            color = appColors.textSecondary
-        )
     }
 }

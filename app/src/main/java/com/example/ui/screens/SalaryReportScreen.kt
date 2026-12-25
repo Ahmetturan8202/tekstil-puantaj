@@ -485,7 +485,7 @@ fun SalaryEmployeeCard(
                 } else {
                     CardAction("Hesapla", Icons.Default.Calculate, c.primary, Modifier.weight(1f), onOpenCalculator)
                 }
-                CardAction("Avans/Prim", Icons.Default.Add, c.primary, Modifier.weight(1f), onAddAdjustment)
+                CardAction("Avans", Icons.Default.Add, c.primary, Modifier.weight(1f), onAddAdjustment)
                 CardAction("Pusula", Icons.AutoMirrored.Filled.ReceiptLong, c.primary, Modifier.weight(1f), onOpenSlip)
             }
         }

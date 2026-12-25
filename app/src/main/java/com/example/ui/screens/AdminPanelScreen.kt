@@ -74,79 +74,63 @@ fun AdminPanelScreen(
     var selectedWorkshopForDetail by remember { mutableStateOf<WorkshopEntity?>(null) }
     var showCreatePromoDialog by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                "👑 Süper Yönetici Paneli",
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 18.sp,
-                                color = Color.White
-                            )
-                        }
-                        Text(
-                            "Kurucu: turanahmet8202@gmail.com",
-                            fontSize = 11.5.sp,
-                            color = Color.White.copy(alpha = 0.85f)
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = onNavigateBack,
-                        modifier = Modifier.testTag("admin_back_button")
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Geri Dön",
-                            tint = Color.White
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = LocalAppColors.current.bannerSurface // Dark modern slate
-                )
-            )
-        },
-        containerColor = LocalAppColors.current.surfaceContainer
-    ) { innerPadding ->
+    val adc = LocalAppColors.current
+    Scaffold(containerColor = adc.background) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // TAB SELECTOR
-            TabRow(
-                selectedTabIndex = selectedAdminTab.ordinal,
-                containerColor = LocalAppColors.current.bannerSurface,
-                contentColor = LocalAppColors.current.bannerAccent
+            Row(
+                Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                AdminTab.entries.forEach { tab ->
-                    Tab(
-                        selected = selectedAdminTab == tab,
-                        onClick = { selectedAdminTab = tab },
-                        text = {
-                            Text(
-                                tab.title,
-                                fontWeight = if (selectedAdminTab == tab) FontWeight.Bold else FontWeight.Normal,
-                                color = if (selectedAdminTab == tab) LocalAppColors.current.bannerAccent else LocalAppColors.current.textMuted,
-                                fontSize = 13.5.sp
-                            )
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = if (tab == AdminTab.WORKSHOPS) Icons.Default.Factory else Icons.Default.ConfirmationNumber,
-                                contentDescription = null,
-                                tint = if (selectedAdminTab == tab) LocalAppColors.current.bannerAccent else LocalAppColors.current.textMuted,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    )
+                IconButton(onClick = onNavigateBack, modifier = Modifier.testTag("admin_back_button")) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri Dön", tint = adc.textPrimary)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Yönetici paneli", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = adc.textPrimary)
+                    Text("${workshops.size} atölye · ${promoCodes.size} indirim kodu", style = MaterialTheme.typography.bodySmall, color = adc.textSecondary)
                 }
             }
+            Spacer(Modifier.height(12.dp))
+            // Sekmeler
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = adc.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            ) {
+                Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    AdminTab.entries.forEach { tab ->
+                        val sel = selectedAdminTab == tab
+                        Surface(
+                            onClick = { selectedAdminTab = tab },
+                            shape = RoundedCornerShape(9.dp),
+                            color = if (sel) adc.surface else adc.surfaceContainerLow,
+                            border = if (sel) BorderStroke(1.dp, adc.outlineVariant) else null,
+                            modifier = Modifier.weight(1f).height(42.dp)
+                        ) {
+                            Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = if (tab == AdminTab.WORKSHOPS) Icons.Default.Factory else Icons.Default.ConfirmationNumber,
+                                    contentDescription = null,
+                                    tint = if (sel) adc.primary else adc.textSecondary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    if (tab == AdminTab.WORKSHOPS) "Atölyeler" else "İndirim kodları",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (sel) adc.textPrimary else adc.textSecondary,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
 
             // CONTENT
             when (selectedAdminTab) {

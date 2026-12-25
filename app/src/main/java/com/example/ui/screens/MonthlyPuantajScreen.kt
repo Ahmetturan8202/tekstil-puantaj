@@ -164,7 +164,7 @@ fun MonthlyPuantajScreen(
                     ) {
                         Icon(Icons.Default.PictureAsPdf, null, tint = c.primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("PDF & e-posta", color = c.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        Text("PDF rapor", color = c.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
                     }
                     OutlinedButton(
                         onClick = { shareMonthlyPuantaj() },

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.InitialAvatar
 import com.example.ui.theme.LocalAppColors
 
 import android.widget.Toast
@@ -153,18 +154,11 @@ fun OnboardingSetupScreen(
         7 to "Paz"
     )
 
+    val oc = LocalAppColors.current
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        PrimaryContainerSleek.copy(alpha = 0.6f),
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.background
-                    )
-                )
-            )
+            .background(oc.background)
             .statusBarsPadding()
             .testTag("onboarding_screen")
     ) {
@@ -173,121 +167,55 @@ fun OnboardingSetupScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Header Banner
+            // Başlık
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "Hesap kurulumu",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = oc.textPrimary
+                )
+                Text(
+                    text = "Rolünüzü seçin ve kısa formu doldurun. Bilgileri daha sonra Ayarlar'dan değiştirebilirsiniz.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = oc.textSecondary
+                )
+            }
             Surface(
-                shape = MaterialTheme.shapes.large,
-                color = SurfaceCard,
-                border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.5f)),
-                shadowElevation = 2.dp,
+                shape = RoundedCornerShape(14.dp),
+                color = oc.surface,
+                border = BorderStroke(1.dp, oc.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = PrimaryContainerSleek,
-                            modifier = Modifier.size(48.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Factory,
-                                    contentDescription = null,
-                                    tint = PrimarySleek,
-                                    modifier = Modifier.size(26.dp)
-                                )
-                            }
-                        }
-
-                        Surface(
-                            shape = MaterialTheme.shapes.extraSmall,
-                            color = StatusPresentBg,
-                            border = BorderStroke(1.dp, StatusPresentBorder)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.VerifiedUser,
-                                    contentDescription = null,
-                                    tint = StatusPresentFg,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = "Google İle Doğrulandı",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = StatusPresentFg
-                                )
-                            }
-                        }
-                    }
-
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    InitialAvatar(name = pendingUser?.displayName ?: "U", size = 40.dp)
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Yeni Hesap Kurulumu",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = TextPrimarySleek
+                            text = pendingUser?.displayName ?: "Yeni Kullanıcı",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = oc.textPrimary
                         )
                         Text(
-                            text = "Tekstil Puantaj Sistemine hoş geldiniz. Sistemi kullanabilmek için rolünüzü seçin ve zorunlu kayıt formunu eksiksiz doldurun.",
+                            text = pendingUser?.email ?: "",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondarySleek,
-                            lineHeight = 18.sp
+                            color = oc.textSecondary
                         )
                     }
-
-                    // Authenticated Google User Info Card
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.background,
-                        border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.5f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                    Surface(shape = RoundedCornerShape(8.dp), color = oc.statusPresentBg) {
                         Row(
-                            modifier = Modifier.padding(10.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = PrimarySleek,
-                                modifier = Modifier.size(38.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(
-                                        text = (pendingUser?.displayName ?: "U").take(1).uppercase(),
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 16.sp
-                                    )
-                                }
-                            }
-
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = pendingUser?.displayName ?: "Yeni Kullanıcı",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.5.sp,
-                                    color = TextPrimarySleek
-                                )
-                                Text(
-                                    text = pendingUser?.email ?: "",
-                                    fontSize = 11.5.sp,
-                                    color = TextSecondarySleek
-                                )
-                            }
+                            Icon(Icons.Default.VerifiedUser, null, tint = oc.statusPresentFg, modifier = Modifier.size(14.dp))
+                            Text("Doğrulandı", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = oc.statusPresentFg)
                         }
                     }
                 }
@@ -295,9 +223,9 @@ fun OnboardingSetupScreen(
 
             // Step 1: Mandatory Role Selection
             Card(
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-                border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.4f)),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = oc.surface),
+                border = BorderStroke(1.dp, oc.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -333,7 +261,7 @@ fun OnboardingSetupScreen(
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         RoleOptionCard(
-                            title = "1- Atölye Sahibi (Patron)",
+                            title = "Atölye sahibi",
                             badge = "Tam Yetki",
                             description = "Atölye yönetimi, personel, puantaj, maaş hesaplama, fason parti ve kasa takibi.",
                             icon = Icons.Default.Factory,
@@ -343,7 +271,7 @@ fun OnboardingSetupScreen(
                         )
 
                         RoleOptionCard(
-                            title = "2- Yetkili Usta (Şef)",
+                            title = "Usta / şef",
                             badge = "Yoklama Modu",
                             description = "Sadece günlük personel yoklaması, mesai saatleri ve eksik gün (izin/rapor) girişi.",
                             icon = Icons.Default.Engineering,
@@ -353,7 +281,7 @@ fun OnboardingSetupScreen(
                         )
 
                         RoleOptionCard(
-                            title = "3- Mali Müşavir (Muhasebeci)",
+                            title = "Mali müşavir",
                             badge = "Müşavir Paneli",
                             description = "Resmi muhasebe icmalleri, SGK eksik gün dökümleri, IBAN/özlük dosyaları ve Excel ihracı.",
                             icon = Icons.Default.AccountBalance,
@@ -367,9 +295,9 @@ fun OnboardingSetupScreen(
 
             // Step 2: Role-Specific Mandatory Form
             Card(
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-                border = BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.4f)),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = oc.surface),
+                border = BorderStroke(1.dp, oc.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -845,7 +773,7 @@ fun OnboardingSetupScreen(
                             strokeWidth = 2.5.dp
                         )
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("Kayıt Firestore'a Kaydediliyor...", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text("Kaydediliyor…", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     } else {
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
@@ -854,7 +782,7 @@ fun OnboardingSetupScreen(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "Hesabı Oluştur ve Sisteme Gir",
+                            text = "Hesabı oluştur",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -879,7 +807,7 @@ fun OnboardingSetupScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Farklı Bir Google Hesabıyla Giriş Yap",
+                        text = "Farklı Google hesabı kullan",
                         fontSize = 13.sp,
                         color = TextSecondarySleek,
                         fontWeight = FontWeight.SemiBold
@@ -901,8 +829,8 @@ private fun RoleOptionCard(
     onClick: () -> Unit
 ) {
     Surface(
-        shape = MaterialTheme.shapes.small,
-        color = if (isSelected) PrimaryContainerSleek else MaterialTheme.colorScheme.background,
+        shape = RoundedCornerShape(14.dp),
+        color = if (isSelected) PrimaryContainerSleek else MaterialTheme.colorScheme.surface,
         border = BorderStroke(
             width = if (isSelected) 2.dp else 1.dp,
             color = if (isSelected) PrimarySleek else OutlineSleek.copy(alpha = 0.5f)

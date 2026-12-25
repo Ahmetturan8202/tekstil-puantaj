@@ -63,6 +63,13 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.AuditLogEntity
+import com.example.ui.components.AppCard
+import com.example.ui.components.AppSearchField
+import com.example.ui.components.ChoiceChipRow
+import com.example.ui.components.EmptyState
+import com.example.ui.components.HeaderIconButton
+import com.example.ui.components.ScreenHeader
+import androidx.compose.foundation.layout.statusBarsPadding
 import com.example.ui.theme.BackgroundSleek
 import com.example.ui.theme.OutlineSleek
 import com.example.ui.theme.PrimaryContainerSleek
@@ -106,220 +113,59 @@ fun AuditLogDialog(
         }
     }
 
+    val c = LocalAppColors.current
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-                .testTag("audit_log_dialog"),
-            shape = MaterialTheme.shapes.large,
-            color = BackgroundSleek,
-            tonalElevation = 6.dp
+            modifier = Modifier.fillMaxSize().testTag("audit_log_dialog"),
+            color = c.background
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(18.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+            Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                ScreenHeader(
+                    title = "İşlem geçmişi",
+                    subtitle = "Gider, avans ve yoklama değişiklikleri · salt okunur"
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = PrimaryContainerSleek,
-                            modifier = Modifier.size(42.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.History,
-                                    contentDescription = null,
-                                    tint = PrimarySleek,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-                        }
-                        Column {
-                            Text(
-                                text = "İşlem Geçmişi (Denetim Logları)",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimarySleek
-                            )
-                            Text(
-                                text = "Tüm gider, avans ve yoklama değişiklikleri (Salt Okunur)",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondarySleek
-                            )
-                        }
-                    }
-
-                    IconButton(
+                    HeaderIconButton(
+                        icon = Icons.Default.Close,
+                        contentDescription = "Kapat",
                         onClick = onDismiss,
                         modifier = Modifier.testTag("close_audit_log_btn")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "Kapat",
-                            tint = TextMutedSleek,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                    )
                 }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // Arama Kutusu
-                OutlinedTextField(
+                AppSearchField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Loglarda ara (Personel, gider, kullanıcı...)", fontSize = 13.sp) },
-                    leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = null, tint = TextMutedSleek, modifier = Modifier.size(18.dp))
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotBlank()) {
-                            IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Temizle", modifier = Modifier.size(16.dp))
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = MaterialTheme.shapes.small,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = PrimarySleek,
-                        unfocusedBorderColor = OutlineSleek.copy(alpha = 0.5f),
-                        focusedContainerColor = SurfaceSleek,
-                        unfocusedContainerColor = SurfaceSleek
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("audit_log_search_field")
+                    placeholder = "Personel, gider veya kullanıcı ara",
+                    modifier = Modifier.padding(horizontal = 16.dp).testTag("audit_log_search_field")
+                )
+                Spacer(Modifier.height(10.dp))
+                ChoiceChipRow(
+                    options = filterOptions,
+                    selected = selectedFilter,
+                    onSelect = { selectedFilter = it }
+                )
+                Text(
+                    text = "${filteredLogs.size} kayıt",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.textSecondary,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Filtre Sekmeleri
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    items(filterOptions) { filter ->
-                        val isSelected = selectedFilter == filter
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = { selectedFilter = filter },
-                            label = { Text(filter, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = PrimarySleek,
-                                selectedLabelColor = Color.White,
-                                containerColor = SurfaceVariantSleek,
-                                labelColor = TextPrimarySleek
-                            ),
-                            shape = MaterialTheme.shapes.extraSmall
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Bilgi Satırı
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Toplam ${filteredLogs.size} işlem kaydı bulundu",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TextMutedSleek
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = LocalAppColors.current.statusPresentBg
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(6.dp)
-                                        .background(LocalAppColors.current.tertiary, shape = CircleShape)
-                                )
-                                Text(
-                                    text = "Canlı Flow",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = LocalAppColors.current.statusPresentFg
-                                )
-                            }
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = LocalAppColors.current.surfaceContainer
-                        ) {
-                            Text(
-                                text = "islem_gecmisi",
-                                fontSize = 10.sp,
-                                color = LocalAppColors.current.textSecondary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider(color = OutlineSleek.copy(alpha = 0.3f))
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Log Listesi
                 if (filteredLogs.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.FilterList,
-                                contentDescription = null,
-                                tint = TextMutedSleek,
-                                modifier = Modifier.size(48.dp)
-                            )
-                            Text(
-                                text = "Henüz eşleşen işlem kaydı yok",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = TextMutedSleek
-                            )
-                        }
+                    Box(Modifier.fillMaxWidth().weight(1f).padding(16.dp)) {
+                        EmptyState(
+                            icon = Icons.Default.History,
+                            title = "Kayıt yok",
+                            description = "Seçili filtre veya aramayla eşleşen işlem bulunamadı."
+                        )
                     }
                 } else {
                     LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .testTag("audit_logs_list"),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = PaddingValues(vertical = 4.dp)
+                        modifier = Modifier.fillMaxWidth().weight(1f).testTag("audit_logs_list"),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)
                     ) {
                         items(filteredLogs, key = { it.id }) { log ->
                             AuditLogItemCard(log = log)
@@ -333,114 +179,43 @@ fun AuditLogDialog(
 
 @Composable
 private fun AuditLogItemCard(log: AuditLogEntity) {
+    val c = LocalAppColors.current
     val (badgeColor, badgeBg, icon) = when {
-        log.actionType.contains("GİDER", ignoreCase = true) -> Triple(LocalAppColors.current.statusAbsentFg, LocalAppColors.current.statusAbsentBg, Icons.Default.MoneyOff)
-        log.actionType.contains("AVANS", ignoreCase = true) || log.actionType.contains("MAAŞ", ignoreCase = true) -> Triple(LocalAppColors.current.tertiary, LocalAppColors.current.statusPresentBg, Icons.Default.Payments)
-        log.actionType.contains("YOKLAMA", ignoreCase = true) -> Triple(LocalAppColors.current.primary, LocalAppColors.current.statusLeaveBg, Icons.Default.VerifiedUser)
-        else -> Triple(LocalAppColors.current.statusEarlyFg, LocalAppColors.current.statusEarlyBg, Icons.Default.Security)
+        log.actionType.contains("GİDER", ignoreCase = true) -> Triple(c.statusAbsentFg, c.statusAbsentBg, Icons.Default.MoneyOff)
+        log.actionType.contains("AVANS", ignoreCase = true) || log.actionType.contains("MAAŞ", ignoreCase = true) -> Triple(c.statusPresentFg, c.statusPresentBg, Icons.Default.Payments)
+        log.actionType.contains("YOKLAMA", ignoreCase = true) -> Triple(c.info, c.infoContainer, Icons.Default.VerifiedUser)
+        else -> Triple(c.statusEarlyFg, c.statusEarlyBg, Icons.Default.Security)
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        colors = CardDefaults.cardColors(containerColor = SurfaceSleek),
-        border = androidx.compose.foundation.BorderStroke(1.dp, OutlineSleek.copy(alpha = 0.4f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            // Üst Satır: Kullanıcı Adı, Rolü ve Tarih/Saat
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Surface(
-                        shape = MaterialTheme.shapes.extraSmall,
-                        color = badgeBg,
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = badgeColor,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = log.userName,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimarySleek,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Surface(
-                                shape = RoundedCornerShape(4.dp),
-                                color = badgeBg,
-                                modifier = Modifier.weight(1f, fill = false)
-                            ) {
-                                Text(
-                                    text = log.userRole,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = badgeColor,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
-                        if (!log.userEmail.isNullOrBlank()) {
-                            Text(
-                                text = log.userEmail,
-                                fontSize = 11.sp,
-                                color = TextMutedSleek,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
+    AppCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+        Row(verticalAlignment = Alignment.Top) {
+            Surface(shape = RoundedCornerShape(10.dp), color = badgeBg, modifier = Modifier.size(36.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = badgeColor, modifier = Modifier.size(18.dp))
                 }
-
-                // Tarih ve Saat
-                Text(
-                    text = log.formattedDate,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextMutedSleek,
-                    fontWeight = FontWeight.Medium
-                )
             }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Yapılan İşlem Açıklaması
-            Surface(
-                shape = MaterialTheme.shapes.extraSmall,
-                color = BackgroundSleek,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = log.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextPrimarySleek,
-                    fontWeight = FontWeight.Normal,
-                    modifier = Modifier.padding(10.dp)
-                )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(log.description, style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        log.userName,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = c.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    Text(" · ${log.userRole}", style = MaterialTheme.typography.labelMedium, color = badgeColor, maxLines = 1)
+                }
+                if (!log.userEmail.isNullOrBlank()) {
+                    Text(log.userEmail, style = MaterialTheme.typography.labelSmall, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
+            Spacer(Modifier.width(8.dp))
+            Text(log.formattedDate, style = MaterialTheme.typography.labelSmall, color = c.textMuted)
         }
     }
 }
