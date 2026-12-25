@@ -244,6 +244,54 @@ service cloud.firestore {
       allow read, write: if isSuperAdmin();
     }
 
+    // =========================================================================
+    // Ekip mesajlari — Patron, usta ve muhasebeci (ayni companyId) ortak sohbet
+    // =========================================================================
+    match /company_messages/{docId} {
+      allow read: if belongsToCompany(resource.data.companyId);
+      allow create: if belongsToCompany(request.resource.data.companyId)
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000;
+      allow update: if false;
+      allow delete: if isSuperAdmin()
+        || (isSignedIn() && resource.data.senderUid == request.auth.uid);
+    }
+
+    // =========================================================================
+    // Destek talepleri — support_threads/{uid}: kullanici ile super yonetici
+    // =========================================================================
+    match /support_threads/{threadUid} {
+      allow read: if isSuperAdmin() || isOwner(threadUid);
+
+      allow create: if isOwner(threadUid)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'OPEN';
+
+      allow update: if isSuperAdmin()
+        || (isOwner(threadUid)
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.status in ['OPEN', resource.data.status]);
+
+      allow delete: if isSuperAdmin();
+
+      match /messages/{messageId} {
+        allow read: if isSuperAdmin() || isOwner(threadUid);
+        allow create: if request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && (
+            (isSuperAdmin() && request.resource.data.fromAdmin == true)
+            || (isOwner(threadUid)
+                && request.resource.data.fromAdmin == false
+                && request.resource.data.senderUid == request.auth.uid)
+          );
+        allow update: if false;
+        allow delete: if isSuperAdmin();
+      }
+    }
+
     // Default deny for any other path
     match /{document=**} {
       allow read, write: if false;
