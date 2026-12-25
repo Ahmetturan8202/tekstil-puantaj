@@ -187,7 +187,7 @@ fun ProductionProfitScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
-                .background(segColors.surfaceContainer, RoundedCornerShape(14.dp))
+                .background(segColors.surfaceContainer, RoundedCornerShape(20.dp))
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -195,7 +195,7 @@ fun ProductionProfitScreen(
                 val sel = selectedSubTab == index
                 Surface(
                     onClick = { selectedSubTab = index },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = if (sel) segColors.surface else Color.Transparent,
                     shadowElevation = if (sel) 1.dp else 0.dp,
                     modifier = Modifier
@@ -412,7 +412,7 @@ fun BatchesTabContent(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = SurfaceSleek),
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(1.dp, OutlineVariantSleek)
+                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(
@@ -433,7 +433,7 @@ fun BatchesTabContent(
                                 fontWeight = FontWeight.Bold,
                                 color = StatusPresentFg,
                                 modifier = Modifier
-                                    .background(StatusPresentBg, RoundedCornerShape(6.dp))
+                                    .background(StatusPresentBg, RoundedCornerShape(10.dp))
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -443,7 +443,7 @@ fun BatchesTabContent(
                                 fontWeight = FontWeight.Bold,
                                 color = TextMutedSleek,
                                 modifier = Modifier
-                                    .background(SurfaceVariantSleek, RoundedCornerShape(6.dp))
+                                    .background(SurfaceVariantSleek, RoundedCornerShape(10.dp))
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -574,7 +574,7 @@ fun JobBatchCard(
             .testTag("batch_card_${batch.id}"),
         colors = CardDefaults.cardColors(containerColor = SurfaceSleek),
         shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, OutlineVariantSleek)
+        border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             // Header: Batch Code, Client Name & Deadline Status Badge
@@ -591,7 +591,7 @@ fun JobBatchCard(
                             fontWeight = FontWeight.Bold,
                             color = PrimarySleek,
                             modifier = Modifier
-                                .background(PrimaryContainerSleek, RoundedCornerShape(6.dp))
+                                .background(PrimaryContainerSleek, RoundedCornerShape(10.dp))
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -698,7 +698,7 @@ fun JobBatchCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp)),
+                        .clip(RoundedCornerShape(6.dp)),
                     color = if (isCompleted) StatusPresentFg else PrimarySleek,
                     trackColor = OutlineVariantSleek
                 )
@@ -967,7 +967,7 @@ fun IncomesTabContent(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = SurfaceSleek),
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(1.dp, OutlineVariantSleek)
+                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
             ) {
                 Row(
                     modifier = Modifier
@@ -1043,7 +1043,7 @@ fun IncomeItemCard(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = SurfaceSleek),
         shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, OutlineVariantSleek)
+        border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
     ) {
         Row(
             modifier = Modifier
@@ -1060,7 +1060,7 @@ fun IncomeItemCard(
                         fontWeight = FontWeight.Bold,
                         color = StatusPresentFg,
                         modifier = Modifier
-                            .background(StatusPresentBg, RoundedCornerShape(4.dp))
+                            .background(StatusPresentBg, RoundedCornerShape(6.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -1075,7 +1075,7 @@ fun IncomeItemCard(
                         fontSize = 10.sp,
                         color = TextSecondarySleek,
                         modifier = Modifier
-                            .background(SurfaceVariantSleek, RoundedCornerShape(4.dp))
+                            .background(SurfaceVariantSleek, RoundedCornerShape(6.dp))
                             .padding(horizontal = 4.dp, vertical = 1.dp)
                     )
                 }
@@ -1225,7 +1225,7 @@ fun FinancialProfitTabContent(
                             .clickable { onGoToIncomes() },
                         color = BackgroundSleek,
                         shape = MaterialTheme.shapes.small,
-                        border = BorderStroke(1.dp, OutlineVariantSleek)
+                        border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1255,7 +1255,7 @@ fun FinancialProfitTabContent(
                             .clickable { onGoToExpenses() },
                         color = BackgroundSleek,
                         shape = MaterialTheme.shapes.small,
-                        border = BorderStroke(1.dp, OutlineVariantSleek)
+                        border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1286,7 +1286,7 @@ fun FinancialProfitTabContent(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = SurfaceSleek),
             shape = MaterialTheme.shapes.large,
-            border = BorderStroke(1.dp, OutlineVariantSleek)
+            border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1432,7 +1432,7 @@ fun FinancialProfitTabContent(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = SurfaceSleek),
             shape = MaterialTheme.shapes.large,
-            border = BorderStroke(1.dp, OutlineVariantSleek)
+            border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -1570,7 +1570,7 @@ fun ExpensesTabContent(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = SurfaceSleek),
                 shape = MaterialTheme.shapes.medium,
-                border = BorderStroke(1.dp, OutlineVariantSleek)
+                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
             ) {
                 Row(
                     modifier = Modifier
@@ -1643,7 +1643,7 @@ fun ExpenseItemCard(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = SurfaceSleek),
         shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, OutlineVariantSleek)
+        border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
     ) {
         Row(
             modifier = Modifier
@@ -1660,13 +1660,13 @@ fun ExpenseItemCard(
                         fontWeight = FontWeight.Bold,
                         color = PrimarySleek,
                         modifier = Modifier
-                            .background(PrimaryContainerSleek, RoundedCornerShape(4.dp))
+                            .background(PrimaryContainerSleek, RoundedCornerShape(6.dp))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     if (expense.isRecurring) {
                         Surface(
-                            shape = RoundedCornerShape(4.dp),
+                            shape = RoundedCornerShape(6.dp),
                             color = LocalAppColors.current.statusLeaveBg,
                             border = BorderStroke(1.dp, LocalAppColors.current.statusLeaveBorder)
                         ) {
@@ -2036,7 +2036,7 @@ fun AddDailyOutputDialog(
                                 quantityStr = (cur + inc).toString()
                             },
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(6.dp)
+                            shape = RoundedCornerShape(10.dp)
                         ) {
                             Text("+$inc", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
@@ -2140,7 +2140,7 @@ fun ViewBatchOutputsDialog(
                                 modifier = Modifier.fillMaxWidth(),
                                 color = BackgroundSleek,
                                 shape = MaterialTheme.shapes.extraSmall,
-                                border = BorderStroke(1.dp, OutlineVariantSleek)
+                                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -2323,7 +2323,7 @@ fun AddEditExpenseDialog(
                         Surface(
                             onClick = { selectedCategory = cat },
                             color = if (isSel) PrimaryContainerSleek else BackgroundSleek,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(16.dp),
                             border = BorderStroke(1.dp, if (isSel) PrimarySleek else OutlineVariantSleek)
                         ) {
                             Text(

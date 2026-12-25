@@ -69,6 +69,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.EmployeeEntity
 import com.example.ui.components.AppCard
+import com.example.ui.components.HeroSurface
+import com.example.ui.components.InitialAvatar
+import com.example.ui.theme.PillShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.unit.sp
 import com.example.ui.components.DayOfWeekAbsenteeismChart
 import com.example.ui.components.DepartmentAttendanceBar
 import com.example.ui.components.EmptyState
@@ -146,27 +151,28 @@ fun DashboardScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag("dashboard_screen"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // ---------------------------------------------------------------- Başlık
         item(key = "header") {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp, start = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, start = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                InitialAvatar(name = userAccount?.displayName?.ifBlank { operatorFirstName } ?: operatorFirstName, size = 48.dp)
+                Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = "$greetingText, $operatorFirstName",
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = c.textPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        text = "$greetingText 👋",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = c.textSecondary,
+                        maxLines = 1
                     )
                     Text(
-                        text = settings.companyName,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = c.textSecondary,
+                        text = operatorFirstName,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = c.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -188,114 +194,119 @@ fun DashboardScreen(
         item(key = "today_hero") {
             val (markedToday, totalActive) = dailyProgress
             val progress = if (totalActive > 0) markedToday.toFloat() / totalActive else 0f
-            Surface(shape = HeroCardShape, color = c.heroSurface, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { viewModel.goToPreviousDay() }) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Önceki Gün", tint = c.onHeroSurface)
-                        }
-                        Column(
-                            Modifier.weight(1f).padding(vertical = 4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                TimeUtils.formatDateToDisplay(selectedDate),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = c.onHeroSurface,
-                                maxLines = 1
-                            )
-                            Text(
-                                if (isToday) "Bugün" else "Geçmiş / ileri tarih",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = c.onHeroMuted
-                            )
-                        }
-                        IconButton(onClick = { viewModel.goToNextDay() }) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Sonraki Gün", tint = c.onHeroSurface)
+            HeroSurface(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(20.dp)) {
+                // Üst satır: firma + tarih kapsülü
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        settings.companyName,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = c.onHeroMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Surface(shape = PillShape, color = Color.White.copy(alpha = 0.16f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 2.dp)) {
+                            IconButton(onClick = { viewModel.goToPreviousDay() }, modifier = Modifier.size(38.dp)) {
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Önceki Gün", tint = c.onHeroSurface, modifier = Modifier.size(20.dp))
+                            }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    TimeUtils.formatDateToDisplay(selectedDate).substringBeforeLast(","),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = c.onHeroSurface,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    if (isToday) "Bugün" else "Seçili gün",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = c.onHeroMuted
+                                )
+                            }
+                            IconButton(onClick = { viewModel.goToNextDay() }, modifier = Modifier.size(38.dp)) {
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Sonraki Gün", tint = c.onHeroSurface, modifier = Modifier.size(20.dp))
+                            }
                         }
                     }
-                    if (!isToday) {
-                        TextButton(
-                            onClick = { viewModel.setSelectedDate(TimeUtils.getTodayDateString()) },
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
-                        ) { Text("Bugünün tarihine git", color = c.onHeroSurface, style = MaterialTheme.typography.labelMedium) }
-                    }
+                }
+                if (!isToday) {
+                    TextButton(
+                        onClick = { viewModel.setSelectedDate(TimeUtils.getTodayDateString()) },
+                        modifier = Modifier.align(Alignment.End)
+                    ) { Text("Bugüne dön", color = c.energy, style = MaterialTheme.typography.labelLarge) }
+                }
 
-                    Column(Modifier.padding(horizontal = 14.dp)) {
-                        Spacer(Modifier.height(6.dp))
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(
-                                "${stats.presentCount}",
-                                style = MaterialTheme.typography.displayLarge,
-                                color = c.onHeroSurface
-                            )
-                            Text(
-                                " / ${stats.totalEmployees} geldi",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = c.onHeroMuted,
-                                modifier = Modifier.padding(bottom = 6.dp)
-                            )
-                            Spacer(Modifier.weight(1f))
-                            Text(
-                                "%${stats.attendanceRate.toInt()}",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = c.onHeroSurface,
-                                modifier = Modifier.padding(bottom = 6.dp)
-                            )
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        LinearProgressIndicator(
-                            progress = { progress.coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                            color = c.onHeroSurface,
-                            trackColor = c.onHeroSurface.copy(alpha = 0.18f),
-                            strokeCap = StrokeCap.Round,
-                            gapSize = 0.dp,
-                            drawStopIndicator = {}
-                        )
-                        Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(18.dp))
+                Text("Bugün gelen", style = MaterialTheme.typography.labelLarge, color = c.onHeroMuted)
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        "${stats.presentCount}",
+                        style = MaterialTheme.typography.displayLarge.copy(fontSize = 64.sp, lineHeight = 66.sp),
+                        color = c.onHeroSurface
+                    )
+                    Text(
+                        " / ${stats.totalEmployees}",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = c.onHeroMuted,
+                        modifier = Modifier.padding(bottom = 10.dp)
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Surface(shape = PillShape, color = c.energy, modifier = Modifier.padding(bottom = 12.dp)) {
                         Text(
-                            if (totalActive == 0) "Henüz aktif personel yok"
-                            else "Yoklama: $markedToday / $totalActive işaretlendi",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = c.onHeroMuted
-                        )
-                        Spacer(Modifier.height(14.dp))
-                        Button(
-                            onClick = { go(AppNavTab.DAILY_ATTENDANCE) },
-                            colors = ButtonDefaults.buttonColors(containerColor = c.onHeroSurface, contentColor = c.heroSurface),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 50.dp).testTag("start_attendance_btn")
-                        ) {
-                            Icon(Icons.Default.AssignmentTurnedIn, null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Günlük Yoklama Al / Düzenle", style = MaterialTheme.typography.labelLarge, maxLines = 1)
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            "Mesai ${settings.shiftStartTime}–${settings.shiftEndTime}  ·  Mola ${settings.lunchBreakMinutes} dk  ·  Tolerans ${settings.gracePeriodMinutes} dk",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = c.onHeroMuted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            "%${stats.attendanceRate.toInt()}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = c.onEnergy,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                         )
                     }
+                }
+                Spacer(Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { progress.coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(10.dp).clip(PillShape),
+                    color = c.energy,
+                    trackColor = Color.White.copy(alpha = 0.18f),
+                    strokeCap = StrokeCap.Round,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {}
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    if (totalActive == 0) "Henüz aktif personel yok"
+                    else "Yoklama: $markedToday / $totalActive işaretlendi",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.onHeroMuted
+                )
+                Spacer(Modifier.height(16.dp))
+                Button(
+                    onClick = { go(AppNavTab.DAILY_ATTENDANCE) },
+                    colors = ButtonDefaults.buttonColors(containerColor = c.energy, contentColor = c.onEnergy),
+                    shape = PillShape,
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).testTag("start_attendance_btn")
+                ) {
+                    Icon(Icons.Default.AssignmentTurnedIn, null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Günlük Yoklama Al / Düzenle", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                }
+                Spacer(Modifier.height(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    HeroChip("⏱ ${settings.shiftStartTime}–${settings.shiftEndTime}")
+                    HeroChip("☕ ${settings.lunchBreakMinutes} dk")
+                    HeroChip("± ${settings.gracePeriodMinutes} dk")
                 }
             }
         }
 
         // ---------------------------------------------------------------- Hızlı erişim
         item(key = "quick_actions") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                QuickAction("Portal", Icons.Default.SwapHoriz, Modifier.weight(1f).testTag("dashboard_portal_button")) { viewModel.openPortalSelection() }
-                QuickAction("Rehber", Icons.Default.RocketLaunch, Modifier.weight(1f).testTag("dashboard_tutorial_button")) { viewModel.startOnboardingTutorial() }
-                QuickAction("Davet", Icons.Default.CardGiftcard, Modifier.weight(1f).testTag("dashboard_referral_campaign_button")) { showReferralDialog = true }
-                QuickAction("Ayarlar", Icons.Default.Settings, Modifier.weight(1f).testTag("dashboard_settings_button")) { go(AppNavTab.SETTINGS) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                QuickAction("Portal", Icons.Default.SwapHoriz, c.primaryContainer, c.onPrimaryContainer, Modifier.weight(1f).testTag("dashboard_portal_button")) { viewModel.openPortalSelection() }
+                QuickAction("Rehber", Icons.Default.RocketLaunch, c.secondaryContainer, c.onSecondaryContainer, Modifier.weight(1f).testTag("dashboard_tutorial_button")) { viewModel.startOnboardingTutorial() }
+                QuickAction("Davet", Icons.Default.CardGiftcard, c.tertiaryContainer, c.onTertiaryContainer, Modifier.weight(1f).testTag("dashboard_referral_campaign_button")) { showReferralDialog = true }
+                QuickAction("Ayarlar", Icons.Default.Settings, c.infoContainer, c.onInfoContainer, Modifier.weight(1f).testTag("dashboard_settings_button")) { go(AppNavTab.SETTINGS) }
             }
         }
-
         // ---------------------------------------------------------------- Maaş günü hatırlatması
         item(key = "salary_reminder") {
             val calendar = remember { Calendar.getInstance(trLocale) }
@@ -497,7 +508,7 @@ fun DashboardScreen(
             val isProfitPositive = financialSummary.netProfit >= 0
             AppCard(Modifier.fillMaxWidth(), onClick = { go(AppNavTab.BATCH_PRODUCTION) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(c.primaryContainer), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(42.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.Factory, null, tint = c.onPrimaryContainer, modifier = Modifier.size(18.dp))
                     }
                     Spacer(Modifier.width(10.dp))
@@ -561,7 +572,7 @@ fun DashboardScreen(
             val reached = referralProfile.isTargetReached()
             AppCard(Modifier.fillMaxWidth(), onClick = { showReferralDialog = true }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(c.statusLeaveBg), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(16.dp)).background(c.statusLeaveBg), contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.CardGiftcard, null, tint = c.statusLeaveFg, modifier = Modifier.size(18.dp))
                     }
                     Spacer(Modifier.width(10.dp))
@@ -589,7 +600,7 @@ fun DashboardScreen(
             item(key = "upgrade") {
                 AppCard(Modifier.fillMaxWidth().testTag("dashboard_upgrade_subscription_card")) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(c.secondaryContainer), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(16.dp)).background(c.secondaryContainer), contentAlignment = Alignment.Center) {
                             Icon(Icons.Default.WorkspacePremium, null, tint = c.onSecondaryContainer, modifier = Modifier.size(18.dp))
                         }
                         Spacer(Modifier.width(10.dp))
@@ -602,7 +613,7 @@ fun DashboardScreen(
                     Button(
                         onClick = { viewModel.executeGooglePlayPurchase(context as? Activity) },
                         colors = ButtonDefaults.buttonColors(containerColor = c.secondary, contentColor = MaterialTheme.colorScheme.onSecondary),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(18.dp),
                         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("dashboard_buy_full_version_btn")
                     ) { Text("Google Play ile satın al", style = MaterialTheme.typography.labelLarge) }
                 }
@@ -624,27 +635,39 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun QuickAction(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun HeroChip(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = LocalAppColors.current.onHeroSurface,
+        maxLines = 1,
+        softWrap = false,
+        modifier = Modifier.clip(PillShape).background(Color.White.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 6.dp)
+    )
+}
+
+@Composable
+private fun QuickAction(label: String, icon: ImageVector, bg: Color, fg: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = LocalAppColors.current
     Surface(
         onClick = onClick,
         shape = CardShape,
-        color = c.surface,
-        border = BorderStroke(1.dp, c.outlineVariant),
-        modifier = modifier.defaultMinSize(minHeight = 72.dp)
+        color = c.surfaceContainer,
+        modifier = modifier.defaultMinSize(minHeight = 92.dp)
     ) {
         Column(
-            Modifier.padding(vertical = 12.dp, horizontal = 4.dp),
+            Modifier.padding(vertical = 14.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(icon, null, tint = c.primary, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.height(6.dp))
+            Box(Modifier.size(44.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = fg, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.height(8.dp))
             Text(label, style = MaterialTheme.typography.labelMedium, color = c.textPrimary, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
         }
     }
 }
-
 @Composable
 private fun AlertCard(
     icon: ImageVector,
@@ -672,8 +695,8 @@ private fun AlertCard(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = onPrimary,
-                    colors = ButtonDefaults.buttonColors(containerColor = fg, contentColor = Color.White),
-                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = fg, contentColor = bg),
+                    shape = PillShape,
                     modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
                 ) { Text(primaryLabel, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 if (secondaryLabel != null && onSecondary != null) {
@@ -694,7 +717,7 @@ private fun TodoRow(title: String, actionLabel: String, accent: Color, onClick: 
             Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.width(3.dp).height(28.dp).clip(RoundedCornerShape(2.dp)).background(accent))
+            Box(Modifier.size(10.dp).clip(CircleShape).background(accent))
             Spacer(Modifier.width(12.dp))
             Text(title, style = MaterialTheme.typography.bodyMedium, color = c.textPrimary, modifier = Modifier.weight(1f).padding(end = 8.dp))
             Text(actionLabel, style = MaterialTheme.typography.labelLarge, color = accent, maxLines = 1)
@@ -717,7 +740,7 @@ private fun RateBar(label: String, detail: String, percent: Float, color: Color)
         Spacer(Modifier.height(6.dp))
         LinearProgressIndicator(
             progress = { (percent / 100f).coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
+            modifier = Modifier.fillMaxWidth().height(10.dp).clip(PillShape),
             color = color,
             trackColor = c.surfaceContainerHigh,
             strokeCap = StrokeCap.Round,
@@ -730,9 +753,9 @@ private fun RateBar(label: String, detail: String, percent: Float, color: Color)
 @Composable
 private fun MetricBox(title: String, value: String, icon: ImageVector, iconColor: Color, modifier: Modifier = Modifier) {
     val c = LocalAppColors.current
-    Surface(shape = RoundedCornerShape(12.dp), color = c.surfaceContainerLow, modifier = modifier) {
-        Column(Modifier.padding(12.dp)) {
-            Icon(icon, null, tint = iconColor, modifier = Modifier.size(18.dp))
+    Surface(shape = RoundedCornerShape(22.dp), color = c.surfaceContainerHigh, modifier = modifier) {
+        Column(Modifier.padding(14.dp)) {
+            Box(Modifier.size(34.dp).clip(CircleShape).background(iconColor.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = iconColor, modifier = Modifier.size(18.dp)) }
             Spacer(Modifier.height(8.dp))
             Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(title, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)

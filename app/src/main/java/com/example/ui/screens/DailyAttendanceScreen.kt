@@ -171,11 +171,15 @@ fun DailyAttendanceScreen(
         bottomBar = {
             if (totalActiveCount > 0) {
                 // Tek yerde: ilerleme + bitir butonu
-                Surface(color = c.surface, modifier = Modifier.fillMaxWidth().testTag("attendance_progress_bar")) {
+                Surface(
+                    color = c.surfaceContainerHigh,
+                    shape = RoundedCornerShape(30.dp),
+                    shadowElevation = 8.dp,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).testTag("attendance_progress_bar")
+                ) {
                     Column {
-                        Box(Modifier.fillMaxWidth().height(1.dp).background(c.outlineVariant))
                         Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                            Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(Modifier.weight(1f).padding(end = 12.dp)) {
@@ -188,7 +192,7 @@ fun DailyAttendanceScreen(
                                 Spacer(Modifier.height(6.dp))
                                 LinearProgressIndicator(
                                     progress = { progressFraction },
-                                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
                                     color = c.primary,
                                     trackColor = c.surfaceContainerHigh,
                                     strokeCap = StrokeCap.Round,
@@ -198,10 +202,10 @@ fun DailyAttendanceScreen(
                             }
                             Button(
                                 onClick = completeAttendance,
-                                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-                                shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("complete_and_notify_patron_btn")
+                                colors = ButtonDefaults.buttonColors(containerColor = c.energy, contentColor = c.onEnergy),
+                                shape = RoundedCornerShape(50),
+                                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+                                modifier = Modifier.defaultMinSize(minHeight = 52.dp).testTag("complete_and_notify_patron_btn")
                             ) {
                                 Icon(Icons.Default.NotificationsActive, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
@@ -220,32 +224,34 @@ fun DailyAttendanceScreen(
             if (isForemanMode) {
                 item(key = "foreman_header_card") {
                     Surface(
-                        color = c.primaryContainer,
+                        color = Color.Transparent,
                         shape = CardShape,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("foreman_top_bar")
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(c.heroSurface, c.heroSurfaceEnd)), CardShape)
+                            .testTag("foreman_top_bar")
                     ) {
                         Row(Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Engineering, null, tint = c.onPrimaryContainer, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Default.Engineering, null, tint = c.onHeroSurface, modifier = Modifier.size(22.dp))
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text("Usta girişi · sadece yoklama", style = MaterialTheme.typography.labelLarge, color = c.onPrimaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("Usta girişi · sadece yoklama", style = MaterialTheme.typography.labelLarge, color = c.onHeroSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     userAccount?.displayName ?: "Yetkili usta",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = c.onPrimaryContainer,
+                                    color = c.onHeroSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
                             TextButton(onClick = { viewModel.openPortalSelection() }, modifier = Modifier.testTag("foreman_portal_btn")) {
-                                Icon(Icons.Default.SwapHoriz, null, modifier = Modifier.size(16.dp), tint = c.onPrimaryContainer)
+                                Icon(Icons.Default.SwapHoriz, null, modifier = Modifier.size(16.dp), tint = c.onHeroSurface)
                                 Spacer(Modifier.width(4.dp))
-                                Text("Portal", color = c.onPrimaryContainer)
+                                Text("Portal", color = c.onHeroSurface)
                             }
                             TextButton(onClick = { viewModel.logout() }, modifier = Modifier.testTag("foreman_logout_btn")) {
-                                Icon(Icons.AutoMirrored.Filled.ExitToApp, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
+                                Icon(Icons.AutoMirrored.Filled.ExitToApp, null, modifier = Modifier.size(16.dp), tint = c.energy)
                                 Spacer(Modifier.width(4.dp))
-                                Text("Çıkış", color = MaterialTheme.colorScheme.error)
+                                Text("Çıkış", color = c.energy)
                             }
                         }
                     }
@@ -498,15 +504,15 @@ fun EmployeeAttendanceCard(
     }
 
     AppCard(
-        containerColor = if (att != null && att.status == AttendanceStatus.ABSENT && att.isExplicitlyMarked) c.statusAbsentBg.copy(alpha = 0.45f) else c.surface,
-        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+        containerColor = if (att != null && att.status == AttendanceStatus.ABSENT && att.isExplicitlyMarked) c.statusAbsentBg.copy(alpha = 0.55f) else c.surfaceContainer,
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp),
         modifier = Modifier.fillMaxWidth().testTag("employee_card_${emp.id}")
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            InitialAvatar(name = emp.fullName, size = 40.dp)
+            InitialAvatar(name = emp.fullName, size = 46.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(emp.fullName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(emp.fullName, style = MaterialTheme.typography.titleMedium, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text("${emp.department} · ${emp.roleTitle}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(8.dp))
@@ -517,7 +523,7 @@ fun EmployeeAttendanceCard(
             AttendanceDetailSnippet(att)
         }
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val marked = att?.isExplicitlyMarked == true
             ActionButton("Geldi", Icons.Default.Check, marked && att?.status == AttendanceStatus.PRESENT, c.statusPresentFg, c.statusPresentBg, { tap(onMarkPresent) }, Modifier.weight(1f))
@@ -582,17 +588,16 @@ private fun ActionButton(
     val c = LocalAppColors.current
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = if (isActive) activeBg else c.surfaceContainerLow,
-        border = if (isActive) BorderStroke(1.5.dp, activeColor) else null,
-        modifier = modifier.height(54.dp)
+        shape = RoundedCornerShape(20.dp),
+        color = if (isActive) activeColor else c.surfaceContainerHigh,
+        modifier = modifier.height(60.dp)
     ) {
         Column(
             Modifier.padding(vertical = 6.dp, horizontal = 0.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(icon, contentDescription = label, tint = if (isActive) activeColor else c.textSecondary, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = label, tint = if (isActive) activeBg else c.textSecondary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.height(3.dp))
             Text(
                 label,
@@ -600,7 +605,7 @@ private fun ActionButton(
                 fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
                 fontSize = 10.sp,
                 letterSpacing = 0.sp,
-                color = if (isActive) activeColor else c.textSecondary,
+                color = if (isActive) activeBg else c.textSecondary,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis

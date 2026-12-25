@@ -111,7 +111,7 @@ fun EmployeeManagementScreen(
                 onClick = { showAddDialog = true },
                 containerColor = c.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 icon = { Icon(Icons.Default.Add, null) },
                 text = { Text("Personel ekle") },
                 modifier = Modifier.testTag("add_employee_fab")
@@ -327,7 +327,7 @@ fun EmployeeItemCard(
         Spacer(Modifier.height(8.dp))
         Surface(
             onClick = onCalculateSeverance,
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(18.dp),
             color = c.surfaceContainerLow,
             modifier = Modifier.fillMaxWidth().padding(end = 10.dp).defaultMinSize(minHeight = 44.dp).testTag("severance_calc_button_${employee.id}")
         ) {

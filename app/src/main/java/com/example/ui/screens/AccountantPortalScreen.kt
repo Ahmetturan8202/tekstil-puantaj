@@ -172,9 +172,9 @@ fun AccountantPortalScreen(
             // Seçili atölye çubuğu
             val sc = LocalAppColors.current
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = sc.heroSurface,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                shape = RoundedCornerShape(24.dp),
+                color = androidx.compose.ui.graphics.Color.Transparent,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(sc.heroSurface, sc.heroSurfaceEnd)), RoundedCornerShape(24.dp))
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
@@ -277,13 +277,13 @@ private fun AccountantWorkshopListView(
         item {
             val hc = LocalAppColors.current
             Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = hc.heroSurface,
-                modifier = Modifier.fillMaxWidth().testTag("accountant_top_bar")
+                shape = RoundedCornerShape(28.dp),
+                color = androidx.compose.ui.graphics.Color.Transparent,
+                modifier = Modifier.fillMaxWidth().testTag("accountant_top_bar").background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(hc.heroSurface, hc.heroSurfaceEnd)), RoundedCornerShape(28.dp))
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(shape = RoundedCornerShape(12.dp), color = hc.secondary, modifier = Modifier.size(40.dp)) {
+                        Surface(shape = RoundedCornerShape(18.dp), color = hc.secondary, modifier = Modifier.size(40.dp)) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(Icons.Default.Calculate, contentDescription = null, tint = hc.heroSurface, modifier = Modifier.size(22.dp))
                             }
@@ -307,7 +307,7 @@ private fun AccountantWorkshopListView(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
                             onClick = onOpenPortal,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(18.dp),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = hc.onHeroSurface),
                             border = BorderStroke(1.dp, hc.onHeroMuted.copy(alpha = 0.5f)),
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("accountant_portal_btn")
@@ -318,7 +318,7 @@ private fun AccountantWorkshopListView(
                         }
                         OutlinedButton(
                             onClick = onLogout,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(18.dp),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = hc.onHeroSurface),
                             border = BorderStroke(1.dp, hc.onHeroMuted.copy(alpha = 0.5f)),
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("accountant_logout_btn")
@@ -338,7 +338,7 @@ private fun AccountantWorkshopListView(
                     .testTag("accountant_security_card"),
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-                border = BorderStroke(1.dp, LocalAppColors.current.outlineVariant)
+                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent)
             ) {
                 Row(
                     modifier = Modifier
@@ -428,7 +428,7 @@ private fun WorkshopClientCard(
         modifier = Modifier.fillMaxWidth().testTag("workshop_client_${workshop.id}")
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = RoundedCornerShape(12.dp), color = c.primaryContainer, modifier = Modifier.size(44.dp)) {
+            Surface(shape = RoundedCornerShape(18.dp), color = c.primaryContainer, modifier = Modifier.size(44.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.Business, contentDescription = null, tint = c.onPrimaryContainer, modifier = Modifier.size(22.dp))
                 }
@@ -480,7 +480,7 @@ private fun AccountantWorkshopDetailView(
         val ac = LocalAppColors.current
         // Modül sekmeleri
         Surface(
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(18.dp),
             color = ac.surfaceContainerLow,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
@@ -489,9 +489,9 @@ private fun AccountantWorkshopDetailView(
                     val sel = selectedTab == index
                     Surface(
                         onClick = { onTabSelect(index) },
-                        shape = RoundedCornerShape(9.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = if (sel) ac.surface else ac.surfaceContainerLow,
-                        border = if (sel) BorderStroke(1.dp, ac.outlineVariant) else null,
+                        border = if (sel) BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent) else null,
                         modifier = Modifier.weight(1f).height(40.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -535,7 +535,7 @@ private fun AccountantWorkshopDetailView(
                 onClick = onExportExcel,
                 modifier = Modifier.defaultMinSize(minHeight = 44.dp).testTag("report_export_pdf_excel_btn"),
                 colors = ButtonDefaults.buttonColors(containerColor = ac.primary),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(18.dp),
                 contentPadding = PaddingValues(horizontal = 14.dp)
             ) {
                 Icon(Icons.Default.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -678,7 +678,7 @@ private fun MonthlyPayrollIcmalTab(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (emp.nationalId.isNotBlank()) {
-                            Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.statusLeaveBg) {
+                            Surface(shape = RoundedCornerShape(6.dp), color = LocalAppColors.current.statusLeaveBg) {
                                 Text(
                                     "TC: ${PrivacyMaskUtils.maskTcKimlik(emp.nationalId, revealed = showSensitiveInfo)}",
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
@@ -689,7 +689,7 @@ private fun MonthlyPayrollIcmalTab(
                             }
                         }
                         if (emp.sgkJobCode.isNotBlank()) {
-                            Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.statusPresentBg) {
+                            Surface(shape = RoundedCornerShape(6.dp), color = LocalAppColors.current.statusPresentBg) {
                                 Text("SGK Kod: ${emp.sgkJobCode}", modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 10.sp, color = LocalAppColors.current.statusPresentFg, fontWeight = FontWeight.SemiBold)
                             }
                         }
@@ -706,7 +706,7 @@ private fun MonthlyPayrollIcmalTab(
 
                     val holidayExtra = summary?.salaryCalculation?.holidayExtraPay ?: 0.0
                     if (holidayExtra > 0.0) {
-                        Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.primaryContainer) {
+                        Surface(shape = RoundedCornerShape(6.dp), color = LocalAppColors.current.primaryContainer) {
                             Text(
                                 text = "Resmi Tatil Ek Ücret (md.47): +₺${NumberFormatUtils.formatCurrency(holidayExtra)}",
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -915,7 +915,7 @@ private fun SgkDeclarationSummaryTab(
                             modifier = Modifier
                                 .background(
                                     if (row.missingDays == 0) LocalAppColors.current.statusPresentBg else LocalAppColors.current.statusLateBg,
-                                    RoundedCornerShape(6.dp)
+                                    RoundedCornerShape(10.dp)
                                 )
                                 .padding(horizontal = 8.dp, vertical = 3.dp)
                         ) {
@@ -935,22 +935,22 @@ private fun SgkDeclarationSummaryTab(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (row.daysLeavePaid > 0) {
-                            Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.statusLeaveBg) {
+                            Surface(shape = RoundedCornerShape(6.dp), color = LocalAppColors.current.statusLeaveBg) {
                                 Text("Yıllık İzin: ${row.daysLeavePaid}g", modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 10.sp, color = LocalAppColors.current.statusLeaveFg, fontWeight = FontWeight.SemiBold)
                             }
                         }
                         if (row.daysSickReport > 0) {
-                            Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.statusLateBg) {
+                            Surface(shape = RoundedCornerShape(6.dp), color = LocalAppColors.current.statusLateBg) {
                                 Text("Raporlu: ${row.daysSickReport}g (Kod 01)", modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 10.sp, color = LocalAppColors.current.statusLateFg, fontWeight = FontWeight.SemiBold)
                             }
                         }
                         if (row.daysLeaveUnpaid > 0) {
-                            Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.statusAbsentBg) {
+                            Surface(shape = RoundedCornerShape(6.dp), color = LocalAppColors.current.statusAbsentBg) {
                                 Text("Ücretsiz İzin: ${row.daysLeaveUnpaid}g (Kod 21)", modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 10.sp, color = LocalAppColors.current.statusAbsentFg, fontWeight = FontWeight.SemiBold)
                             }
                         }
                         if (row.daysAbsent > 0) {
-                            Surface(shape = RoundedCornerShape(4.dp), color = LocalAppColors.current.surfaceContainer) {
+                            Surface(shape = RoundedCornerShape(6.dp), color = LocalAppColors.current.surfaceContainer) {
                                 Text("Devamsız: ${row.daysAbsent}g (Kod 03)", modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp), fontSize = 10.sp, color = LocalAppColors.current.textSecondary, fontWeight = FontWeight.SemiBold)
                             }
                         }

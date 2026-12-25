@@ -184,9 +184,9 @@ fun OnboardingSetupScreen(
                 )
             }
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = oc.surface,
-                border = BorderStroke(1.dp, oc.outlineVariant),
+                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -208,7 +208,7 @@ fun OnboardingSetupScreen(
                             color = oc.textSecondary
                         )
                     }
-                    Surface(shape = RoundedCornerShape(8.dp), color = oc.statusPresentBg) {
+                    Surface(shape = RoundedCornerShape(12.dp), color = oc.statusPresentBg) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -223,9 +223,9 @@ fun OnboardingSetupScreen(
 
             // Step 1: Mandatory Role Selection
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = oc.surface),
-                border = BorderStroke(1.dp, oc.outlineVariant),
+                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -295,9 +295,9 @@ fun OnboardingSetupScreen(
 
             // Step 2: Role-Specific Mandatory Form
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = oc.surface),
-                border = BorderStroke(1.dp, oc.outlineVariant),
+                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -829,7 +829,7 @@ private fun RoleOptionCard(
     onClick: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(20.dp),
         color = if (isSelected) PrimaryContainerSleek else MaterialTheme.colorScheme.surface,
         border = BorderStroke(
             width = if (isSelected) 2.dp else 1.dp,
@@ -873,7 +873,7 @@ private fun RoleOptionCard(
                         color = if (isSelected) OnPrimaryContainerSleek else TextPrimarySleek
                     )
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(10.dp),
                         color = if (isSelected) PrimarySleek else GoldBadgeBg,
                         border = BorderStroke(1.dp, if (isSelected) PrimarySleek else GoldBadgeBorder)
                     ) {

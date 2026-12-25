@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -148,8 +149,8 @@ fun SalaryReportScreen(
         item(key = "payroll_overview_card") {
             Surface(
                 shape = HeroCardShape,
-                color = c.heroSurface,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
+                color = androidx.compose.ui.graphics.Color.Transparent,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(c.heroSurface, c.heroSurfaceEnd)), HeroCardShape)
             ) {
                 Column(Modifier.padding(18.dp)) {
                     Text("Toplam ödenecek net maaş", style = MaterialTheme.typography.bodySmall, color = c.onHeroMuted)
@@ -184,8 +185,8 @@ fun SalaryReportScreen(
                         Spacer(Modifier.height(14.dp))
                         Button(
                             onClick = { showBulkPayDialog = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = c.onHeroSurface, contentColor = c.heroSurface),
-                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = c.energy, contentColor = c.onEnergy),
+                            shape = RoundedCornerShape(18.dp),
                             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                         ) {
                             Icon(Icons.Default.CheckCircle, null, modifier = Modifier.size(18.dp))
@@ -205,7 +206,7 @@ fun SalaryReportScreen(
                             calculatorSelectedEmployeeId = null
                             showPayrollCalculatorDialog = true
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(18.dp),
                         border = BorderStroke(1.dp, c.outline),
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)
                     ) {
@@ -215,7 +216,7 @@ fun SalaryReportScreen(
                     }
                     OutlinedButton(
                         onClick = { showExportDialog = true },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(18.dp),
                         border = BorderStroke(1.dp, c.outline),
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("report_export_pdf_excel_btn")
                     ) {
@@ -471,7 +472,7 @@ fun SalaryEmployeeCard(
                 Button(
                     onClick = onPaySalary,
                     colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(18.dp),
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                 ) {
                     Icon(Icons.Default.PriceCheck, null, modifier = Modifier.size(18.dp))
@@ -497,7 +498,7 @@ private fun CardAction(label: String, icon: ImageVector?, tint: Color, modifier:
     val c = LocalAppColors.current
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(18.dp),
         color = c.surfaceContainerLow,
         modifier = modifier.defaultMinSize(minHeight = 48.dp)
     ) {

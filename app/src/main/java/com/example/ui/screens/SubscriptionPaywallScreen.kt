@@ -135,7 +135,7 @@ fun SubscriptionPaywallScreen(
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(c.heroSurface, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(c.heroSurface, c.heroSurfaceEnd)), RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
                 .statusBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(top = 16.dp, bottom = 24.dp)
@@ -163,7 +163,7 @@ fun SubscriptionPaywallScreen(
                 }
             }
             Spacer(Modifier.height(24.dp))
-            Surface(shape = RoundedCornerShape(8.dp), color = c.statusAbsentBg) {
+            Surface(shape = RoundedCornerShape(12.dp), color = c.statusAbsentBg) {
                 Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.WarningAmber, null, tint = c.statusAbsentFg, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(6.dp))
@@ -194,7 +194,7 @@ fun SubscriptionPaywallScreen(
                 val isSelected = selectedPlan.id == plan.id
                 Surface(
                     onClick = { selectedPlan = plan },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = if (isSelected) c.primaryContainer else c.surface,
                     border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) c.primary else c.outlineVariant),
                     modifier = Modifier.fillMaxWidth()
@@ -218,7 +218,7 @@ fun SubscriptionPaywallScreen(
                                 Text(plan.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.textPrimary)
                                 if (plan.badgeLabel != null) {
                                     Spacer(Modifier.width(8.dp))
-                                    Surface(shape = RoundedCornerShape(6.dp), color = c.secondaryContainer) {
+                                    Surface(shape = RoundedCornerShape(10.dp), color = c.secondaryContainer) {
                                         Text(
                                             plan.badgeLabel,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -268,7 +268,7 @@ fun SubscriptionPaywallScreen(
                     },
                     modifier = Modifier.fillMaxWidth().height(56.dp).testTag("pay_and_subscribe_btn"),
                     colors = ButtonDefaults.buttonColors(containerColor = c.primary),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(24.dp)
                 ) {
                     Icon(Icons.Default.ShoppingBag, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
@@ -330,7 +330,7 @@ fun SubscriptionPaywallScreen(
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(
                     onClick = { showReferralDialog = true },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(18.dp),
                     border = BorderStroke(1.dp, c.onSecondaryContainer.copy(alpha = 0.4f)),
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
                 ) {
@@ -361,7 +361,7 @@ fun SubscriptionPaywallScreen(
                                         )
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 color = c.surfaceContainerLow,
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
                             ) {
@@ -392,7 +392,7 @@ fun SubscriptionPaywallScreen(
                                 viewModel.resetTrialTo40Days()
                                 Toast.makeText(context, "40 Günlük Deneme Süresi Sıfırlandı & Yeniden Başlatıldı!", Toast.LENGTH_SHORT).show()
                             },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(18.dp),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.Default.Refresh, null, modifier = Modifier.size(14.dp))
@@ -416,7 +416,7 @@ fun SubscriptionPaywallScreen(
                                 )
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = c.statusPresentFg),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(18.dp),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.Default.CheckCircle, null, modifier = Modifier.size(14.dp))

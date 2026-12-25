@@ -128,8 +128,8 @@ fun PortalSelectionScreen(
                     }
                     OutlinedButton(
                         onClick = { viewModel.switchGoogleAccount() },
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, appColors.outlineVariant),
+                        shape = RoundedCornerShape(18.dp),
+                        border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = appColors.textPrimary),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         modifier = Modifier.testTag("portal_btn_switch_account")
@@ -396,7 +396,7 @@ private fun PortalCard(
         modifier = Modifier.fillMaxWidth().testTag(testTag)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = RoundedCornerShape(14.dp), color = badgeBgColor, modifier = Modifier.size(52.dp)) {
+            Surface(shape = RoundedCornerShape(20.dp), color = badgeBgColor, modifier = Modifier.size(52.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(26.dp))
                 }

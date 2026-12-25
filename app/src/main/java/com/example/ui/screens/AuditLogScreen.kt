@@ -189,7 +189,7 @@ private fun AuditLogItemCard(log: AuditLogEntity) {
 
     AppCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
         Row(verticalAlignment = Alignment.Top) {
-            Surface(shape = RoundedCornerShape(10.dp), color = badgeBg, modifier = Modifier.size(36.dp)) {
+            Surface(shape = RoundedCornerShape(16.dp), color = badgeBg, modifier = Modifier.size(36.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(icon, contentDescription = null, tint = badgeColor, modifier = Modifier.size(18.dp))
                 }

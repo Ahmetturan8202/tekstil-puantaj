@@ -158,7 +158,7 @@ fun MonthlyPuantajScreen(
                 Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         onClick = { showExportDialog = true },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(18.dp),
                         border = BorderStroke(1.dp, c.outline),
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("export_pdf_button")
                     ) {
@@ -168,7 +168,7 @@ fun MonthlyPuantajScreen(
                     }
                     OutlinedButton(
                         onClick = { shareMonthlyPuantaj() },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(18.dp),
                         border = BorderStroke(1.dp, c.outline),
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)
                     ) {
@@ -255,7 +255,7 @@ fun MonthlyPuantajScreen(
 @Composable
 private fun SummaryCell(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
     val c = LocalAppColors.current
-    Surface(shape = RoundedCornerShape(12.dp), color = c.surface, border = BorderStroke(1.dp, c.outlineVariant), modifier = modifier) {
+    Surface(shape = RoundedCornerShape(18.dp), color = c.surface, border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent), modifier = modifier) {
         Column(Modifier.padding(horizontal = 8.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = color, maxLines = 1)
             Text(label, style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -344,7 +344,7 @@ fun PuantajCard(
             Spacer(Modifier.height(10.dp))
             Surface(
                 onClick = onOpenSalarySlip,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = c.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
             ) {
@@ -382,7 +382,7 @@ fun PuantajCard(
                                     if (att.overtimeMinutes > 0) add("mesai ${TimeUtils.formatMinutesToHours(att.overtimeMinutes)}")
                                 }
                                 Row(
-                                    Modifier.fillMaxWidth().background(c.surfaceContainerLow, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 7.dp),
+                                    Modifier.fillMaxWidth().background(c.surfaceContainerLow, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 7.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(TimeUtils.formatDateToShortDisplay(date), style = MaterialTheme.typography.labelMedium, color = c.textPrimary, modifier = Modifier.width(72.dp))
@@ -417,7 +417,7 @@ fun PuantajCard(
 private fun StatCell(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
     val c = LocalAppColors.current
     Column(
-        modifier.background(c.surfaceContainerLow, RoundedCornerShape(10.dp)).padding(vertical = 8.dp, horizontal = 4.dp),
+        modifier.background(c.surfaceContainerLow, RoundedCornerShape(16.dp)).padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(value, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)

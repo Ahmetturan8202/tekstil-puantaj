@@ -293,13 +293,13 @@ fun AuthScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(appColors.heroSurface, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(appColors.heroSurface, appColors.heroSurfaceEnd)), RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
                 .statusBarsPadding()
                 .padding(horizontal = 24.dp)
                 .padding(top = 28.dp, bottom = 28.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = RoundedCornerShape(14.dp), color = appColors.secondary, modifier = Modifier.size(48.dp)) {
+                Surface(shape = RoundedCornerShape(20.dp), color = appColors.secondary, modifier = Modifier.size(48.dp)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.Factory, contentDescription = "Tekstil Puantaj Logo", tint = appColors.heroSurface, modifier = Modifier.size(26.dp))
                     }
@@ -336,7 +336,7 @@ fun AuthScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // Deneme sürümü notu
-            Surface(shape = RoundedCornerShape(14.dp), color = appColors.goldBadgeBg, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(20.dp), color = appColors.goldBadgeBg, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.AutoAwesome, null, tint = appColors.goldBadgeFg, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
@@ -350,7 +350,7 @@ fun AuthScreen(
             // Hata kartı
             if (authErrorMessage != null) {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = appColors.statusAbsentBg,
                     modifier = Modifier.fillMaxWidth().testTag("auth_error_card")
                 ) {
@@ -368,7 +368,7 @@ fun AuthScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(end = 8.dp)) {
                             OutlinedButton(
                                 onClick = { launchGoogleAuth(forRegister = false) },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 border = BorderStroke(1.dp, appColors.statusAbsentBorder),
                                 modifier = Modifier.weight(1f)
                             ) {
@@ -378,7 +378,7 @@ fun AuthScreen(
                             }
                             Button(
                                 onClick = { launchGoogleAuth(forRegister = true) },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = appColors.primary),
                                 modifier = Modifier.weight(1f)
                             ) {
@@ -393,9 +393,9 @@ fun AuthScreen(
 
             // Ana giriş kartı
             Surface(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(28.dp),
                 color = appColors.surface,
-                border = BorderStroke(1.dp, appColors.outlineVariant),
+                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
                 modifier = Modifier.fillMaxWidth().testTag("auth_action_card")
             ) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -424,7 +424,7 @@ fun AuthScreen(
                     } else {
                         Button(
                             onClick = { launchGoogleAuth(forRegister = false) },
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(20.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = appColors.primary),
                             modifier = Modifier.fillMaxWidth().height(56.dp).testTag("btn_login_google")
                         ) {
@@ -439,7 +439,7 @@ fun AuthScreen(
                         }
                         OutlinedButton(
                             onClick = { launchGoogleAuth(forRegister = true) },
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(20.dp),
                             border = BorderStroke(1.dp, appColors.outline),
                             modifier = Modifier.fillMaxWidth().height(56.dp).testTag("btn_register_google")
                         ) {

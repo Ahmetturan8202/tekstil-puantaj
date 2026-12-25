@@ -387,7 +387,7 @@ fun SettingsScreen(
             Card(
                 shape = CardShape,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, appColors.outlineVariant),
+                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(

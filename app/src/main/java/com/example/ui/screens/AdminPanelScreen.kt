@@ -96,7 +96,7 @@ fun AdminPanelScreen(
             Spacer(Modifier.height(12.dp))
             // Sekmeler
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = adc.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
             ) {
@@ -105,9 +105,9 @@ fun AdminPanelScreen(
                         val sel = selectedAdminTab == tab
                         Surface(
                             onClick = { selectedAdminTab = tab },
-                            shape = RoundedCornerShape(9.dp),
+                            shape = RoundedCornerShape(14.dp),
                             color = if (sel) adc.surface else adc.surfaceContainerLow,
-                            border = if (sel) BorderStroke(1.dp, adc.outlineVariant) else null,
+                            border = if (sel) BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent) else null,
                             modifier = Modifier.weight(1f).height(42.dp)
                         ) {
                             Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -446,7 +446,7 @@ private fun WorkshopListItemCard(
 
                 // License Badge
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = when {
                         workshop.licenseStatus == "ACTIVE_PAID" -> LocalAppColors.current.statusPresentBg
                         workshop.licenseStatus == "ACTIVE_TRIAL" -> LocalAppColors.current.goldBadgeBg
@@ -483,7 +483,7 @@ private fun WorkshopListItemCard(
             Surface(
                 shape = MaterialTheme.shapes.extraSmall,
                 color = LocalAppColors.current.surfaceContainer,
-                border = BorderStroke(1.dp, LocalAppColors.current.outlineVariant),
+                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             ) {
                 Row(
@@ -517,7 +517,7 @@ private fun WorkshopListItemCard(
 
             if (workshop.foremanEmail.isNotBlank()) {
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = LocalAppColors.current.statusLeaveBg,
                     border = BorderStroke(1.dp, LocalAppColors.current.statusLeaveBg),
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
@@ -573,7 +573,7 @@ private fun WorkshopListItemCard(
                 Surface(
                     shape = MaterialTheme.shapes.extraSmall,
                     color = LocalAppColors.current.surfaceContainerLow,
-                    border = BorderStroke(1.dp, LocalAppColors.current.outlineVariant),
+                    border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
                     modifier = Modifier.weight(1f)
                 ) {
                     Column(modifier = Modifier.padding(vertical = 6.dp, horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -671,7 +671,7 @@ private fun WorkshopDetailDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.92f),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(32.dp),
             color = LocalAppColors.current.surfaceContainerLow
         ) {
             Column(
@@ -757,7 +757,7 @@ private fun WorkshopDetailDialog(
                                 }
 
                                 Surface(
-                                    shape = RoundedCornerShape(6.dp),
+                                    shape = RoundedCornerShape(10.dp),
                                     color = if (isLicenseActive) LocalAppColors.current.tertiary else LocalAppColors.current.statusAbsentFg
                                 ) {
                                     Text(
@@ -810,7 +810,7 @@ private fun WorkshopDetailDialog(
                                 }
 
                                 Surface(
-                                    shape = RoundedCornerShape(6.dp),
+                                    shape = RoundedCornerShape(10.dp),
                                     color = LocalAppColors.current.primaryContainer,
                                     border = BorderStroke(1.dp, LocalAppColors.current.statusLeaveBorder)
                                 ) {
@@ -909,7 +909,7 @@ private fun WorkshopDetailDialog(
                                 }
 
                                 Surface(
-                                    shape = RoundedCornerShape(6.dp),
+                                    shape = RoundedCornerShape(10.dp),
                                     color = if (netProfit >= 0) LocalAppColors.current.statusPresentBg else LocalAppColors.current.statusAbsentBg,
                                     border = BorderStroke(1.dp, if (netProfit >= 0) LocalAppColors.current.statusPresentBorder else LocalAppColors.current.statusAbsentBorder)
                                 ) {
@@ -1006,7 +1006,7 @@ private fun WorkshopDetailDialog(
                             Surface(
                                 shape = MaterialTheme.shapes.extraSmall,
                                 color = LocalAppColors.current.surfaceContainerLow,
-                                border = BorderStroke(1.dp, LocalAppColors.current.outlineVariant),
+                                border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
@@ -1048,7 +1048,7 @@ private fun WorkshopDetailDialog(
                                 }
 
                                 Surface(
-                                    shape = RoundedCornerShape(6.dp),
+                                    shape = RoundedCornerShape(10.dp),
                                     color = LocalAppColors.current.secondaryContainer,
                                     border = BorderStroke(1.dp, LocalAppColors.current.secondaryContainer)
                                 ) {
@@ -1169,7 +1169,7 @@ private fun WorkshopDetailDialog(
                                     color = LocalAppColors.current.textPrimary
                                 )
                                 Surface(
-                                    shape = RoundedCornerShape(6.dp),
+                                    shape = RoundedCornerShape(10.dp),
                                     color = LocalAppColors.current.primaryContainer
                                 ) {
                                     Text(
@@ -1214,7 +1214,7 @@ private fun WorkshopDetailDialog(
                                         modifier = Modifier.size(38.dp)
                                     )
                                     Surface(
-                                        shape = RoundedCornerShape(4.dp),
+                                        shape = RoundedCornerShape(6.dp),
                                         color = LocalAppColors.current.textPrimary.copy(alpha = 0.9f)
                                     ) {
                                         Text(
@@ -1233,7 +1233,7 @@ private fun WorkshopDetailDialog(
                                     modifier = Modifier
                                         .align(Alignment.BottomStart)
                                         .padding(8.dp),
-                                    shape = RoundedCornerShape(4.dp),
+                                    shape = RoundedCornerShape(6.dp),
                                     color = Color.White.copy(alpha = 0.9f)
                                 ) {
                                     Text(
@@ -1566,7 +1566,7 @@ private fun PromoCodeItemCard(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = if (isValid) LocalAppColors.current.statusPresentBg else LocalAppColors.current.statusAbsentBg
                 ) {
                     Text(
@@ -1726,7 +1726,7 @@ private fun CreatePromoCodeDialog(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.94f),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(32.dp),
             color = LocalAppColors.current.surfaceContainerLow
         ) {
             Column(
@@ -2130,8 +2130,8 @@ private fun AdminStatCard(
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = sc.surface),
-        border = BorderStroke(1.dp, sc.outlineVariant),
-        shape = RoundedCornerShape(16.dp)
+        border = BorderStroke(0.dp, androidx.compose.ui.graphics.Color.Transparent),
+        shape = RoundedCornerShape(24.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
