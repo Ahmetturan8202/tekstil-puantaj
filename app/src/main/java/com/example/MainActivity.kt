@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.ui.components.AppUpdateAutoChecker
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
@@ -726,6 +727,9 @@ fun TekstilYoklamaApp(
             }
         }
     }
+
+    // Yeni surum varsa uygulama icinden guncelleme penceresi
+    AppUpdateAutoChecker()
 
     if (showSubscriptionDialog) {
         SubscriptionManagementDialog(
