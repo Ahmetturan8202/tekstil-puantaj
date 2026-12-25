@@ -573,31 +573,34 @@ private fun ChatScreenDialog(
         val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
         val ctx = LocalContext.current
         val density = LocalDensity.current
-        val fallbackTop = remember { sysDimen(ctx, "status_bar_height") }
-        val fallbackBottom = remember { sysDimen(ctx, "navigation_bar_height") }
-        var insetTop by remember { mutableStateOf(0) }
-        var insetBottom by remember { mutableStateOf(0) }
+        // Gorunen alani (klavye ve sistem cubuklari haric) pencereden olcup bosluk birakiyoruz.
+        var topPx by remember { mutableStateOf(0) }
+        var bottomPx by remember { mutableStateOf(0) }
         DisposableEffect(dialogWindow) {
-            val decor = dialogWindow?.decorView
-            dialogWindow?.let { w ->
-                w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-                @Suppress("DEPRECATION")
-                w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            val w = dialogWindow
+            val decor = w?.decorView
+            w?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            @Suppress("DEPRECATION")
+            w?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            val navFallback = sysDimen(ctx, "navigation_bar_height")
+            val listener = android.view.ViewTreeObserver.OnGlobalLayoutListener {
+                if (decor == null) return@OnGlobalLayoutListener
+                val visible = android.graphics.Rect()
+                decor.getWindowVisibleDisplayFrame(visible)
+                val loc = IntArray(2)
+                decor.getLocationOnScreen(loc)
+                val winTop = loc[1]
+                val winBottom = loc[1] + decor.height
+                val newTop = (visible.top - winTop).coerceAtLeast(0)
+                var newBottom = (winBottom - visible.bottom).coerceAtLeast(0)
+                if (newBottom == 0 && winBottom >= decor.resources.displayMetrics.heightPixels) newBottom = navFallback
+                if (newTop != topPx) topPx = newTop
+                if (newBottom != bottomPx) bottomPx = newBottom
             }
-            if (decor != null) {
-                ViewCompat.setOnApplyWindowInsetsListener(decor) { v, insets ->
-                    val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-                    val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-                    insetTop = bars.top
-                    insetBottom = maxOf(bars.bottom, ime.bottom)
-                    ViewCompat.onApplyWindowInsets(v, insets)
-                }
-                ViewCompat.requestApplyInsets(decor)
-            }
-            onDispose { decor?.let { ViewCompat.setOnApplyWindowInsetsListener(it, null) } }
+            decor?.viewTreeObserver?.addOnGlobalLayoutListener(listener)
+            decor?.post { listener.onGlobalLayout() }
+            onDispose { decor?.viewTreeObserver?.removeOnGlobalLayoutListener(listener) }
         }
-        val topPx = if (insetTop > 0) insetTop else fallbackTop
-        val bottomPx = if (insetBottom > 0) insetBottom else fallbackBottom
         val topPad = with(density) { topPx.toDp() }
         val bottomPad = with(density) { bottomPx.toDp() }
         Surface(modifier = Modifier.fillMaxSize(), color = c.background) {
