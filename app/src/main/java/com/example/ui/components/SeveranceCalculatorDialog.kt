@@ -218,6 +218,7 @@ fun SeveranceCalculatorDialog(
                         value = grossSalaryText,
                         onValueChange = { grossSalaryText = it },
                         label = { Text("Brüt Maaş (₺)") },
+                        supportingText = { Text("Kartta net ise brüte çevirin") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         shape = MaterialTheme.shapes.small,
