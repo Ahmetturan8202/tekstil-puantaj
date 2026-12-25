@@ -85,6 +85,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.style.TextAlign
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -424,47 +425,44 @@ private fun FloatingPillBottomBar(
 ) {
     val appColors = LocalAppColors.current
     val haptic = LocalHapticFeedback.current
-
-    Box(
+    // Düz alt gezinme çubuğu: eşit genişlikte sekmeler, her zaman görünen etiketler
+    Surface(
+        color = appColors.surface,
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center
+            .testTag(barTestTag)
     ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(barTestTag),
-            shape = FloatingNavShape,
-            color = appColors.surfaceContainerHigh,
-            shadowElevation = 10.dp
-        ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(appColors.outlineVariant)
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 7.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                    .navigationBarsPadding()
+                    .padding(horizontal = 4.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 items.forEach { item ->
                     val isSelected = selectedTab == item.tab
-                    val pillBg by animateColorAsState(
+                    val indicator by animateColorAsState(
                         targetValue = if (isSelected) activeContainerColor else Color.Transparent,
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                        label = "nav_pill_bg"
+                        label = "nav_indicator"
                     )
-                    val contentTint by animateColorAsState(
+                    val tint by animateColorAsState(
                         targetValue = if (isSelected) activeContentColor else inactiveContentColor,
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                        label = "nav_pill_tint"
+                        label = "nav_tint"
                     )
-
-                    Row(
+                    Column(
                         modifier = Modifier
-                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                            .clip(PillShape)
-                            .background(pillBg)
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 56.dp)
+                            .clip(RoundedCornerShape(14.dp))
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
@@ -472,37 +470,35 @@ private fun FloatingPillBottomBar(
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onSelect(item.tab)
                             }
-                            .animateContentSize(
-                                animationSpec = spring(
-                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                    stiffness = Spring.StiffnessMedium
-                                )
-                            )
-                            .padding(horizontal = if (isSelected) 12.dp else 10.dp, vertical = 10.dp)
                             .testTag(item.testTag),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
                     ) {
-                        Icon(
-                            imageVector = item.icon,
-                            contentDescription = item.label,
-                            tint = contentTint,
-                            modifier = Modifier.size(21.dp)
-                        )
-                        AnimatedVisibility(visible = isSelected) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = item.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = contentTint,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
+                        Box(
+                            modifier = Modifier
+                                .width(52.dp)
+                                .height(30.dp)
+                                .clip(PillShape)
+                                .background(indicator),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = item.icon,
+                                contentDescription = item.label,
+                                tint = tint,
+                                modifier = Modifier.size(21.dp)
+                            )
                         }
+                        Spacer(modifier = Modifier.height(3.dp))
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isSelected) appColors.textPrimary else inactiveContentColor,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
