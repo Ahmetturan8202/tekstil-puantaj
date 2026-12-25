@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.CommunicationShortcuts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -255,6 +256,12 @@ fun DailyAttendanceScreen(
                             }
                         }
                     }
+                }
+            }
+
+            if (isForemanMode) {
+                item(key = "foreman_communication") {
+                    CommunicationShortcuts(viewModel = viewModel, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
                 }
             }
 

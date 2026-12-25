@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.CommunicationShortcuts
 import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -306,6 +307,10 @@ fun DashboardScreen(
                 QuickAction("Davet", Icons.Default.CardGiftcard, c.tertiaryContainer, c.onTertiaryContainer, Modifier.weight(1f).testTag("dashboard_referral_campaign_button")) { showReferralDialog = true }
                 QuickAction("Ayarlar", Icons.Default.Settings, c.infoContainer, c.onInfoContainer, Modifier.weight(1f).testTag("dashboard_settings_button")) { go(AppNavTab.SETTINGS) }
             }
+        }
+        // ---------------------------------------------------------------- İletişim
+        item(key = "communication") {
+            CommunicationShortcuts(viewModel = viewModel)
         }
         // ---------------------------------------------------------------- Maaş günü hatırlatması
         item(key = "salary_reminder") {

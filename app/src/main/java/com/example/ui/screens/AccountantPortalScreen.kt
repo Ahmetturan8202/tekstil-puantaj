@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.CommunicationShortcuts
 import com.example.ui.components.AppCard
 import com.example.ui.components.AppSearchField
 import com.example.ui.components.EmptyState
@@ -330,6 +331,9 @@ private fun AccountantWorkshopListView(
                     }
                 }
             }
+        }
+        item(key = "accountant_communication") {
+            CommunicationShortcuts(viewModel = viewModel)
         }
         item(key = "accountant_security_card") {
             Card(

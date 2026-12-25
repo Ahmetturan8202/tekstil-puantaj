@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.AppVersionCard
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -479,6 +480,9 @@ fun SettingsScreen(
                             Text("👑 Süper Yönetici Paneli (Admin)", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
                     }
+
+                    // Uygulama surumu ve guncelleme kontrolu
+                    AppVersionCard()
 
                     // Interactive Tutorial / Guide Button
                     OutlinedButton(

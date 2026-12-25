@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.AdminSupportSection
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.MaterialTheme
 
@@ -58,7 +59,8 @@ import kotlin.random.Random
 
 enum class AdminTab(val title: String) {
     WORKSHOPS("Atölyeler & Müşteriler"),
-    PROMO_CODES("İndirim Kodu Üreticisi")
+    PROMO_CODES("İndirim Kodu Üreticisi"),
+    SUPPORT("Destek & Geri Bildirim")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -113,18 +115,27 @@ fun AdminPanelScreen(
                         ) {
                             Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = if (tab == AdminTab.WORKSHOPS) Icons.Default.Factory else Icons.Default.ConfirmationNumber,
+                                    imageVector = when (tab) {
+                                        AdminTab.WORKSHOPS -> Icons.Default.Factory
+                                        AdminTab.PROMO_CODES -> Icons.Default.ConfirmationNumber
+                                        AdminTab.SUPPORT -> Icons.Default.SupportAgent
+                                    },
                                     contentDescription = null,
                                     tint = if (sel) adc.primary else adc.textSecondary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    if (tab == AdminTab.WORKSHOPS) "Atölyeler" else "İndirim kodları",
+                                    when (tab) {
+                                        AdminTab.WORKSHOPS -> "Atölyeler"
+                                        AdminTab.PROMO_CODES -> "Kodlar"
+                                        AdminTab.SUPPORT -> "Destek"
+                                    },
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
                                     color = if (sel) adc.textPrimary else adc.textSecondary,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
                             }
                         }
@@ -148,6 +159,9 @@ fun AdminPanelScreen(
                         viewModel = viewModel,
                         onOpenCreateDialog = { showCreatePromoDialog = true }
                     )
+                }
+                AdminTab.SUPPORT -> {
+                    AdminSupportSection()
                 }
             }
         }
