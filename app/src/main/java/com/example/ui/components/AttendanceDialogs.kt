@@ -659,7 +659,15 @@ fun AddOrEditEmployeeDialog(
     var sgkEntryDate by remember { mutableStateOf(employee?.sgkEntryDate ?: "") }
     var sgkJobCode by remember { mutableStateOf(employee?.sgkJobCode ?: "") }
     var iban by remember { mutableStateOf(employee?.iban ?: "") }
-    var baseSalaryText by remember { mutableStateOf(employee?.baseSalary?.toInt()?.toString() ?: "28000") }
+    var startDate by remember { mutableStateOf(employee?.startDate ?: com.example.util.TimeUtils.getTodayDateString()) }
+    val defaultSalary = remember {
+        val w = com.example.util.MinimumWage.upcoming() ?: com.example.util.MinimumWage.current()
+        w?.net ?: 28000.0
+    }
+    fun salaryToText(v: Double): String =
+        if (v % 1.0 == 0.0) v.toLong().toString() else String.format(java.util.Locale.US, "%.2f", v).replace('.', ',')
+    var baseSalaryText by remember { mutableStateOf(salaryToText(employee?.baseSalary ?: defaultSalary)) }
+    val startDateValid = startDate.isBlank() || runCatching { java.time.LocalDate.parse(startDate.trim()) }.isSuccess
     var salaryType by remember { mutableStateOf(employee?.salaryType ?: SalaryType.MONTHLY) }
     var isDeptDropdownExpanded by remember { mutableStateOf(false) }
 
@@ -750,6 +758,23 @@ fun AddOrEditEmployeeDialog(
                     singleLine = true,
                     shape = MaterialTheme.shapes.small,
                     modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = startDate,
+                    onValueChange = { startDate = it },
+                    label = { Text("İşe başlama tarihi") },
+                    placeholder = { Text("YYYY-AA-GG") },
+                    isError = !startDateValid,
+                    supportingText = {
+                        Text(
+                            if (!startDateValid) "Tarihi 2026-12-26 gibi yazın"
+                            else "Yıllık izin, deneme süresi (2 ay) ve kıdem bu tarihten hesaplanır"
+                        )
+                    },
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth().testTag("employee_start_date_input")
                 )
 
                 // Özlük & Banka Dosyası (Muhasebe ve SGK İçin)
@@ -848,7 +873,7 @@ fun AddOrEditEmployeeDialog(
                             }
                         )
                     },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     leadingIcon = { Icon(Icons.Default.AttachMoney, contentDescription = null, tint = PrimarySleek) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.small,
@@ -859,8 +884,18 @@ fun AddOrEditEmployeeDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    if (fullName.isNotBlank()) {
-                        val salary = baseSalaryText.toDoubleOrNull() ?: 25000.0
+                    if (fullName.isNotBlank() && startDateValid) {
+                        val parsedSalary = baseSalaryText.trim().replace(" ", "").let { t ->
+                            // "36.521,10" -> 36521.10 ; "36521,10" -> 36521.10 ; "36521.10" -> 36521.10
+                            // "36.521" (binlik nokta) -> 36521
+                            val normalized = when {
+                                t.contains(',') -> t.replace(".", "").replace(',', '.')
+                                Regex("^\\d{1,3}(\\.\\d{3})+$").matches(t) -> t.replace(".", "")
+                                else -> t
+                            }
+                            normalized.toDoubleOrNull()
+                        }
+                        val salary = parsedSalary ?: employee?.baseSalary ?: defaultSalary
                         val entity = (employee ?: EmployeeEntity(
                             fullName = fullName.trim(),
                             department = department,
@@ -871,8 +906,10 @@ fun AddOrEditEmployeeDialog(
                             sgkJobCode = sgkJobCode.trim(),
                             iban = iban.trim(),
                             baseSalary = salary,
-                            salaryType = salaryType
+                            salaryType = salaryType,
+                            startDate = startDate.trim()
                         )).copy(
+                            startDate = startDate.trim(),
                             fullName = fullName.trim(),
                             department = department,
                             roleTitle = roleTitle.ifBlank { "Tekstil Personeli" },

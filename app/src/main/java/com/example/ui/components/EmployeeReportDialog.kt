@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
@@ -251,6 +252,69 @@ fun EmployeeReportDialog(
                                         Spacer(Modifier.width(10.dp))
                                         Text(longDate(r.date, trLocale), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary, modifier = Modifier.weight(1f))
                                         Text(shortStatus(r.status), style = MaterialTheme.typography.labelMedium, color = color)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Maaş, asgari ücret karşılaştırması, deneme süresi ve maaş geçmişi
+                    val history = remember(employee.id, employee.baseSalary) {
+                        runCatching { com.example.util.SalaryHistory.entries(context, employee.id) }.getOrDefault(emptyList())
+                    }
+                    SectionCard(Icons.Default.Payments, "Maaş geçmişi") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Şu anki ücret", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.weight(1f))
+                                Text(
+                                    "${com.example.util.NumberFormatUtils.formatCurrency(employee.baseSalary)} · ${employee.salaryType.title}",
+                                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.textPrimary
+                                )
+                            }
+                            val wage = com.example.util.MinimumWage.upcoming(today) ?: com.example.util.MinimumWage.current(today)
+                            if (wage != null && employee.salaryType == com.example.data.model.SalaryType.MONTHLY) {
+                                val diff = employee.baseSalary - wage.net
+                                Text(
+                                    if (diff < 0) "${wage.year} net asgari ücretinin ${com.example.util.NumberFormatUtils.formatCurrency(-diff)} altında. Personel'deki Toplu zam ile düzeltin."
+                                    else "${wage.year} net asgari ücretinin (${com.example.util.NumberFormatUtils.formatCurrency(wage.net)}) %${String.format(trLocale, "%.0f", (employee.baseSalary / wage.net - 1.0) * 100.0)} üzerinde.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (diff < 0) c.statusAbsentFg else c.statusPresentFg
+                                )
+                            }
+                            val start = runCatching { LocalDate.parse(employee.startDate.trim()) }.getOrNull()
+                            if (start != null && !start.isAfter(today)) {
+                                val probationEnd = start.plusMonths(PROBATION_MONTHS)
+                                if (!probationEnd.isBefore(today)) {
+                                    val left = ChronoUnit.DAYS.between(today, probationEnd)
+                                    Text(
+                                        "Deneme süresinde: ${probationEnd.format(DateTimeFormatter.ofPattern("d MMMM yyyy", trLocale))} tarihinde bitiyor ($left gün kaldı).",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = c.statusLateFg
+                                    )
+                                }
+                            }
+                            if (history.isEmpty()) {
+                                Text(
+                                    "Henüz kayıtlı maaş değişikliği yok. Bundan sonra yapılan zamlar burada tarihleriyle listelenir.",
+                                    style = MaterialTheme.typography.bodySmall, color = c.textMuted
+                                )
+                            } else {
+                                history.take(8).forEach { h ->
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(Modifier.size(8.dp).clip(CircleShape).background(if (h.newSalary >= h.oldSalary) c.statusPresentFg else c.statusAbsentFg))
+                                        Spacer(Modifier.width(10.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(longDate(h.date, trLocale), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
+                                            Text(h.note, style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 2)
+                                        }
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text(com.example.util.NumberFormatUtils.formatCurrency(h.newSalary), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.textPrimary)
+                                            Text(
+                                                "${if (h.percent >= 0) "+" else ""}%${String.format(trLocale, "%.1f", h.percent)}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (h.percent >= 0) c.statusPresentFg else c.statusAbsentFg
+                                            )
+                                        }
                                     }
                                 }
                             }

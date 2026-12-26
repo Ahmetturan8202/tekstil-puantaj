@@ -46,7 +46,10 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-enum class WorkforceAlertKind { ABSENCE, LEAVE, HOLIDAY, OVERTIME, REST, WAGE }
+enum class WorkforceAlertKind { ABSENCE, LEAVE, HOLIDAY, OVERTIME, REST, WAGE, PROBATION, SGK }
+
+/** İş Kanunu md. 15: deneme süresi en çok 2 aydır. */
+const val PROBATION_MONTHS = 2L
 
 /** Uyarıyı kimin gördüğü: metinler role göre yazılır. */
 enum class AlertAudience { PATRON, USTA, MUHASEBECI }
@@ -61,7 +64,7 @@ data class WorkforceAlert(
 /** Hangi rol hangi uyarıları görür. */
 fun alertKindsFor(audience: AlertAudience): Set<WorkforceAlertKind> = when (audience) {
     AlertAudience.PATRON -> WorkforceAlertKind.values().toSet()
-    // Usta: yoklama ve mesaiyle ilgili olanlar (maaş ve izin hakkı patron/muhasebe işi)
+    // Usta: yoklama ve mesaiyle ilgili olanlar (maaş, izin hakkı, deneme süresi ve SGK patron/muhasebe işi)
     AlertAudience.USTA -> setOf(WorkforceAlertKind.ABSENCE, WorkforceAlertKind.REST, WorkforceAlertKind.HOLIDAY, WorkforceAlertKind.OVERTIME)
     // Muhasebeci: mevzuat ve bordroyu etkileyen her şey
     AlertAudience.MUHASEBECI -> WorkforceAlertKind.values().toSet()
@@ -119,6 +122,45 @@ suspend fun buildWorkforceAlerts(
                     "$who maaşı ${wage.year} asgari ücretinin (net $net) altında. $action"
                 alerts += WorkforceAlert(text, isAbsence = true, sortKey = -40, kind = WorkforceAlertKind.WAGE)
             }
+        }
+    }
+
+    // Deneme süresi (2 ay) bitmek üzere olanlar
+    if (WorkforceAlertKind.PROBATION in kinds) {
+        employees.forEach { e ->
+            val start = runCatching { LocalDate.parse(e.startDate.trim()) }.getOrNull() ?: return@forEach
+            val end = start.plusMonths(PROBATION_MONTHS)
+            val days = ChronoUnit.DAYS.between(today, end).toInt()
+            if (start.isAfter(today) || days !in 0..7) return@forEach
+            val whenText = when (days) { 0 -> "bugün"; 1 -> "yarın"; else -> "$days gün sonra (${end.format(dayFmt)})" }
+            val tail = if (audience == AlertAudience.MUHASEBECI)
+                "Bu tarihten sonra fesihte ihbar ve kıdem kuralları uygulanır."
+            else
+                "Devam edip etmeyeceğine şimdi karar verin; bu tarihten sonra çıkışta ihbar süresi ve tazminat kuralları geçerli olur."
+            alerts += WorkforceAlert(
+                "${e.fullName} için 2 aylık deneme süresi $whenText doluyor. $tail",
+                isAbsence = false, sortKey = 10 + days, kind = WorkforceAlertKind.PROBATION
+            )
+        }
+    }
+
+    // SGK işe giriş bildirgesi: son 30 gün içinde başlayan ve SGK giriş tarihi girilmemiş olanlar
+    if (WorkforceAlertKind.SGK in kinds) {
+        val missing = employees.filter { e ->
+            val start = runCatching { LocalDate.parse(e.startDate.trim()) }.getOrNull()
+            e.sgkEntryDate.isBlank() && start != null && !start.isAfter(today.plusDays(7)) &&
+                ChronoUnit.DAYS.between(start, today) <= 30
+        }
+        if (missing.isNotEmpty()) {
+            val who = if (missing.size == 1) "${missing.first().fullName} için" else "${missing.size} yeni işçi için"
+            val tail = if (audience == AlertAudience.MUHASEBECI)
+                "İşe giriş bildirgesi işe başlamadan önce verilmelidir; geç bildirimde idari para cezası uygulanır."
+            else
+                "İşe giriş bildirgesi işe başlamadan önce verilmeli. Verdiyseniz Personel'den SGK giriş tarihini yazın."
+            alerts += WorkforceAlert(
+                "$who SGK giriş tarihi girilmemiş. $tail",
+                isAbsence = true, sortKey = -30, kind = WorkforceAlertKind.SGK
+            )
         }
     }
 
@@ -264,7 +306,8 @@ fun WorkforceAlertsCard(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp, bottom = 4.dp)) {
                     alerts.take(6).forEach { a ->
                         val color = when (a.kind) {
-                            WorkforceAlertKind.ABSENCE, WorkforceAlertKind.WAGE -> c.statusAbsentFg
+                            WorkforceAlertKind.ABSENCE, WorkforceAlertKind.WAGE, WorkforceAlertKind.SGK -> c.statusAbsentFg
+                            WorkforceAlertKind.PROBATION -> c.statusLateFg
                             WorkforceAlertKind.OVERTIME -> if (a.isAbsence) c.statusAbsentFg else c.statusLateFg
                             WorkforceAlertKind.REST -> c.statusLateFg
                             WorkforceAlertKind.HOLIDAY -> c.primary
