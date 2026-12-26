@@ -215,7 +215,14 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     // Current selected navigation tab
-    private val _currentTab = MutableStateFlow(AppNavTab.DASHBOARD)
+    // Uygulama açılışında rolün kendi ekranıyla başla (muhasebeci/usta patron ana sayfasını görmesin)
+    private val _currentTab = MutableStateFlow(
+        when (_userRole.value) {
+            UserRole.USTA -> AppNavTab.DAILY_ATTENDANCE
+            UserRole.MUHASEBECI -> AppNavTab.ACCOUNTANT_PORTAL
+            UserRole.PATRON -> AppNavTab.DASHBOARD
+        }
+    )
     val currentTab: StateFlow<AppNavTab> = _currentTab.asStateFlow()
 
     // Applied Promo Code for Discount on Subscription
@@ -709,6 +716,19 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
 
     private val _selectedWorkshopForAccountant = MutableStateFlow<WorkshopEntity?>(null)
     val selectedWorkshopForAccountant: StateFlow<WorkshopEntity?> = _selectedWorkshopForAccountant.asStateFlow()
+
+    // Uygulama yeniden açıldığında (giriş ekranı olmadan) muhasebecinin atölye listesini ve
+    // ustanın atölye verilerini buluttan tazele; aksi halde liste boş ya da eski kalıyordu.
+    init {
+        val authEmail = runCatching { FirebaseAuth.getInstance().currentUser?.email }.getOrNull()?.trim()?.lowercase()
+        if (!authEmail.isNullOrBlank()) {
+            when (_userRole.value) {
+                UserRole.MUHASEBECI -> fetchAccountantWorkshopsFromFirestore(authEmail)
+                UserRole.USTA -> fetchForemanSpecificDataFromFirestore(authEmail)
+                UserRole.PATRON -> Unit
+            }
+        }
+    }
 
     fun selectWorkshopForAccountant(workshop: WorkshopEntity?) {
         val previous = _selectedWorkshopForAccountant.value
@@ -3419,6 +3439,17 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
             ?: doc?.getString("workshopName")
             ?: if (googleUser.displayName.isNotBlank()) "${googleUser.displayName} Tekstil" else "Hilal Tekstil Ltd."
         val companyId = (doc?.getString("companyId") ?: cleanEmail).trim().lowercase()
+        // Portal üzerinden rol/şirket değişiyorsa önceki şirketin personel ve yoklamalarını
+        // yerelden temizle; yoksa başka şirketin verisi bu rolde görünür ve yanlış şirkete yazılabilir.
+        val previousCompanyId = runCatching { resolveActiveCompanyId() }.getOrDefault("")
+        if (previousCompanyId.isNotBlank() && !previousCompanyId.equals(companyId, ignoreCase = true)) {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    database.attendanceDao().deleteAllAttendance()
+                    database.employeeDao().deleteAllEmployees()
+                }
+            }
+        }
         val authUid = FirebaseAuth.getInstance().currentUser?.uid
         if (!authUid.isNullOrBlank() && authUid == effectiveUid) {
             try {
