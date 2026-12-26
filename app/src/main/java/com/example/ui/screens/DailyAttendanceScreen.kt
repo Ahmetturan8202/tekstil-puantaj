@@ -266,7 +266,7 @@ fun DailyAttendanceScreen(
             }
 
             item(key = "header") {
-                ScreenHeader(title = "Yoklama", subtitle = settings.companyName)
+                ScreenHeader(title = "Yoklama", subtitle = settings.companyName, help = "Burada her gün kimin işe geldiğini işaretlersiniz.\n\n• Herkes geldiyse \"Tümünü Geldi yap\" düğmesine basın.\n• Gelmeyen, geç kalan veya izinli olan kişinin kartına dokunup durumunu seçin.\n• Bitince \"Yoklamayı Bitir\" deyin.\n\nBu bilgiler maaş hesabında otomatik kullanılır.")
             }
 
             item(key = "top_date_bar") {

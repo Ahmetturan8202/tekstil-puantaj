@@ -1,5 +1,12 @@
 package com.example.ui.screens
 
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Call
 import com.example.ui.components.CommunicationShortcuts
 import android.app.Activity
 import androidx.compose.foundation.BorderStroke
@@ -122,6 +129,8 @@ fun DashboardScreen(
     val isLoadingData = isCheckingUser || isSyncing
     var showReferralDialog by remember { mutableStateOf(false) }
     var showNotificationCenter by remember { mutableStateOf(false) }
+    var showStats by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val absentToday by viewModel.absentOnSelectedDate.collectAsStateWithLifecycle()
 
     val now = System.currentTimeMillis()
     val isSubscriptionActive = isPremiumUser || (abonelikDurumu == "Premium") || (userAccount?.isSubscriptionValid(now) == true)
@@ -165,7 +174,7 @@ fun DashboardScreen(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = "$greetingText 👋",
+                        text = greetingText,
                         style = MaterialTheme.typography.labelLarge,
                         color = c.textSecondary,
                         maxLines = 1
@@ -238,7 +247,7 @@ fun DashboardScreen(
                 }
 
                 Spacer(Modifier.height(18.dp))
-                Text("Bugün gelen", style = MaterialTheme.typography.labelLarge, color = c.onHeroMuted)
+                Text(if (isToday) "Bugün işe gelen" else "O gün işe gelen", style = MaterialTheme.typography.titleSmall, color = c.onHeroMuted)
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         "${stats.presentCount}",
@@ -275,7 +284,8 @@ fun DashboardScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     if (totalActive == 0) "Henüz aktif personel yok"
-                    else "Yoklama: $markedToday / $totalActive işaretlendi",
+                    else if (markedToday >= totalActive) "Yoklama tamamlandı"
+                    else "Yoklaması alınmayan: ${totalActive - markedToday} kişi",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.onHeroMuted
                 )
@@ -288,27 +298,38 @@ fun DashboardScreen(
                 ) {
                     Icon(Icons.Default.AssignmentTurnedIn, null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Günlük Yoklama Al / Düzenle", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    Text(if (markedToday >= totalActive && totalActive > 0) "Yoklamayı düzenle" else "Yoklama al", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    HeroChip("⏱ ${settings.shiftStartTime}–${settings.shiftEndTime}")
-                    HeroChip("☕ ${settings.lunchBreakMinutes} dk")
-                    HeroChip("± ${settings.gracePeriodMinutes} dk")
+                    HeroChip("Mesai ${settings.shiftStartTime}–${settings.shiftEndTime}")
+                    HeroChip("Öğle arası ${settings.lunchBreakMinutes} dk")
                 }
             }
         }
 
-        // ---------------------------------------------------------------- Hızlı erişim
-        item(key = "quick_actions") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickAction("Portal", Icons.Default.SwapHoriz, c.primaryContainer, c.onPrimaryContainer, Modifier.weight(1f).testTag("dashboard_portal_button")) { viewModel.openPortalSelection() }
-                QuickAction("Rehber", Icons.Default.RocketLaunch, c.secondaryContainer, c.onSecondaryContainer, Modifier.weight(1f).testTag("dashboard_tutorial_button")) { viewModel.startOnboardingTutorial() }
-                QuickAction("Davet", Icons.Default.CardGiftcard, c.tertiaryContainer, c.onTertiaryContainer, Modifier.weight(1f).testTag("dashboard_referral_campaign_button")) { showReferralDialog = true }
-                QuickAction("Ayarlar", Icons.Default.Settings, c.infoContainer, c.onInfoContainer, Modifier.weight(1f).testTag("dashboard_settings_button")) { go(AppNavTab.SETTINGS) }
+        // ---------------------------------------------------------------- Ne yapmak istiyorsunuz?
+        item(key = "main_actions") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Ne yapmak istiyorsunuz?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.padding(start = 4.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BigAction("Personel", "İşçi ekle, bilgilerini düzenle", Icons.Default.People, c.infoContainer, c.onInfoContainer, Modifier.weight(1f).testTag("home_action_employees")) { go(AppNavTab.EMPLOYEES) }
+                    BigAction("Maaşlar", "Maaşı hesapla, ödendi işaretle", Icons.Default.Payments, c.secondaryContainer, c.onSecondaryContainer, Modifier.weight(1f).testTag("home_action_salary")) { go(AppNavTab.SALARY_REPORT) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BigAction("Aylık çizelge", "Kim ayda kaç gün geldi (puantaj)", Icons.Default.CalendarMonth, c.primaryContainer, c.onPrimaryContainer, Modifier.weight(1f).testTag("home_action_puantaj")) { go(AppNavTab.MONTHLY_PUANTAJ) }
+                    BigAction("Fason ve gider", "Gelen işler, gelir ve giderler", Icons.Default.Factory, c.tertiaryContainer, c.onTertiaryContainer, Modifier.weight(1f).testTag("home_action_batch")) { go(AppNavTab.BATCH_PRODUCTION) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SmallAction("Nasıl kullanılır?", Icons.Default.HelpOutline, Modifier.weight(1f).testTag("dashboard_tutorial_button")) { viewModel.startOnboardingTutorial() }
+                    SmallAction("Ayarlar", Icons.Default.Settings, Modifier.weight(1f).testTag("dashboard_settings_button")) { go(AppNavTab.SETTINGS) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SmallAction("Giriş türünü değiştir", Icons.Default.SwapHoriz, Modifier.weight(1f).testTag("dashboard_portal_button")) { viewModel.openPortalSelection() }
+                    SmallAction("Davet et, kazan", Icons.Default.CardGiftcard, Modifier.weight(1f).testTag("dashboard_referral_campaign_button")) { showReferralDialog = true }
+                }
             }
-        }
-        // ---------------------------------------------------------------- İletişim
+        }        // ---------------------------------------------------------------- İletişim
         item(key = "communication") {
             CommunicationShortcuts(viewModel = viewModel)
         }
@@ -345,6 +366,16 @@ fun DashboardScreen(
                     primaryLabel = "Puantaj & Bordro Kontrolü",
                     onPrimary = { go(AppNavTab.SALARY_REPORT) }
                 )
+            }
+        }
+
+        if (absentToday.isNotEmpty()) {
+            item(key = "absent_today") {
+                AbsentTodayCard(absentToday, isToday) { phone ->
+                    runCatching {
+                        context.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:$phone")))
+                    }
+                }
             }
         }
 
@@ -418,6 +449,30 @@ fun DashboardScreen(
             }
         }
 
+        // ---------------------------------------------------------------- İstatistikler (açılır bölüm)
+        item(key = "stats_toggle") {
+            Surface(
+                onClick = { showStats = !showStats },
+                shape = CardShape,
+                color = c.surfaceContainer,
+                modifier = Modifier.fillMaxWidth().testTag("dashboard_stats_toggle")
+            ) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.BarChart, null, tint = c.onPrimaryContainer, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("İstatistikler", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary)
+                        Text("Grafikler, kâr, mesai ve sıralamalar", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                    }
+                    Text(if (showStats) "Gizle" else "Göster", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = c.primary)
+                    Icon(if (showStats) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, null, tint = c.primary)
+                }
+            }
+        }
+
+        if (showStats) {
         // ---------------------------------------------------------------- KPI ızgarası
         item(key = "kpis") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -571,6 +626,7 @@ fun DashboardScreen(
         if (stats.topEarlyEmployees.isNotEmpty()) {
             item(key = "top_early") { RankingCard("En çok erken çıkanlar", Icons.Default.PersonRemove, c.statusEarlyFg, c.statusEarlyBg, stats.topEarlyEmployees) { "$it kez" } }
         }
+        } // showStats
 
         // ---------------------------------------------------------------- Davet kampanyası
         item(key = "referral") {
@@ -649,6 +705,78 @@ private fun HeroChip(text: String) {
         softWrap = false,
         modifier = Modifier.clip(PillShape).background(Color.White.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 6.dp)
     )
+}
+
+@Composable
+private fun BigAction(title: String, subtitle: String, icon: ImageVector, bg: Color, fg: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = LocalAppColors.current
+    Surface(onClick = onClick, shape = CardShape, color = c.surfaceContainer, modifier = modifier.defaultMinSize(minHeight = 128.dp)) {
+        Column(Modifier.padding(14.dp)) {
+            Box(Modifier.size(48.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = fg, modifier = Modifier.size(26.dp))
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary)
+            Spacer(Modifier.height(2.dp))
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+        }
+    }
+}
+
+@Composable
+private fun SmallAction(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = LocalAppColors.current
+    Surface(onClick = onClick, shape = RoundedCornerShape(18.dp), color = c.surfaceContainer, modifier = modifier.defaultMinSize(minHeight = 52.dp)) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = c.primary, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = c.textPrimary)
+        }
+    }
+}
+
+@Composable
+private fun AbsentTodayCard(employees: List<EmployeeEntity>, isToday: Boolean, onCall: (String) -> Unit) {
+    val c = LocalAppColors.current
+    AppCard(modifier = Modifier.fillMaxWidth().testTag("dashboard_absent_today_card"), contentPadding = PaddingValues(0.dp)) {
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.PersonRemove, null, tint = c.statusAbsentFg, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(
+                (if (isToday) "Bugün gelmeyenler" else "O gün gelmeyenler") + " (${employees.size})",
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary
+            )
+        }
+        employees.take(8).forEach { emp ->
+            Row(
+                Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                InitialAvatar(name = emp.fullName, size = 36.dp)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(emp.fullName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (emp.department.isNotBlank()) Text(emp.department, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1)
+                }
+                if (emp.phone.isNotBlank()) {
+                    Button(
+                        onClick = { onCall(emp.phone) },
+                        colors = ButtonDefaults.buttonColors(containerColor = c.statusPresentBg, contentColor = c.statusPresentFg),
+                        shape = PillShape,
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
+                        Icon(Icons.Default.Call, null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Ara", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        if (employees.size > 8) {
+            Text("ve ${employees.size - 8} kişi daha", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        }
+        Spacer(Modifier.height(10.dp))
+    }
 }
 
 @Composable

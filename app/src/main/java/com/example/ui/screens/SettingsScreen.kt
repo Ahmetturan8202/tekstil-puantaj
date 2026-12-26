@@ -249,7 +249,7 @@ fun SettingsScreen(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text("Ayarlar", style = MaterialTheme.typography.headlineLarge, color = appColors.textPrimary)
-                Text("Görünüm, vardiya, maaş kuralları ve yedekleme", style = MaterialTheme.typography.bodyMedium, color = appColors.textSecondary, maxLines = 1)
+                Text("Görünüm, mesai saatleri, maaş kuralları, yedek", style = MaterialTheme.typography.bodyMedium, color = appColors.textSecondary)
             }
         }
 
@@ -294,7 +294,7 @@ fun SettingsScreen(
                             color = appColors.textPrimary
                         )
                         Text(
-                            text = "Tema modu ve renk kişiselleştirme",
+                            text = "Açık/koyu tema ve yazı boyutu",
                             style = MaterialTheme.typography.bodySmall,
                             color = appColors.textSecondary
                         )
@@ -333,6 +333,54 @@ fun SettingsScreen(
                                 )
                             },
                             modifier = Modifier.testTag("settings_theme_${mode.name.lowercase()}")
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Yazi boyutu
+                val textScale by viewModel.textScale.collectAsStateWithLifecycle()
+                Text(
+                    text = "Yazı boyutu",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = appColors.textPrimary
+                )
+                Text(
+                    text = "Yazıları okumakta zorlanıyorsanız büyütün",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = appColors.textSecondary
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                val scaleOptions = listOf(1.0f to "Normal", 1.15f to "Büyük", 1.3f to "Çok büyük")
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("settings_text_scale_selector")
+                ) {
+                    scaleOptions.forEachIndexed { index, (scale, label) ->
+                        SegmentedButton(
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = scaleOptions.size),
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                viewModel.setTextScale(scale)
+                            },
+                            selected = kotlin.math.abs(textScale - scale) < 0.01f,
+                            colors = SegmentedButtonDefaults.colors(
+                                activeContainerColor = appColors.primaryContainer,
+                                activeContentColor = appColors.onPrimaryContainer,
+                                inactiveContainerColor = appColors.surface,
+                                inactiveContentColor = appColors.textPrimary
+                            ),
+                            label = {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         )
                     }
                 }
@@ -383,6 +431,9 @@ fun SettingsScreen(
                     )
                 }
             }
+
+            // Yoklama hatirlatmasi (gunluk bildirim)
+            com.example.ui.components.AttendanceReminderCard()
 
             // Google Account & Subscription Status Card
             Card(

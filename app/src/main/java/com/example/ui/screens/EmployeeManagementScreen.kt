@@ -126,6 +126,7 @@ fun EmployeeManagementScreen(
             item(key = "header") {
                 ScreenHeader(
                     title = "Personel",
+            help = "Atölyenizde çalışan herkesin listesi.\n\n• Yeni işçi eklemek için ekle düğmesine basın; adını, maaşını ve telefonunu yazın.\n• Bir kişiye dokunarak bilgilerini düzenleyebilirsiniz.\n• İşten ayrılan kişiyi silmek yerine pasif yapın; eski kayıtları kaybolmaz.",
                     subtitle = "${allEmployees.count { it.isActive }} aktif · toplam ${allEmployees.size}"
                 ) {
                     HeaderIconButton(

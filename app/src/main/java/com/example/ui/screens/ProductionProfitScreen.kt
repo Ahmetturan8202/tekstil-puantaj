@@ -166,7 +166,7 @@ fun ProductionProfitScreen(
         modifier = modifier.fillMaxSize()
     ) {
         // Başlık + ay seçici + segmentli alt sekmeler
-        com.example.ui.components.ScreenHeader(title = "Fason & Finans", subtitle = "Partiler, gelir, gider ve kâr")
+        com.example.ui.components.ScreenHeader(title = "Fason ve gider", subtitle = "Gelen işler, gelir, gider ve kâr", help = "Fason: başka firmadan aldığınız işlerdir (parti).\n\n• Yeni bir iş gelince parti olarak ekleyin, kaç adet ve kaç liradan olduğunu yazın.\n• Her gün ne kadar ürettiğinizi girin.\n• Firmadan para aldıkça gelir olarak kaydedin.\n• Kira, elektrik gibi masrafları gider olarak ekleyin.\n\nUygulama ayın sonunda ne kadar kâr ettiğinizi hesaplar.")
         com.example.ui.components.PeriodSwitcher(
             label = TimeUtils.formatYearMonthToDisplay(selectedYearMonth),
             onPrevious = { viewModel.goToPreviousMonth() },

@@ -131,7 +131,7 @@ fun MonthlyPuantajScreen(
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         item(key = "header") {
-            ScreenHeader(title = "Puantaj", subtitle = "Aylık çalışma çizelgesi") {
+            ScreenHeader(title = "Puantaj", subtitle = "Aylık çalışma çizelgesi", help = "Puantaj, her işçinin ay boyunca kaç gün geldiğini gösteren çizelgedir.\n\nGünlük yoklamadan otomatik oluşur, ayrıca bir şey girmenize gerek yok. Üstten ayı değiştirebilir, çizelgeyi Excel veya PDF olarak alabilirsiniz.") {
                 HeaderIconButton(
                     icon = if (showSensitiveInfo) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                     contentDescription = if (showSensitiveInfo) "TC ve IBAN gizle" else "TC ve IBAN göster",

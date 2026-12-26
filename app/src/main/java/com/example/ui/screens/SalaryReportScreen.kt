@@ -123,7 +123,7 @@ fun SalaryReportScreen(
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         item(key = "header") {
-            ScreenHeader(title = "Maaşlar", subtitle = "Bordro ve ödemeler") {
+            ScreenHeader(title = "Maaşlar", subtitle = "Bordro ve ödemeler", help = "Her işçinin bu ay alacağı maaş burada otomatik hesaplanır. Gelmediği günler, geç kalmalar, mesai ve avanslar hesaba katılır.\n\n• Bir işçiye dokunarak maaş detayını (bordro) görebilirsiniz.\n• Ödeme yapınca \"Öde\" deyip kaydedin.\n• Avans verdiyseniz buraya ekleyin, maaştan düşülür.") {
                 HeaderIconButton(
                     icon = if (showSensitiveInfo) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                     contentDescription = if (showSensitiveInfo) "TC ve IBAN gizle" else "TC ve IBAN göster",
