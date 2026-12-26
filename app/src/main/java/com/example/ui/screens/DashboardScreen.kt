@@ -466,7 +466,7 @@ fun DashboardScreen(
                         }
                         dueBatches.take(3).forEach { (b, daysLeft, remaining) ->
                             val who = listOf(b.clientName, b.itemName).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { b.batchCode }
-                            val left = if (b.targetQuantity > 0) ", $remaining adet kaldı" else ""
+                            val left = if (b.targetQuantity > 0) ", ${String.format(trLocale, "%,d", remaining)} adet kaldı" else ""
                             val msg = when {
                                 daysLeft < 0 -> "$who: teslim günü ${-daysLeft} gün geçti$left"
                                 daysLeft == 0 -> "$who: teslim günü bugün$left"
