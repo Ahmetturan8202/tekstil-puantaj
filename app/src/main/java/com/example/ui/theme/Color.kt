@@ -7,72 +7,75 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 // -----------------------------------------------------------------------------
-// "Nova" tasarım dili (2027) — Elektrik moru (marka), Limon (enerji vurgusu),
-// Mercan (üçüncül), mürekkep-mor nötrler. Büyük yuvarlak hatlar, çizgisiz tonal yüzeyler.
+// "Kadife" tasarım dili (2027) — terzi atölyesinden ilham: Bordo (marka), Altın (enerji),
+// Petrol (üçüncül), Çivit (bilgi). Açık temada fildişi tonları, koyu temada
+// mürdüm-kömür. Başlıklar tırnaklı (serif), kartlarda ince "dikiş" çizgisi.
+// Eski kodla uyum için değişken adları korunmuştur (Violet = Bordo, Lime = Altın,
+// Coral = Petrol, Sky = Çivit, Mist = Fildişi, Ink = Mürdüm-kömür).
 // -----------------------------------------------------------------------------
 
-// Marka: Elektrik moru
-val VioletLight = Color(0xFF6A4BEF)
-val VioletDark = Color(0xFF8467FF)
-val VioletContainerLight = Color(0xFFE9E2FF)
-val VioletOnContainerLight = Color(0xFF22005E)
-val VioletContainerDark = Color(0xFF3B2690)
-val VioletOnContainerDark = Color(0xFFEDE6FF)
+// Marka: Bordo
+val VioletLight = Color(0xFF7B1E3A)
+val VioletDark = Color(0xFFFFB1C4)
+val VioletContainerLight = Color(0xFFFFD9E1)
+val VioletOnContainerLight = Color(0xFF3F0017)
+val VioletContainerDark = Color(0xFF5C1029)
+val VioletOnContainerDark = Color(0xFFFFD9E1)
 
-// Enerji: Limon
-val LimeLight = Color(0xFF4A6400)
-val LimeDark = Color(0xFFD6F56B)
-val LimeContainerLight = Color(0xFFDDF89C)
-val LimeOnContainerLight = Color(0xFF162000)
-val LimeContainerDark = Color(0xFF33430A)
-val LimeOnContainerDark = Color(0xFFEAFFB8)
+// Enerji: Altın
+val LimeLight = Color(0xFF8A6100)
+val LimeDark = Color(0xFFE9B949)
+val LimeContainerLight = Color(0xFFFFE08F)
+val LimeOnContainerLight = Color(0xFF261A00)
+val LimeContainerDark = Color(0xFF4D3800)
+val LimeOnContainerDark = Color(0xFFFFE08F)
 
-// Üçüncül: Mercan
-val CoralLight = Color(0xFFB4235A)
-val CoralDark = Color(0xFFFFA9C4)
-val CoralContainerLight = Color(0xFFFFE0E9)
-val CoralOnContainerLight = Color(0xFF3F0019)
-val CoralContainerDark = Color(0xFF5E1532)
-val CoralOnContainerDark = Color(0xFFFFE0E9)
+// Üçüncül: Petrol
+val CoralLight = Color(0xFF1E6B66)
+val CoralDark = Color(0xFF7FD6CC)
+val CoralContainerLight = Color(0xFFBFEDE7)
+val CoralOnContainerLight = Color(0xFF00201E)
+val CoralContainerDark = Color(0xFF0D4A46)
+val CoralOnContainerDark = Color(0xFFBFEDE7)
 
-// Bilgi: Gök mavisi
-val SkyLight = Color(0xFF0062A8)
-val SkyDark = Color(0xFF9CCBFF)
-val SkyContainerLight = Color(0xFFDCEBFF)
-val SkyOnContainerLight = Color(0xFF001D36)
-val SkyContainerDark = Color(0xFF0E3A62)
-val SkyOnContainerDark = Color(0xFFDCEBFF)
+// Bilgi: Çivit
+val SkyLight = Color(0xFF34519B)
+val SkyDark = Color(0xFFB2C5FF)
+val SkyContainerLight = Color(0xFFDCE2FF)
+val SkyOnContainerLight = Color(0xFF001550)
+val SkyContainerDark = Color(0xFF1E3570)
+val SkyOnContainerDark = Color(0xFFDCE2FF)
 
-// Açık nötrler (lavanta tonlu)
-val MistBackground = Color(0xFFEFEDF7)
-val MistSurface = Color(0xFFFFFFFF)
+// Açık nötrler (fildişi)
+val MistBackground = Color(0xFFF7F2EC)
+val MistSurface = Color(0xFFFFFCF8)
 val MistLowest = Color(0xFFFFFFFF)
-val MistLow = Color(0xFFFBFAFE)
-val MistContainer = Color(0xFFEEECF6)
-val MistHigh = Color(0xFFE6E3F0)
-val MistHighest = Color(0xFFDDD9EA)
+val MistLow = Color(0xFFFBF6F1)
+val MistContainer = Color(0xFFF1E9E1)
+val MistHigh = Color(0xFFE9DED3)
+val MistHighest = Color(0xFFDED0C3)
 
-// Koyu nötrler (mürekkep-mor)
-val InkBackground = Color(0xFF0A0A12)
-val InkSurface = Color(0xFF14141E)
-val InkLowest = Color(0xFF07070D)
-val InkLow = Color(0xFF111119)
-val InkContainer = Color(0xFF1C1C28)
-val InkHigh = Color(0xFF252533)
-val InkHighest = Color(0xFF2F2F40)
+// Koyu nötrler (mürdüm-kömür)
+val InkBackground = Color(0xFF120D0F)
+val InkSurface = Color(0xFF1A1416)
+val InkLowest = Color(0xFF0B0809)
+val InkLow = Color(0xFF161012)
+val InkContainer = Color(0xFF221A1D)
+val InkHigh = Color(0xFF2C2326)
+val InkHighest = Color(0xFF372C30)
 
 // Metin & çizgi
-val TextOnLight = Color(0xFF121124)
-val TextOnLightSecondary = Color(0xFF4B4A60)
-val TextOnLightMuted = Color(0xFF777590)
-val LineLight = Color(0xFFD8D5E6)
-val LineVariantLight = Color(0xFFE9E7F2)
+val TextOnLight = Color(0xFF201A1B)
+val TextOnLightSecondary = Color(0xFF574F50)
+val TextOnLightMuted = Color(0xFF85797B)
+val LineLight = Color(0xFFDCCFC2)
+val LineVariantLight = Color(0xFFECE3D9)
 
-val TextOnDark = Color(0xFFF1F0FA)
-val TextOnDarkSecondary = Color(0xFFBDBBD2)
-val TextOnDarkMuted = Color(0xFF8B89A3)
-val LineDark = Color(0xFF34334A)
-val LineVariantDark = Color(0xFF23222F)
+val TextOnDark = Color(0xFFF3ECEE)
+val TextOnDarkSecondary = Color(0xFFCDBFC3)
+val TextOnDarkMuted = Color(0xFF998A8F)
+val LineDark = Color(0xFF3E3236)
+val LineVariantDark = Color(0xFF2A2124)
 
 // Eski isimlerle uyumluluk
 val BackgroundDark = InkBackground
@@ -145,16 +148,18 @@ data class AppExtendedColors(
     val heroSurface: Color,
     val onHeroSurface: Color,
     val onHeroMuted: Color,
-    // Nova: hero için ikinci gradyan durağı ve limon vurgu
+    // Hero için ikinci gradyan durağı ve safran vurgu
     val heroSurfaceEnd: Color = heroSurface,
     val energy: Color = secondary,
-    val onEnergy: Color = Color.Black
+    val onEnergy: Color = Color.Black,
+    // Kadife: kartlardaki dikiş çizgisi rengi
+    val stitch: Color = outline
 )
 
 val LightAppExtendedColors = AppExtendedColors(
     isDark = false,
     primary = VioletLight,
-    primaryDark = Color(0xFF4F2FD6),
+    primaryDark = Color(0xFF5E1430),
     primaryContainer = VioletContainerLight,
     onPrimaryContainer = VioletOnContainerLight,
     secondary = LimeLight,
@@ -176,50 +181,51 @@ val LightAppExtendedColors = AppExtendedColors(
     textSecondary = TextOnLightSecondary,
     textMuted = TextOnLightMuted,
     accentPurpleBg = VioletContainerLight,
-    accentPurpleFg = Color(0xFF4F2FD6),
+    accentPurpleFg = Color(0xFF5E1430),
     accentPinkBg = CoralContainerLight,
     accentPinkFg = CoralLight,
-    accentAmber = Color(0xFF9A5B00),
-    accentOrange = Color(0xFFC2410C),
-    statusPresentBg = Color(0xFFD9F7E6),
-    statusPresentFg = Color(0xFF006B3C),
-    statusPresentBorder = Color(0xFF8FDDB3),
-    statusAbsentBg = Color(0xFFFFE3E0),
-    statusAbsentFg = Color(0xFFB3261E),
-    statusAbsentBorder = Color(0xFFF6ADA6),
-    statusLateBg = Color(0xFFFFEFD2),
-    statusLateFg = Color(0xFF8A5100),
-    statusLateBorder = Color(0xFFF2C77A),
-    statusEarlyBg = VioletContainerLight,
-    statusEarlyFg = Color(0xFF4F2FD6),
-    statusEarlyBorder = Color(0xFFC9BBFF),
+    accentAmber = Color(0xFF8A6100),
+    accentOrange = Color(0xFFB4441A),
+    statusPresentBg = Color(0xFFD6F0E2),
+    statusPresentFg = Color(0xFF0E6B3F),
+    statusPresentBorder = Color(0xFF94D2B0),
+    statusAbsentBg = Color(0xFFFBE0DA),
+    statusAbsentFg = Color(0xFFAE2A1B),
+    statusAbsentBorder = Color(0xFFEDAA9F),
+    statusLateBg = Color(0xFFFCEBC8),
+    statusLateFg = Color(0xFF855000),
+    statusLateBorder = Color(0xFFEAC476),
+    statusEarlyBg = Color(0xFFE7E0F5),
+    statusEarlyFg = Color(0xFF5B3E96),
+    statusEarlyBorder = Color(0xFFC8B8EA),
     statusLeaveBg = SkyContainerLight,
     statusLeaveFg = SkyLight,
-    statusLeaveBorder = Color(0xFFA9CCF5),
+    statusLeaveBorder = Color(0xFFAFC0EE),
     statusOvertimeBg = CoralContainerLight,
     statusOvertimeFg = CoralLight,
-    statusOvertimeBorder = Color(0xFFF5B0C8),
+    statusOvertimeBorder = Color(0xFF8FD3CA),
     goldBadgeBg = LimeContainerLight,
-    goldBadgeBorder = Color(0xFFB8DB5A),
+    goldBadgeBorder = Color(0xFFE3C060),
     goldBadgeFg = LimeOnContainerLight,
-    bannerSurface = Color(0xFF1B1446),
-    bannerOnSurface = Color(0xFFF3F0FF),
+    bannerSurface = Color(0xFF3D0F20),
+    bannerOnSurface = Color(0xFFF1F7F4),
     bannerAccent = LimeDark,
     info = SkyLight,
     infoContainer = SkyContainerLight,
     onInfoContainer = SkyOnContainerLight,
-    heroSurface = Color(0xFF5B3BEA),
+    heroSurface = Color(0xFF5E1430),
     onHeroSurface = Color(0xFFFFFFFF),
-    onHeroMuted = Color(0xFFDCD3FF),
-    heroSurfaceEnd = Color(0xFF8B5CF6),
+    onHeroMuted = Color(0xFFF3CFD9),
+    heroSurfaceEnd = Color(0xFF9A2B4C),
     energy = LimeDark,
-    onEnergy = Color(0xFF162000)
+    onEnergy = Color(0xFF261A00),
+    stitch = Color(0xFFD8C6B8)
 )
 
 val DarkAppExtendedColors = AppExtendedColors(
     isDark = true,
     primary = VioletDark,
-    primaryDark = Color(0xFF6C4EF5),
+    primaryDark = Color(0xFFE58AA2),
     primaryContainer = VioletContainerDark,
     onPrimaryContainer = VioletOnContainerDark,
     secondary = LimeDark,
@@ -241,44 +247,45 @@ val DarkAppExtendedColors = AppExtendedColors(
     textSecondary = TextOnDarkSecondary,
     textMuted = TextOnDarkMuted,
     accentPurpleBg = VioletContainerDark,
-    accentPurpleFg = Color(0xFFBBA6FF),
+    accentPurpleFg = Color(0xFFFFC2D1),
     accentPinkBg = CoralContainerDark,
     accentPinkFg = CoralDark,
-    accentAmber = Color(0xFFFFC96B),
-    accentOrange = Color(0xFFFFA77F),
-    statusPresentBg = Color(0xFF0D3524),
-    statusPresentFg = Color(0xFF7CEBB0),
-    statusPresentBorder = Color(0xFF1C6B46),
-    statusAbsentBg = Color(0xFF431613),
-    statusAbsentFg = Color(0xFFFFAAA2),
-    statusAbsentBorder = Color(0xFF85302A),
-    statusLateBg = Color(0xFF3D2A06),
-    statusLateFg = Color(0xFFFFCF7A),
-    statusLateBorder = Color(0xFF7A5512),
-    statusEarlyBg = VioletContainerDark,
-    statusEarlyFg = Color(0xFFBBA6FF),
-    statusEarlyBorder = Color(0xFF5B45B8),
+    accentAmber = Color(0xFFF4C46B),
+    accentOrange = Color(0xFFFFA684),
+    statusPresentBg = Color(0xFF0E3324),
+    statusPresentFg = Color(0xFF86E2B2),
+    statusPresentBorder = Color(0xFF1E6A47),
+    statusAbsentBg = Color(0xFF431812),
+    statusAbsentFg = Color(0xFFFFADA0),
+    statusAbsentBorder = Color(0xFF853226),
+    statusLateBg = Color(0xFF3D2B05),
+    statusLateFg = Color(0xFFF7CB72),
+    statusLateBorder = Color(0xFF7A5612),
+    statusEarlyBg = Color(0xFF2E2347),
+    statusEarlyFg = Color(0xFFCDBBF5),
+    statusEarlyBorder = Color(0xFF5A478F),
     statusLeaveBg = SkyContainerDark,
     statusLeaveFg = SkyDark,
-    statusLeaveBorder = Color(0xFF1E5A8F),
+    statusLeaveBorder = Color(0xFF34519B),
     statusOvertimeBg = CoralContainerDark,
     statusOvertimeFg = CoralDark,
-    statusOvertimeBorder = Color(0xFF8E2A52),
+    statusOvertimeBorder = Color(0xFF1E6B66),
     goldBadgeBg = LimeContainerDark,
-    goldBadgeBorder = Color(0xFF6C8A1C),
+    goldBadgeBorder = Color(0xFF8A6A12),
     goldBadgeFg = LimeDark,
-    bannerSurface = Color(0xFF1D1840),
-    bannerOnSurface = Color(0xFFF3F0FF),
+    bannerSurface = Color(0xFF3A0E1E),
+    bannerOnSurface = Color(0xFFF1F7F4),
     bannerAccent = LimeDark,
     info = SkyDark,
     infoContainer = SkyContainerDark,
     onInfoContainer = SkyOnContainerDark,
-    heroSurface = Color(0xFF4A2FD0),
+    heroSurface = Color(0xFF4A1027),
     onHeroSurface = Color(0xFFFFFFFF),
-    onHeroMuted = Color(0xFFD2C8FF),
-    heroSurfaceEnd = Color(0xFF7C3AED),
+    onHeroMuted = Color(0xFFF0C7D2),
+    heroSurfaceEnd = Color(0xFF7D2240),
     energy = LimeDark,
-    onEnergy = Color(0xFF162000)
+    onEnergy = Color(0xFF261A00),
+    stitch = Color(0xFF45363B)
 )
 val LocalAppColors = staticCompositionLocalOf { LightAppExtendedColors }
 

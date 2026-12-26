@@ -24,15 +24,15 @@ enum class ThemeMode(val label: String) {
 
 private val DarkColorScheme = darkColorScheme(
     primary = VioletDark,
-    onPrimary = Color.White,
+    onPrimary = Color(0xFF5E1130),
     primaryContainer = VioletContainerDark,
     onPrimaryContainer = VioletOnContainerDark,
     secondary = LimeDark,
-    onSecondary = Color(0xFF162000),
+    onSecondary = Color(0xFF2B1A00),
     secondaryContainer = LimeContainerDark,
     onSecondaryContainer = LimeOnContainerDark,
     tertiary = CoralDark,
-    onTertiary = Color(0xFF3F0019),
+    onTertiary = Color(0xFF00201E),
     tertiaryContainer = CoralContainerDark,
     onTertiaryContainer = CoralOnContainerDark,
     background = InkBackground,

@@ -4,19 +4,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-// "Nova" şekil ölçeği: büyük, dost canlısı yuvarlaklar.
+// "Kadife" şekil ölçeği: terzi işi, daha düzgün ve sakin köşeler.
 val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(16.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(26.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(26.dp)
 )
 
-val CardShape = RoundedCornerShape(26.dp)
-val HeroCardShape = RoundedCornerShape(32.dp)
+val CardShape = RoundedCornerShape(20.dp)
+val HeroCardShape = RoundedCornerShape(26.dp)
 val PillShape = RoundedCornerShape(percent = 50)
-val DialogShape = RoundedCornerShape(32.dp)
-val BottomSheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
-val FloatingNavShape = RoundedCornerShape(percent = 50)
+val DialogShape = RoundedCornerShape(26.dp)
+val BottomSheetShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+val FloatingNavShape = RoundedCornerShape(22.dp)
 val ChipShape = RoundedCornerShape(percent = 50)
