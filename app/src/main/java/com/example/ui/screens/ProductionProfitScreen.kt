@@ -976,8 +976,8 @@ fun IncomesTabContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text("Bu Ayki Toplam Gelir & Tahsilat", fontSize = 12.sp, color = TextMutedSleek)
+                    Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                        Text("Bu ay alınan para", fontSize = 12.sp, color = TextMutedSleek)
                         Text(
                             text = String.format(Locale("tr", "TR"), "%,.0f ₺", totalIncome),
                             fontSize = 22.sp,
@@ -985,7 +985,7 @@ fun IncomesTabContent(
                             color = StatusPresentFg
                         )
                         Text(
-                            text = "${incomes.size} Gelir / Tahsilat Kaydı",
+                            text = "${incomes.size} kayıt",
                             fontSize = 11.sp,
                             color = TextSecondarySleek
                         )
@@ -999,7 +999,7 @@ fun IncomesTabContent(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Gelir Ekle", fontWeight = FontWeight.Bold)
+                        Text("Gelir ekle", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -1168,7 +1168,7 @@ fun FinancialProfitTabContent(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "${TimeUtils.formatYearMonthToDisplay(selectedYearMonth)} - Aylık Finansal Bilanço",
+                    text = "${TimeUtils.formatYearMonthToDisplay(selectedYearMonth)} - Bu ayın hesabı",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextSecondarySleek
@@ -1188,7 +1188,7 @@ fun FinancialProfitTabContent(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "AYLIK NET KÂR",
+                            text = if (financialSummary.netProfit < 0) "BU AY ZARAR" else "BU AY KALAN KÂR",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = profitColor,
@@ -1203,7 +1203,7 @@ fun FinancialProfitTabContent(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Net Kâr Marjı: %${String.format(Locale("tr", "TR"), "%.1f", financialSummary.profitMarginPercentage)}",
+                            text = "Kâr oranı: %${String.format(Locale("tr", "TR"), "%.1f", financialSummary.profitMarginPercentage)}",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = profitColor
@@ -1241,7 +1241,7 @@ fun FinancialProfitTabContent(
                                 color = StatusPresentFg
                             )
                             Text(
-                                text = "Hakediş: ${String.format(Locale("tr", "TR"), "%,.0f ₺", financialSummary.totalProductionRevenue)}",
+                                text = "İşlerin tutarı: ${String.format(Locale("tr", "TR"), "%,.0f ₺", financialSummary.totalProductionRevenue)}",
                                 fontSize = 10.sp,
                                 color = TextMutedSleek
                             )
@@ -1455,7 +1455,7 @@ fun FinancialProfitTabContent(
 
                 // Payroll Row
                 CostRowItem(
-                    title = "Henüz ödenmemiş maaş tahakkuku (puantaj)",
+                    title = "Henüz ödenmemiş maaşlar",
                     amount = (financialSummary.totalAllExpenses - financialSummary.totalFactoryExpenses).coerceAtLeast(0.0),
                     total = financialSummary.totalAllExpenses,
                     categoryColor = PrimarySleek
@@ -1579,8 +1579,8 @@ fun ExpensesTabContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text("Bu Ayki Fabrika Giderleri", fontSize = 12.sp, color = TextMutedSleek)
+                    Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                        Text("Bu ayki giderler", fontSize = 12.sp, color = TextMutedSleek)
                         Text(
                             text = String.format(Locale("tr", "TR"), "%,.0f ₺", totalExpense),
                             fontSize = 22.sp,
@@ -1588,7 +1588,7 @@ fun ExpensesTabContent(
                             color = StatusAbsentFg
                         )
                         Text(
-                            text = "${expenses.size} Gider Kalemi Kayıtlı",
+                            text = "${expenses.size} kayıt",
                             fontSize = 11.sp,
                             color = TextSecondarySleek
                         )
@@ -1681,9 +1681,11 @@ fun ExpenseItemCard(
                         Spacer(modifier = Modifier.width(6.dp))
                     }
                     Text(
-                        text = expense.date,
+                        text = expense.date.split("-").let { p -> if (p.size == 3) "${p[2]}.${p[1]}.${p[0]}" else expense.date },
                         fontSize = 11.sp,
-                        color = TextMutedSleek
+                        color = TextMutedSleek,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
 
@@ -1847,7 +1849,7 @@ fun AddEditJobBatchDialog(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Tahmini Toplam Fason Hakediş: ${String.format(Locale("tr", "TR"), "%,.2f ₺", qty * price)}",
+                            text = "Bu işten alınacak toplam para: ${String.format(Locale("tr", "TR"), "%,.2f ₺", qty * price)}",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = StatusPresentFg,

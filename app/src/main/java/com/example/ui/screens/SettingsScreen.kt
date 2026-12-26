@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -529,7 +530,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = LocalAppColors.current.bannerAccent, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("👑 Süper Yönetici Paneli (Admin)", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text("Yönetici paneli", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
                     }
 
@@ -547,7 +548,7 @@ fun SettingsScreen(
                     ) {
                         Icon(Icons.Default.RocketLaunch, contentDescription = null, tint = PrimarySleek, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("❓ Uygulama Kullanım Rehberi & Eğitim", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = PrimarySleek)
+                        Text("Nasıl kullanılır? (adım adım rehber)", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = PrimarySleek)
                     }
 
                     // 📜 İŞLEM GEÇMİŞİ (DENETİM LOGLARI) - Patron veya Muhasebeci için
@@ -562,7 +563,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Default.Info, contentDescription = null, tint = LocalAppColors.current.bannerAccent, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("📜 İşlem Geçmişi & Denetim Logları", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text("İşlem geçmişi (kim ne değiştirdi)", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
                     }
 
@@ -771,7 +772,7 @@ fun SettingsScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Icon(Icons.Default.CloudDone, contentDescription = null, tint = LocalAppColors.current.tertiary, modifier = Modifier.size(22.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Firestore Otomatik Bulut Senkronizasyonu", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = LocalAppColors.current.statusPresentFg)
+                            Text("Otomatik yedekleme", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = LocalAppColors.current.statusPresentFg)
                         }
                     }
 
@@ -787,7 +788,7 @@ fun SettingsScreen(
                             Icon(Icons.Default.Check, contentDescription = null, tint = LocalAppColors.current.tertiary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                "Otomatik Senkronizasyon Aktif (İnternet bağlantısı sağlandığında WorkManager arka planda çalışır)",
+                                "Açık: İnternet olduğunda bilgileriniz kendiliğinden yedeklenir",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = LocalAppColors.current.statusPresentFg
@@ -796,7 +797,7 @@ fun SettingsScreen(
                     }
 
                     Text(
-                        "Uygulamadaki tüm tablolar (personeller, yoklamalar/puantaj, avans ve maaş ödemeleri, fason parti takibi, gelirler, giderler ve ayarlar) cihaz Wi-Fi veya mobil veriye bağlandığında otomatik olarak arka planda Firestore'a aktarılır.",
+                        "Personel, yoklama, maaş, avans, fason, gelir ve gider bilgileriniz internete yedeklenir. Telefonunuz kaybolsa veya değişse bile bilgileriniz kaybolmaz.",
                         fontSize = 12.sp,
                         color = LocalAppColors.current.statusPresentFg,
                         lineHeight = 16.sp
@@ -926,7 +927,7 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = gracePeriodMinutes,
                             onValueChange = { gracePeriodMinutes = it },
-                            label = { Text("Tolerans (dk)") },
+                            label = { Text("Geç sayılmama payı (dk)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             shape = MaterialTheme.shapes.small,
@@ -1025,14 +1026,14 @@ fun SettingsScreen(
                     // Individual day selector chips
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         daysOfWeek.forEach { (dow, name) ->
                             val isSelected = selectedDays.contains(dow)
                             Box(
                                 modifier = Modifier
-                                    .minimumInteractiveComponentSize()
-                                    .size(40.dp)
+                                    .weight(1f)
+                                    .aspectRatio(1f)
                                     .clip(CircleShape)
                                     .background(if (isSelected) PrimarySleek else SurfaceVariantSleek)
                                     .clickable {
@@ -1091,7 +1092,7 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = overtimeMultiplier,
                             onValueChange = { overtimeMultiplier = it },
-                            label = { Text("Mesai Katsayısı") },
+                            label = { Text("Fazla mesai çarpanı") },
                             placeholder = { Text("1.5") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
@@ -1467,7 +1468,8 @@ fun SettingsScreen(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
                         ) {
                             Box(
                                 modifier = Modifier
@@ -1741,7 +1743,7 @@ fun SettingsScreen(
                             color = appColors.textPrimary
                         )
                         Text(
-                            text = "Tüm veritabanını JSON olarak yedekle veya geri yükle",
+                            text = "Bütün bilgilerin yedeğini dosya olarak alın veya geri yükleyin",
                             style = MaterialTheme.typography.bodySmall,
                             color = appColors.textSecondary
                         )
@@ -1783,10 +1785,10 @@ fun SettingsScreen(
                         Icon(Icons.Default.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (isBackingUp) "Hazırlanıyor..." else "Yedeği dışa aktar",
+                            text = if (isBackingUp) "Hazırlanıyor..." else "Yedek al",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            maxLines = 1
+                            maxLines = 2
                         )
                     }
 
@@ -1805,11 +1807,11 @@ fun SettingsScreen(
                         Icon(Icons.Default.FileDownload, contentDescription = null, tint = appColors.primary, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (isRestoring) "Yükleniyor..." else "Yedekten geri yükle",
+                            text = if (isRestoring) "Yükleniyor..." else "Yedeği yükle",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = appColors.primary,
-                            maxLines = 1
+                            maxLines = 2
                         )
                     }
                 }
