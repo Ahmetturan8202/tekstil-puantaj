@@ -1,5 +1,21 @@
 package com.example.ui.screens
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.Sms
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import com.example.data.model.AdjustmentType
+import com.example.data.model.MonthlyEmployeeSummary
+import java.time.LocalDate
+import java.time.Period
+import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,9 +95,14 @@ fun EmployeeManagementScreen(
     val companySettings by viewModel.companySettings.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val selectedDept by viewModel.selectedDepartmentFilter.collectAsStateWithLifecycle()
+    val monthlySummaries by viewModel.monthlySummaries.collectAsStateWithLifecycle()
+    val selectedYearMonth by viewModel.selectedYearMonth.collectAsStateWithLifecycle()
+    val summaryById = remember(monthlySummaries) { monthlySummaries.associateBy { it.employee.id } }
     val c = LocalAppColors.current
+    val context = LocalContext.current
 
     var showAddDialog by remember { mutableStateOf(false) }
+    var advanceEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
     var editingEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
     var deletingEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
     var severanceEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
@@ -126,7 +147,7 @@ fun EmployeeManagementScreen(
             item(key = "header") {
                 ScreenHeader(
                     title = "Personel",
-            help = "Atölyenizde çalışan herkesin listesi.\n\n• Yeni işçi eklemek için ekle düğmesine basın; adını, maaşını ve telefonunu yazın.\n• Bir kişiye dokunarak bilgilerini düzenleyebilirsiniz.\n• İşten ayrılan kişiyi silmek yerine pasif yapın; eski kayıtları kaybolmaz.",
+            help = "Atölyenizde çalışan herkesin listesi.\n\n• Yeni işçi eklemek için ekle düğmesine basın; adını, maaşını ve telefonunu yazın.\n• Bir kişiye dokunarak bilgilerini düzenleyebilirsiniz.\n• Kartta bu ay kaç gün geldiğini, gelmediğini ve geç kaldığını görürsünüz.\n• "Ara" ve "WhatsApp" ile işçiye tek dokunuşla ulaşırsınız.\n• "Avans ver" ile verdiğiniz avans maaştan kendiliğinden düşülür.\n• İşten ayrılan kişiyi silmek yerine pasif yapın; eski kayıtları kaybolmaz.",
                     subtitle = "${allEmployees.count { it.isActive }} aktif · toplam ${allEmployees.size}"
                 ) {
                     HeaderIconButton(
@@ -185,7 +206,12 @@ fun EmployeeManagementScreen(
                             showSensitiveInfo = showSensitiveInfo,
                             onEdit = { editingEmployee = employee },
                             onDelete = { deletingEmployee = employee },
-                            onCalculateSeverance = { severanceEmployee = employee }
+                            onCalculateSeverance = { severanceEmployee = employee },
+                            monthSummary = summaryById[employee.id],
+                            monthTitle = TimeUtils.formatYearMonthToDisplay(selectedYearMonth),
+                            onCall = { openDialer(context, employee.phone) },
+                            onWhatsApp = { openWhatsApp(context, employee.phone) },
+                            onGiveAdvance = { advanceEmployee = employee }
                         )
                     }
                 }
@@ -212,6 +238,17 @@ fun EmployeeManagementScreen(
             onSave = { updatedEmp ->
                 viewModel.saveEmployee(updatedEmp)
                 editingEmployee = null
+            }
+        )
+    }
+    advanceEmployee?.let { emp ->
+        QuickAdvanceDialog(
+            employee = emp,
+            monthLabel = TimeUtils.formatYearMonthToDisplay(selectedYearMonth),
+            onDismiss = { advanceEmployee = null },
+            onSave = { amount, note ->
+                viewModel.addAdjustment(emp.id, AdjustmentType.ADVANCE, amount, note)
+                advanceEmployee = null
             }
         )
     }
@@ -244,7 +281,12 @@ fun EmployeeItemCard(
     showSensitiveInfo: Boolean = false,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    onCalculateSeverance: () -> Unit = {}
+    onCalculateSeverance: () -> Unit = {},
+    monthSummary: MonthlyEmployeeSummary? = null,
+    monthTitle: String = "Bu ay",
+    onCall: () -> Unit = {},
+    onWhatsApp: () -> Unit = {},
+    onGiveAdvance: () -> Unit = {}
 ) {
     val c = LocalAppColors.current
     AppCard(
@@ -283,6 +325,17 @@ fun EmployeeItemCard(
                     style = MaterialTheme.typography.labelLarge,
                     color = c.primary
                 )
+                val tenure = remember(employee.startDate, employee.sgkEntryDate) {
+                    formatTenure(employee.startDate.ifBlank { employee.sgkEntryDate })
+                }
+                if (tenure != null) {
+                    Text(
+                        tenure,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textSecondary,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
                 if (employee.phone.isNotBlank()) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
                         Icon(Icons.Default.Phone, null, modifier = Modifier.size(13.dp), tint = c.textSecondary)
@@ -327,18 +380,162 @@ fun EmployeeItemCard(
                 }
             }
         }
+        if (monthSummary != null && employee.isActive) {
+            val advanceTotal = monthSummary.adjustments
+                .filter { it.type == AdjustmentType.ADVANCE }
+                .sumOf { it.amount }
+            Spacer(Modifier.height(8.dp))
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = c.surfaceContainerLow,
+                modifier = Modifier.fillMaxWidth().padding(end = 10.dp)
+            ) {
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    Text(monthTitle, style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                        MonthStat("${monthSummary.daysPresent}", "gün geldi", c.statusPresentFg, Modifier.weight(1f))
+                        MonthStat("${monthSummary.daysAbsent}", "gün gelmedi", c.statusAbsentFg, Modifier.weight(1f))
+                        MonthStat("${monthSummary.daysLate}", "kez geç", c.statusLateFg, Modifier.weight(1f))
+                    }
+                    if (advanceTotal > 0) {
+                        Text(
+                            "Verilen avans: ${TimeUtils.formatCurrency(advanceTotal)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.textPrimary,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
         Spacer(Modifier.height(8.dp))
-        Surface(
-            onClick = onCalculateSeverance,
-            shape = RoundedCornerShape(18.dp),
-            color = c.surfaceContainerLow,
-            modifier = Modifier.fillMaxWidth().padding(end = 10.dp).defaultMinSize(minHeight = 44.dp).testTag("severance_calc_button_${employee.id}")
-        ) {
-            Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.AccountBalanceWallet, null, modifier = Modifier.size(16.dp), tint = c.primary)
-                Spacer(Modifier.width(6.dp))
-                Text("Kıdem / ihbar tazminatı hesapla", style = MaterialTheme.typography.labelLarge, color = c.primary, maxLines = 1)
+        Column(Modifier.fillMaxWidth().padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (employee.phone.isNotBlank()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CardQuickAction(Icons.Default.Call, "Ara", Modifier.weight(1f).testTag("call_employee_${employee.id}"), onCall)
+                    CardQuickAction(Icons.Default.Sms, "WhatsApp", Modifier.weight(1f).testTag("whatsapp_employee_${employee.id}"), onWhatsApp)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (employee.isActive) {
+                    CardQuickAction(Icons.Default.Payments, "Avans ver", Modifier.weight(1f).testTag("advance_employee_${employee.id}"), onGiveAdvance)
+                }
+                CardQuickAction(Icons.Default.AccountBalanceWallet, "Tazminat hesapla", Modifier.weight(1f).testTag("severance_calc_button_${employee.id}"), onCalculateSeverance)
             }
         }
     }
+}
+
+@Composable
+private fun MonthStat(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
+    val c = LocalAppColors.current
+    Column(modifier) {
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = color)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 1)
+    }
+}
+
+@Composable
+private fun CardQuickAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val c = LocalAppColors.current
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(18.dp),
+        color = c.surfaceContainerLow,
+        modifier = modifier.defaultMinSize(minHeight = 44.dp)
+    ) {
+        Row(
+            Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, null, modifier = Modifier.size(16.dp), tint = c.primary)
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, color = c.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun QuickAdvanceDialog(
+    employee: EmployeeEntity,
+    monthLabel: String,
+    onDismiss: () -> Unit,
+    onSave: (Double, String) -> Unit
+) {
+    var amountText by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    val amount = amountText.replace(".", "").replace(",", ".").toDoubleOrNull()
+    val valid = amount != null && amount > 0
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("${employee.fullName} - avans ver") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Verdiğiniz avans $monthLabel maaşından kendiliğinden düşülür.", style = MaterialTheme.typography.bodyMedium)
+                OutlinedTextField(
+                    value = amountText,
+                    onValueChange = { v -> amountText = v.filter { it.isDigit() || it == ',' || it == '.' }.take(10) },
+                    label = { Text("Tutar (₺)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth().testTag("quick_advance_amount")
+                )
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it.take(80) },
+                    label = { Text("Not (isteğe bağlı)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = { amount?.let { onSave(it, note.trim()) } }, enabled = valid) { Text("Kaydet") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("İptal") } }
+    )
+}
+
+private fun formatTenure(dateText: String): String? {
+    if (dateText.isBlank()) return null
+    val start = runCatching { LocalDate.parse(dateText.trim()) }.getOrNull()
+        ?: runCatching { LocalDate.parse(dateText.trim(), DateTimeFormatter.ofPattern("dd.MM.yyyy")) }.getOrNull()
+        ?: return null
+    val p = Period.between(start, LocalDate.now())
+    if (p.isNegative) return null
+    return when {
+        p.years > 0 && p.months > 0 -> "${p.years} yıl ${p.months} aydır çalışıyor"
+        p.years > 0 -> "${p.years} yıldır çalışıyor"
+        p.months > 0 -> "${p.months} aydır çalışıyor"
+        else -> "Bu ay işe başladı"
+    }
+}
+
+private fun phoneDigitsForWhatsApp(phone: String): String {
+    val d = phone.filter { it.isDigit() }
+    return when {
+        d.startsWith("90") && d.length == 12 -> d
+        d.startsWith("0") && d.length == 11 -> "9$d"
+        d.length == 10 -> "90$d"
+        else -> d
+    }
+}
+
+private fun openDialer(context: Context, phone: String) {
+    runCatching {
+        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${phone.filter { it.isDigit() || it == '+' }}")))
+    }
+}
+
+private fun openWhatsApp(context: Context, phone: String) {
+    val ok = runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/${phoneDigitsForWhatsApp(phone)}")))
+    }.isSuccess
+    if (!ok) Toast.makeText(context, "WhatsApp açılamadı", Toast.LENGTH_SHORT).show()
 }
