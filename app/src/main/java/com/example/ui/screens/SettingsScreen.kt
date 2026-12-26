@@ -927,7 +927,7 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = gracePeriodMinutes,
                             onValueChange = { gracePeriodMinutes = it },
-                            label = { Text("Geç sayılmama payı (dk)") },
+                            label = { Text("Geç payı (dk)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
                             shape = MaterialTheme.shapes.small,
@@ -1036,6 +1036,7 @@ fun SettingsScreen(
                                     .aspectRatio(1f)
                                     .clip(CircleShape)
                                     .background(if (isSelected) PrimarySleek else SurfaceVariantSleek)
+                                    .border(1.dp, if (isSelected) PrimarySleek else OutlineSleek, CircleShape)
                                     .clickable {
                                         selectedDays = if (isSelected) {
                                             if (selectedDays.size > 1) selectedDays - dow else selectedDays
@@ -1092,7 +1093,7 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = overtimeMultiplier,
                             onValueChange = { overtimeMultiplier = it },
-                            label = { Text("Fazla mesai çarpanı") },
+                            label = { Text("Mesai çarpanı") },
                             placeholder = { Text("1.5") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,

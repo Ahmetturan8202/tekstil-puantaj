@@ -1680,14 +1680,15 @@ fun ExpenseItemCard(
                         }
                         Spacer(modifier = Modifier.width(6.dp))
                     }
-                    Text(
-                        text = expense.date.split("-").let { p -> if (p.size == 3) "${p[2]}.${p[1]}.${p[0]}" else expense.date },
-                        fontSize = 11.sp,
-                        color = TextMutedSleek,
-                        maxLines = 1,
-                        softWrap = false
-                    )
                 }
+
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = expense.date.split("-").let { p -> if (p.size == 3) "${p[2]}.${p[1]}.${p[0]}" else expense.date },
+                    fontSize = 11.sp,
+                    color = TextMutedSleek,
+                    maxLines = 1
+                )
 
                 Spacer(modifier = Modifier.height(4.dp))
 
