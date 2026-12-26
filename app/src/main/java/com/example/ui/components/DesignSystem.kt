@@ -363,13 +363,14 @@ fun ScreenHeader(
             }
             Text(title, style = MaterialTheme.typography.headlineLarge, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (!help.isNullOrBlank()) {
                 HeaderIconButton(
                     icon = androidx.compose.material.icons.Icons.AutoMirrored.Filled.HelpOutline,
                     contentDescription = "Bu ekran ne işe yarar?",
                     onClick = { showHelp = true },
-                    tint = c.primary
+                    tint = c.primary,
+                    label = "Yardım"
                 )
             }
             actions()
@@ -397,28 +398,44 @@ fun HeaderIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tint: Color = LocalAppColors.current.textPrimary,
-    badge: Boolean = false
+    badge: Boolean = false,
+    label: String? = null
 ) {
     val c = LocalAppColors.current
-    Box(modifier) {
-        Surface(
-            onClick = onClick,
-            shape = CircleShape,
-            color = c.surfaceContainer,
-            modifier = Modifier.size(46.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription, tint = tint, modifier = Modifier.size(21.dp)) }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box {
+            Surface(
+                onClick = onClick,
+                shape = CircleShape,
+                color = c.surfaceContainer,
+                modifier = Modifier.size(46.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription, tint = tint, modifier = Modifier.size(21.dp)) }
+            }
+            if (badge) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(5.dp).size(11.dp).clip(CircleShape)
+                        .background(c.tertiary)
+                        .border(2.dp, c.background, CircleShape)
+                )
+            }
         }
-        if (badge) {
-            Box(
-                Modifier.align(Alignment.TopEnd).padding(5.dp).size(11.dp).clip(CircleShape)
-                    .background(c.tertiary)
-                    .border(2.dp, c.background, CircleShape)
+        if (!label.isNullOrBlank()) {
+            // Simgenin ne yaptigi altinda yazar; buyuk yazi ayarinda tasmamasi icin sabit boyut
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            Text(
+                label,
+                fontSize = with(density) { 11.dp.toSp() },
+                lineHeight = with(density) { 13.dp.toSp() },
+                fontWeight = FontWeight.SemiBold,
+                color = c.textSecondary,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.padding(top = 3.dp)
             )
         }
     }
 }
-
 /** Ay / gün geçiş çubuğu: yuvarlak oklar + ortada iri etiket. */
 @Composable
 fun PeriodSwitcher(
