@@ -133,14 +133,16 @@ fun EmployeeManagementScreen(
                         icon = if (showSensitiveInfo) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                         contentDescription = if (showSensitiveInfo) "TC ve IBAN bilgilerini gizle" else "TC ve IBAN bilgilerini göster",
                         onClick = { showSensitiveInfo = !showSensitiveInfo },
-                        modifier = Modifier.testTag("employee_privacy_toggle")
+                        label = if (showSensitiveInfo) "Gizle" else "TC/IBAN",
+                            modifier = Modifier.testTag("employee_privacy_toggle")
                     )
                     Spacer(Modifier.width(8.dp))
                     HeaderIconButton(
                         icon = Icons.Default.CloudSync,
                         contentDescription = "Buluta eşitle",
                         onClick = { viewModel.syncAllEmployeesToCloud() },
-                        modifier = Modifier.testTag("sync_employees_button")
+                        label = "Yedekle",
+                            modifier = Modifier.testTag("sync_employees_button")
                     )
                 }
             }

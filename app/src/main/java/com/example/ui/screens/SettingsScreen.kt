@@ -377,6 +377,7 @@ fun SettingsScreen(
                                 Text(
                                     text = label,
                                     style = MaterialTheme.typography.labelLarge,
+                                    fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { 13.dp.toSp() },
                                     maxLines = 1,
                                     softWrap = false
                                 )

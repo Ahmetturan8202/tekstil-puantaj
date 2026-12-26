@@ -177,7 +177,7 @@ fun ProductionProfitScreen(
         )
         Spacer(modifier = Modifier.height(10.dp))
         val subTabs = listOf(
-            Triple("Partiler", Icons.Default.PrecisionManufacturing, 0),
+            Triple("İşler", Icons.Default.PrecisionManufacturing, 0),
             Triple("Gelir (${incomes.size})", Icons.Default.Payments, 1),
             Triple("Gider (${expenses.size})", Icons.Default.ReceiptLong, 2),
             Triple("Kâr", Icons.Default.Analytics, 3)
@@ -421,7 +421,7 @@ fun BatchesTabContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Parti & Fason Sipariş Özeti",
+                            text = "Gelen işlerin özeti",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimarySleek
@@ -457,7 +457,7 @@ fun BatchesTabContent(
                     ) {
                         // Total Order Value
                         KpiBox(
-                            title = "Toplam Sipariş",
+                            title = "İşlerin tutarı",
                             value = String.format(Locale("tr", "TR"), "%,.0f ₺", totalBatchRevenue),
                             icon = Icons.Default.Payments,
                             bgColor = PrimaryContainerSleek.copy(alpha = 0.5f),
@@ -466,7 +466,7 @@ fun BatchesTabContent(
                         )
                         // Total Collected
                         KpiBox(
-                            title = "Tahsil Edilen",
+                            title = "Alınan para",
                             value = String.format(Locale("tr", "TR"), "%,.0f ₺", totalCollected),
                             icon = Icons.Default.CheckCircle,
                             bgColor = StatusPresentBg,
@@ -475,7 +475,7 @@ fun BatchesTabContent(
                         )
                         // Remaining Balance to collect
                         KpiBox(
-                            title = "Kalan Alacak",
+                            title = "Alınacak para",
                             value = String.format(Locale("tr", "TR"), "%,.0f ₺", totalRemainingPayment),
                             icon = Icons.Default.HourglassTop,
                             bgColor = StatusLateBg,
@@ -502,13 +502,13 @@ fun BatchesTabContent(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Yeni Parti İş Ekle", fontWeight = FontWeight.Bold)
+                    Text("Yeni iş ekle", fontWeight = FontWeight.Bold)
                 }
 
                 FilterChip(
                     selected = filterActiveOnly,
                     onClick = { filterActiveOnly = !filterActiveOnly },
-                    label = { Text(if (filterActiveOnly) "Sadece Aktifler" else "Tüm Partiler") },
+                    label = { Text(if (filterActiveOnly) "Devam edenler" else "Tüm işler") },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = PrimaryContainerSleek,
                         selectedLabelColor = PrimarySleek
@@ -523,7 +523,7 @@ fun BatchesTabContent(
                     icon = Icons.Default.PrecisionManufacturing,
                     title = "Henüz kayıtlı parti iş bulunmuyor.",
                     description = "Fason işinizi, birim fiyatını ve teslim tarihini kaydederek günlük üretim ve kârlılığı takip edebilirsiniz.",
-                    actionLabel = "Yeni Parti İş Ekle",
+                    actionLabel = "Yeni iş ekle",
                     onActionClick = onAddBatch,
                     modifier = Modifier.padding(vertical = 12.dp)
                 )
@@ -799,7 +799,7 @@ fun JobBatchCard(
 
                     if (!isFullyPaid) {
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Kalan Alacak", fontSize = 10.sp, color = TextMutedSleek)
+                            Text("Alınacak para", fontSize = 10.sp, color = TextMutedSleek)
                             Text(
                                 text = String.format(Locale("tr", "TR"), "%,.0f ₺", remainingToCollect),
                                 fontSize = 13.sp,
@@ -1231,7 +1231,7 @@ fun FinancialProfitTabContent(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.AutoMirrored.Filled.TrendingUp, contentDescription = null, tint = StatusPresentFg, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Tahsil Edilen", fontSize = 11.sp, color = TextMutedSleek)
+                                Text("Alınan para", fontSize = 11.sp, color = TextMutedSleek)
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(

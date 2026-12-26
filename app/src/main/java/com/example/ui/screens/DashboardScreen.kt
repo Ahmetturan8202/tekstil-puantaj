@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.HelpOutline
@@ -195,6 +196,7 @@ fun DashboardScreen(
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         showNotificationCenter = true
                     },
+                    label = "Bildirim",
                     modifier = Modifier.testTag("dashboard_notification_bell_btn")
                 )
             }
@@ -304,6 +306,31 @@ fun DashboardScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     HeroChip("Mesai ${settings.shiftStartTime}–${settings.shiftEndTime}")
                     HeroChip("Öğle arası ${settings.lunchBreakMinutes} dk")
+                }
+                if (totalActive > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    TextButton(
+                        onClick = {
+                            val dateText = TimeUtils.formatDateToDisplay(selectedDate).substringBeforeLast(",")
+                            val text = buildString {
+                                append("${settings.companyName} - $dateText yoklama\n")
+                                append("Gelen: ${stats.presentCount} / ${stats.totalEmployees} kişi\n")
+                                if (stats.lateCount > 0) append("Geç kalan: ${stats.lateCount} kişi\n")
+                                if (stats.onLeaveCount > 0) append("İzinli: ${stats.onLeaveCount} kişi\n")
+                                if (absentToday.isNotEmpty()) append("Gelmeyenler: ${absentToday.joinToString(", ") { it.fullName }}\n")
+                            }
+                            val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(android.content.Intent.EXTRA_TEXT, text.trim())
+                            }
+                            runCatching { context.startActivity(android.content.Intent.createChooser(send, "Özeti paylaş")) }
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("dashboard_share_summary_btn")
+                    ) {
+                        Icon(Icons.Default.Share, null, tint = c.onHeroSurface, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Günün özetini paylaş (WhatsApp vb.)", color = c.onHeroSurface, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }

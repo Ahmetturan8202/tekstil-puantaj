@@ -128,6 +128,7 @@ fun SalaryReportScreen(
                     icon = if (showSensitiveInfo) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                     contentDescription = if (showSensitiveInfo) "TC ve IBAN gizle" else "TC ve IBAN göster",
                     onClick = { showSensitiveInfo = !showSensitiveInfo },
+                    label = if (showSensitiveInfo) "Gizle" else "TC/IBAN",
                     modifier = Modifier.testTag("salary_privacy_toggle")
                 )
             }
@@ -212,7 +213,7 @@ fun SalaryReportScreen(
                     ) {
                         Icon(Icons.Default.Calculate, null, tint = c.primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Hesaplayıcı", color = c.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        Text("Maaş hesapla", color = c.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = { showExportDialog = true },

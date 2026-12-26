@@ -136,6 +136,7 @@ fun MonthlyPuantajScreen(
                     icon = if (showSensitiveInfo) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                     contentDescription = if (showSensitiveInfo) "TC ve IBAN gizle" else "TC ve IBAN göster",
                     onClick = { showSensitiveInfo = !showSensitiveInfo },
+                    label = if (showSensitiveInfo) "Gizle" else "TC/IBAN",
                     modifier = Modifier.testTag("puantaj_privacy_toggle")
                 )
             }
@@ -174,7 +175,7 @@ fun MonthlyPuantajScreen(
                     ) {
                         Icon(Icons.Default.Share, null, tint = c.primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Metin paylaş", color = c.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        Text("Paylaş", color = c.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                     }
                 }
                 AppSearchField(
