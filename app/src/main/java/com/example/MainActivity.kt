@@ -701,9 +701,9 @@ fun TekstilYoklamaApp(
                         AppNavTab.ADMIN_PANEL
                     )
                 }
-                // Muhasebeci yalnızca kendi sekmelerini görebilir (ör. patron ana sayfası veya ayarlar açılmaz)
+                // Muhasebeci yalnızca kendi sekmelerini görebilir (patron ana sayfası açılmaz)
                 val accountantTabs = remember {
-                    setOf(AppNavTab.ACCOUNTANT_PORTAL, AppNavTab.MONTHLY_PUANTAJ, AppNavTab.SALARY_REPORT, AppNavTab.EMPLOYEES)
+                    setOf(AppNavTab.ACCOUNTANT_PORTAL, AppNavTab.MONTHLY_PUANTAJ, AppNavTab.SALARY_REPORT, AppNavTab.EMPLOYEES, AppNavTab.SETTINGS)
                 }
                 val safeTab = if (isAccountantMode && currentTab !in accountantTabs) AppNavTab.ACCOUNTANT_PORTAL else currentTab
                 AnimatedContent(
