@@ -456,9 +456,9 @@ private fun FloatingPillBottomBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .padding(horizontal = 6.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                horizontalArrangement = Arrangement.spacedBy(1.dp)
             ) {
                 items.forEach { item ->
                     val isSelected = selectedTab == item.tab
@@ -484,7 +484,7 @@ private fun FloatingPillBottomBar(
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onSelect(item.tab)
                             }
-                            .padding(vertical = 6.dp, horizontal = 2.dp)
+                            .padding(vertical = 6.dp, horizontal = 0.dp)
                             .testTag(item.testTag),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
@@ -499,7 +499,7 @@ private fun FloatingPillBottomBar(
                         Text(
                             text = item.label,
                             // Alt menu yazisi buyuk yazi ayarindan etkilenmez, tasma olmaz
-                            fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { 11.dp.toSp() },
+                            fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { 10.dp.toSp() },
                             lineHeight = with(androidx.compose.ui.platform.LocalDensity.current) { 13.dp.toSp() },
                             fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
                             color = tint,
