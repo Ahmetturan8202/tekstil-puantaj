@@ -91,7 +91,7 @@ data class TutorialStep(
     val keyFeatures: List<String>,
     val proTip: String,
     val targetTab: AppNavTab? = null,
-    val buttonText: String = "Sonraki Adım"
+    val buttonText: String = "İleri"
 )
 
 @Composable
@@ -104,87 +104,87 @@ fun AppOnboardingTutorialDialog(
         listOf(
             TutorialStep(
                 stepNumber = 1,
-                title = "Güvenli Google Girişi & Veri İzolasyonu",
-                subtitle = "Şifresiz, tek tıkla bulut senkronizasyonu ve tam gizlilik",
-                icon = Icons.Default.Security,
-                iconBgColor = colors.statusLeaveBg,
-                iconFgColor = colors.primary,
-                description = "Uygulamada manuel şifre karmaşası tamamen kaldırılmıştır. Tüm kimlik doğrulama işlemleri Android yerleşik Google Sign-In altyapısıyla gerçekleştirilir. Hesaptan çıkış yapıldığında veya başka bir hesaba geçildiğinde cihazdaki tüm yerel veriler anında sıfırlanarak tam veri izolasyonu sağlanır.",
-                keyFeatures = listOf(
-                    "Yerleşik Google Sign-In ile güvenli, şifresiz giriş ve kayıt",
-                    "Kayıtlı olmayan Google hesapları için zorunlu Rol & Atölye Bilgi formu",
-                    "Çıkış yapıldığında yerel veritabanının temizlenmesiyle tam veri güvenliği",
-                    "Firestore bulut altyapısıyla cihaz değişse bile verilerin korunması"
-                ),
-                proTip = "Yeni hesap açarken seçtiğiniz rol ve atölye bilgileri eksiksiz kaydedilmeden ana sisteme erişilemez.",
-                targetTab = AppNavTab.DASHBOARD
-            ),
-            TutorialStep(
-                stepNumber = 2,
-                title = "Otomatik Puantaj Kolaylığı (Hızlı Yoklama)",
-                subtitle = "Her sabah herkesi tek tek işaretlemeye son!",
+                title = "Her sabah yoklama alın",
+                subtitle = "Alttaki \"Yoklama\" düğmesine basın",
                 icon = Icons.Default.AssignmentTurnedIn,
                 iconBgColor = colors.statusPresentBg,
                 iconFgColor = colors.tertiary,
-                description = "Sistem, her yeni iş gününde tüm personeli otomatik olarak 'Geldi (Tam Gün Çalıştı)' olarak kabul eder. Her gün herkesi tek tek işaretlemenize gerek yoktur; zaman kazanmanız için sadece o gün gelmeyenleri, izinli/raporlu olanları veya fazla mesai yapan istisnaları sisteme işlemeniz yeterlidir.",
+                description = "Herkes \"Geldi\" sayılır. Siz sadece gelmeyeni, geç kalanı veya izinli olanı işaretlersiniz. Bitince \"Yoklamayı Bitir\" düğmesine basın.",
                 keyFeatures = listOf(
-                    "Otomatik 'Geldi' kabulü sayesinde sabahları sıfır zaman kaybı",
-                    "Sadece gelmeyen, geç kalan veya izinli personeli birkaç saniyede işaretleme",
-                    "1.5x normal ve 2.0x pazar fazla mesai saatlerini kolayca ekleme",
-                    "Ay sonunda 30 günlük resmi puantaj cetvelinin tek tıkla hazır olması"
+                    "Gelmeyen kişinin kartında \"Gelmedi\" düğmesine basın",
+                    "Geç kalan için \"Geç\", izinli için \"İzin\" düğmesine basın",
+                    "Fazla mesai yapan için \"Mesai\" düğmesine basın",
+                    "Yoklamayı unutursanız saat 10:00'da telefonunuza hatırlatma gelir"
                 ),
-                proTip = "Her gün herkesi tek tek yazmakla vakit kaybetmeyin; yalnızca devamsız veya mesai yapan istisnaları değiştirmeniz yeterlidir.",
+                proTip = "Kartı sağa kaydırırsanız \"Geldi\", sola kaydırırsanız \"Gelmedi\" olur.",
                 targetTab = AppNavTab.DAILY_ATTENDANCE
             ),
             TutorialStep(
-                stepNumber = 3,
-                title = "3'lü Rol Mimarisi & Katı Yetkilendirme",
-                subtitle = "Patron, Yetkili Usta ve Mali Müşavir için özel ekranlar",
+                stepNumber = 2,
+                title = "İşçilerinizi ekleyin",
+                subtitle = "Alttaki \"Personel\" düğmesine basın",
                 icon = Icons.Default.Engineering,
                 iconBgColor = colors.statusEarlyBg,
                 iconFgColor = colors.statusEarlyFg,
-                description = "Uygulama katı bir rol ayrımı uygular. Giriş yapan Google hesabının rolüne göre sadece izin verilen modül açılır ve yetkisiz alanlar kilitlenir:\n• Patron: Tüm atölye yönetimi, finans, kâr/zarar, personel maaşları ve ayarlar.\n• Yetkili Usta: Maaş ve kasa verileri tamamen gizli, sadece günlük yoklama ekranı.\n• Mali Müşavir: Müşavir Portalı, SGK puantaj dökümleri ve resmi maaş icmalleri.",
+                description = "\"Personel ekle\" düğmesine basın. Adını, bölümünü ve maaşını yazıp \"Kaydet\" deyin. TC ve IBAN yazmak zorunlu değildir.",
                 keyFeatures = listOf(
-                    "1- Patron: Atölye finansmanı, personel hakedişleri ve kasa bilançosu",
-                    "2- Yetkili Usta: Maaş ve kârları görmeden sadece günlük yoklama yapabilme",
-                    "3- Mali Müşavir: Atölyeye özel resmi puantaj ve bordro dökümleri",
-                    "Rol dışı sekmelere ve yetkisiz sayfalara erişim katı şekilde engellenir"
+                    "Kalem simgesi: işçinin bilgilerini değiştirir",
+                    "Çöp kutusu simgesi: işçiyi listeden çıkarır",
+                    "\"TC/IBAN\" düğmesi: gizli bilgileri gösterir veya gizler",
+                    "\"Yedekle\" düğmesi: bilgileri internete yedekler"
                 ),
-                proTip = "Ayarlar menüsünden muhasebecinizin ve ustanızın Gmail adreslerini tanımlayarak güvenle erişim sağlayabilirsiniz.",
-                targetTab = AppNavTab.SETTINGS
+                proTip = "Maaşı aylık, günlük veya saatlik olarak girebilirsiniz.",
+                targetTab = AppNavTab.EMPLOYEES
             ),
             TutorialStep(
-                stepNumber = 4,
-                title = "Atölye Gider & Kasa Takibi (Maliyet Kontrolü)",
-                subtitle = "Kira, fatura, iplik ve genel atölye masrafları",
+                stepNumber = 3,
+                title = "Maaşlar kendiliğinden hesaplanır",
+                subtitle = "Alttaki \"Maaş\" düğmesine basın",
                 icon = Icons.Default.Calculate,
                 iconBgColor = colors.statusLateBg,
                 iconFgColor = colors.accentAmber,
-                description = "Atölyenizin aylık tüm genel işletme giderlerini (kira, elektrik/su faturaları, personel yemeği, servis, iplik vb.) ve fason dış işleme masraflarını kaydedin. Personel maaşları ve işletme giderleri otomatik toplanarak net kârınız hesaplanır.",
+                description = "Yoklamaya göre her işçinin bu ay ne kadar alacağı hesaplanır. Gelmediği günler ve geç kalmalar düşülür, fazla mesai eklenir.",
                 keyFeatures = listOf(
-                    "Kira, Elektrik, Yemek, İplik & Malzeme gider kategorileri",
-                    "Tekrarlayan aylık sabit masrafların otomatik işlenmesi",
-                    "Fason Hasılatı - (Maaşlar + Atölye Giderleri) = Gerçek Net Kâr",
-                    "Güncel atölye kasa bakiyesi ve nakit akış takibi"
+                    "Maaşı verdiğinizde \"Maaşı öde\" düğmesine basın",
+                    "Avans verdiyseniz \"Avans\" düğmesine basıp yazın, maaştan düşülür",
+                    "\"Pusula\" düğmesi işçiye verilecek maaş kâğıdını hazırlar",
+                    "\"Puantaj\" ekranında kimin ayda kaç gün geldiğini görürsünüz"
                 ),
-                proTip = "Ödenen her masrafı anında gidere işleyerek ay sonundaki beklenmedik maliyetleri engelleyebilirsiniz.",
-                targetTab = AppNavTab.DASHBOARD
+                proTip = "Ödediğiniz maaşlar giderlere kendiliğinden eklenir.",
+                targetTab = AppNavTab.SALARY_REPORT
+            ),
+            TutorialStep(
+                stepNumber = 4,
+                title = "Fason işlerinizi ve giderlerinizi yazın",
+                subtitle = "Alttaki \"Fason\" düğmesine basın",
+                icon = Icons.Default.Calculate,
+                iconBgColor = colors.statusLeaveBg,
+                iconFgColor = colors.primary,
+                description = "Gelen her işi \"Yeni iş ekle\" ile yazın. Aldığınız parayı \"Gelir\", kira ve fatura gibi masrafları \"Gider\" bölümüne yazın. \"Kâr\" bölümü ay sonunda ne kadar kazandığınızı gösterir.",
+                keyFeatures = listOf(
+                    "İşler: hangi iş, kaç adet, adet fiyatı, teslim günü",
+                    "Gelir: iş sahibinden aldığınız paralar",
+                    "Gider: kira, elektrik, yemek, iplik gibi masraflar",
+                    "Kâr: gelirden giderler ve maaşlar çıkınca kalan para"
+                ),
+                proTip = "Masrafı yaptığınız gün yazarsanız ay sonunda unutmazsınız.",
+                targetTab = AppNavTab.BATCH_PRODUCTION
             ),
             TutorialStep(
                 stepNumber = 5,
-                title = "İşlem Geçmişi (Audit Log) & Denetim",
-                subtitle = "Kimin, ne zaman, hangi değişikliği yaptığı şeffafça kayıt altında",
+                title = "Ustanızı ve muhasebecinizi ekleyin",
+                subtitle = "Ayarlar'dan Gmail adreslerini yazın",
                 icon = Icons.Default.Security,
                 iconBgColor = colors.statusPresentBg,
                 iconFgColor = colors.tertiary,
-                description = "Atölye yönetiminde şeffaflık esastır. Puantajda yapılan devamsızlık ve mesai düzeltmeleri, silinen kayıtlar, avans ödemeleri ve fason güncellemeleri kimin hangi saatte yaptığıyla birlikte sistem loglarına (Audit Log) kaydedilir.",
+                description = "Ustanız uygulamaya girince sadece yoklama alabilir; maaşları ve kârı göremez. Muhasebeciniz puantaj ve maaş listelerini görüp indirebilir.",
                 keyFeatures = listOf(
-                    "Yoklama ve mesai düzenlemelerinin tarih, saat ve kullanıcı izi",
-                    "Avans, prim ve maaş kesintilerinin detaylı işlem günlüğü",
-                    "Yetkisiz veya şüpheli hareketlerin anında tespiti",
-                    "Ayarlar menüsünden tüm geçmiş sistem loglarını inceleyebilme"
+                    "Ayarlar'da \"Atölye Ustası\" bölümüne ustanın Gmail adresini yazın",
+                    "\"Mali Müşavir\" bölümüne muhasebecinin Gmail adresini yazın",
+                    "Ana sayfadaki \"Mesajlar\" ile birbirinize yazabilirsiniz",
+                    "Bir sorun olursa ana sayfadaki \"Destek\" düğmesinden bize yazın"
                 ),
-                proTip = "Ustanızın veya çalışanların yaptığı yoklama düzeltmelerini Ayarlar > Sistem Logları ekranından dilediğiniz an inceleyebilirsiniz.",
+                proTip = "Her ekranın üstündeki \"?\" (Yardım) düğmesi o ekranın ne işe yaradığını anlatır.",
                 targetTab = AppNavTab.SETTINGS
             )
         )
@@ -244,7 +244,7 @@ fun AppOnboardingTutorialDialog(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Kullanım Rehberi • Adım ${step.stepNumber} / ${steps.size}",
+                                text = "Adım ${step.stepNumber} / ${steps.size}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = OnPrimaryContainerSleek
@@ -253,7 +253,7 @@ fun AppOnboardingTutorialDialog(
                     }
 
                     TextButton(onClick = onDismiss) {
-                        Text("Kapat / Atla", fontSize = 12.sp, color = TextSecondarySleek)
+                        Text("Kapat", fontSize = 14.sp, color = TextSecondarySleek)
                     }
                 }
 
@@ -354,7 +354,7 @@ fun AppOnboardingTutorialDialog(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "Öne Çıkan Kolaylıklar:",
+                                text = "Nasıl yapılır:",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = TextPrimarySleek
@@ -405,7 +405,7 @@ fun AppOnboardingTutorialDialog(
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
                                     Text(
-                                        text = "Pratik İpucu",
+                                        text = "İpucu",
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 11.5.sp,
                                         color = LocalAppColors.current.statusLateFg
@@ -456,7 +456,7 @@ fun AppOnboardingTutorialDialog(
                         shape = MaterialTheme.shapes.small
                     ) {
                         Text(
-                            text = if (isLastStep) "Uygulamayı Kullanmaya Başla 🎉" else "Sonraki Adım",
+                            text = if (isLastStep) "Tamam, başlayalım" else "İleri",
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.5.sp
                         )
