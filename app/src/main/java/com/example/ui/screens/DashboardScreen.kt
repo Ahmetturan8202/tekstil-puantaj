@@ -33,6 +33,8 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.AssignmentTurnedIn
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Checklist
@@ -132,6 +134,16 @@ fun DashboardScreen(
     var showNotificationCenter by remember { mutableStateOf(false) }
     var showStats by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val absentToday by viewModel.absentOnSelectedDate.collectAsStateWithLifecycle()
+    var showMachines by remember { mutableStateOf(false) }
+    var showLogbook by remember { mutableStateOf(false) }
+    var toolsVersion by remember { mutableStateOf(0) }
+    val monthLabel = remember(selectedYearMonth) {
+        runCatching {
+            java.time.YearMonth.parse(selectedYearMonth)
+                .format(java.time.format.DateTimeFormatter.ofPattern("LLLL", Locale("tr", "TR")))
+                .replaceFirstChar { it.titlecase(Locale("tr", "TR")) }
+        }.getOrDefault("Bu ay")
+    }
 
     // Personel uyarıları: üst üste gelmeyenler ve yaklaşan iş yıldönümleri (izin hakkı)
     val peopleAlerts by androidx.compose.runtime.produceState<List<com.example.ui.components.WorkforceAlert>>(emptyList(), dailyProgress, selectedDate) {
@@ -359,6 +371,19 @@ fun DashboardScreen(
                     BigAction("Fason ve gider", "Gelen işler, gelir ve giderler", Icons.Default.Factory, c.tertiaryContainer, c.onTertiaryContainer, Modifier.weight(1f).testTag("home_action_batch")) { go(AppNavTab.BATCH_PRODUCTION) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SmallAction("Makine bakımı", Icons.Default.Build, Modifier.weight(1f).testTag("dashboard_machines_button")) { showMachines = true }
+                    SmallAction("Atölye defteri", Icons.Default.Book, Modifier.weight(1f).testTag("dashboard_logbook_button")) { showLogbook = true }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SmallAction("Ay sonu özetini paylaş", Icons.Default.Share, Modifier.weight(1f).testTag("dashboard_month_summary_button")) {
+                        com.example.ui.components.shareText(
+                            context,
+                            com.example.ui.components.buildMonthEndSummary(settings.companyName, "$monthLabel ${selectedYearMonth.take(4)}", monthlySummaries),
+                            "Ay sonu özetini paylaş"
+                        )
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SmallAction("Nasıl kullanılır?", Icons.Default.HelpOutline, Modifier.weight(1f).testTag("dashboard_tutorial_button")) { viewModel.startOnboardingTutorial() }
                     SmallAction("Ayarlar", Icons.Default.Settings, Modifier.weight(1f).testTag("dashboard_settings_button")) { go(AppNavTab.SETTINGS) }
                 }
@@ -452,6 +477,8 @@ fun DashboardScreen(
                 }.sortedBy { it.second }
             }
 
+            val dueMachines = remember(toolsVersion, dailyProgress) { com.example.util.MachineStore.due(context) }
+
             if (totalActive > 0) {
                 AppCard(modifier = Modifier.fillMaxWidth().testTag("dashboard_todo_card"), contentPadding = PaddingValues(0.dp)) {
                     Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -459,7 +486,7 @@ fun DashboardScreen(
                         Spacer(Modifier.width(10.dp))
                         Text("Bugün yapılacaklar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary)
                     }
-                    val hasTodo = unmarkedToday > 0 || (settings.salaryPaymentReminderEnabled && daysUntilSalary in 0..3) || unpaidCount > 0 || totalAdvances > 0.0 || dueBatches.isNotEmpty() || peopleAlerts.isNotEmpty()
+                    val hasTodo = unmarkedToday > 0 || (settings.salaryPaymentReminderEnabled && daysUntilSalary in 0..3) || unpaidCount > 0 || totalAdvances > 0.0 || dueBatches.isNotEmpty() || peopleAlerts.isNotEmpty() || dueMachines.isNotEmpty()
                     if (!hasTodo) {
                         Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.CheckCircle, null, tint = c.statusPresentFg, modifier = Modifier.size(16.dp))
@@ -485,6 +512,15 @@ fun DashboardScreen(
                             }
                             TodoRow(msg, "Fason", if (daysLeft <= 0) c.statusAbsentFg else c.statusLateFg) { go(AppNavTab.BATCH_PRODUCTION) }
                         }
+                        dueMachines.take(3).forEach { m ->
+                            val left = m.daysLeft() ?: 0
+                            val msg = when {
+                                left < 0 -> "${m.name}: bakım ${-left} gün gecikti"
+                                left == 0 -> "${m.name}: bakım günü bugün"
+                                else -> "${m.name}: bakıma $left gün kaldı"
+                            }
+                            TodoRow(msg, "Makine", if (left <= 0) c.statusAbsentFg else c.statusLateFg) { showMachines = true }
+                        }
                         peopleAlerts.take(5).forEach { a ->
                             val (label, color, tab) = when (a.kind) {
                                 com.example.ui.components.WorkforceAlertKind.ABSENCE -> Triple("Personel", c.statusAbsentFg, AppNavTab.EMPLOYEES)
@@ -508,6 +544,21 @@ fun DashboardScreen(
                     }
                 }
             }
+        }
+
+        // ---------------------------------------------------------------- Haftanın dokusu (son 7 gün)
+        item(key = "weekly_weave") {
+            com.example.ui.components.WeeklyAttendanceCard(
+                loadEmployees = { viewModel.loadActiveEmployees() },
+                loadAttendance = { from, to -> viewModel.loadAttendanceBetween(from, to) },
+                refreshKey = "$selectedDate-$dailyProgress",
+                onOpenPuantaj = { go(AppNavTab.MONTHLY_PUANTAJ) }
+            )
+        }
+
+        // ---------------------------------------------------------------- Ayın yıldızı
+        item(key = "star_of_month") {
+            com.example.ui.components.StarOfMonthCard(summaries = monthlySummaries, monthLabel = monthLabel)
         }
 
         if (!isLoadingData && stats.totalEmployees == 0) {
@@ -755,6 +806,12 @@ fun DashboardScreen(
         }
     }
 
+    if (showMachines) {
+        com.example.ui.components.MachineMaintenanceDialog(onDismiss = { showMachines = false; toolsVersion++ })
+    }
+    if (showLogbook) {
+        com.example.ui.components.WorkshopLogbookDialog(onDismiss = { showLogbook = false; toolsVersion++ })
+    }
     if (showReferralDialog) {
         ReferralDialog(viewModel = viewModel, onDismiss = { showReferralDialog = false })
     }
