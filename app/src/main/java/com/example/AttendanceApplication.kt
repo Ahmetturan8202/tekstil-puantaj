@@ -10,5 +10,7 @@ class AttendanceApplication : Application() {
         Log.i("AttendanceApplication", "Application started. Initializing WorkManager Auto-Sync...")
         // Schedule auto-sync with NetworkType.CONNECTED constraint
         SyncWorker.enqueueAutoSync(this)
+        // Gunluk yoklama hatirlatmasi (mevcut plani korur)
+        com.example.worker.AttendanceReminderWorker.schedule(this, replace = false)
     }
 }

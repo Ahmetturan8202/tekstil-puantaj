@@ -1,5 +1,8 @@
 package com.example
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Payments
 import com.example.ui.components.AppUpdateAutoChecker
 import android.Manifest
 import android.app.Activity
@@ -167,15 +170,24 @@ class MainActivity : FragmentActivity() {
                 onDispose {}
             }
 
+            val textScale by attendanceViewModel.textScale.collectAsStateWithLifecycle()
+            val baseDensity = androidx.compose.ui.platform.LocalDensity.current
             MyApplicationTheme(
                 darkTheme = isDarkTheme,
                 dynamicColor = dynamicColor
             ) {
-                AppRootNavigation(
-                    viewModel = attendanceViewModel,
-                    pendingOpenTab = pendingOpenTabState.value,
-                    onConsumeOpenTab = { pendingOpenTabState.value = null }
-                )
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(
+                        density = baseDensity.density,
+                        fontScale = baseDensity.fontScale * textScale
+                    )
+                ) {
+                    AppRootNavigation(
+                        viewModel = attendanceViewModel,
+                        pendingOpenTab = pendingOpenTabState.value,
+                        onConsumeOpenTab = { pendingOpenTabState.value = null }
+                    )
+                }
             }
         }
     }
@@ -426,7 +438,7 @@ private fun FloatingPillBottomBar(
 ) {
     val appColors = LocalAppColors.current
     val haptic = LocalHapticFeedback.current
-    // Nova: ekranın altında yüzen kapsül. Seçili sekme genişleyip etiketini gösterir.
+    // Alt menu: her sekmenin ikonu ve adi her zaman gorunur.
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -436,7 +448,7 @@ private fun FloatingPillBottomBar(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            shape = PillShape,
+            shape = RoundedCornerShape(26.dp),
             color = if (appColors.isDark) appColors.surfaceContainerHigh else appColors.textPrimary,
             shadowElevation = 12.dp,
             modifier = Modifier.fillMaxWidth()
@@ -456,15 +468,14 @@ private fun FloatingPillBottomBar(
                         label = "nav_indicator"
                     )
                     val tint by animateColorAsState(
-                        targetValue = if (isSelected) appColors.onEnergy else Color.White.copy(alpha = 0.72f),
+                        targetValue = if (isSelected) appColors.onEnergy else Color.White.copy(alpha = 0.85f),
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                         label = "nav_tint"
                     )
-                    Row(
+                    Column(
                         modifier = Modifier
-                            .weight(if (isSelected) 2.3f else 1f)
-                            .height(50.dp)
-                            .clip(PillShape)
+                            .weight(1f)
+                            .clip(RoundedCornerShape(18.dp))
                             .background(indicator)
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
@@ -473,30 +484,29 @@ private fun FloatingPillBottomBar(
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onSelect(item.tab)
                             }
-                            .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
-                            .padding(horizontal = 4.dp)
+                            .padding(vertical = 6.dp, horizontal = 2.dp)
                             .testTag(item.testTag),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
                     ) {
                         Icon(
                             imageVector = item.icon,
-                            contentDescription = item.label,
+                            contentDescription = null,
                             tint = tint,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(24.dp)
                         )
-                        if (isSelected) {
-                            Spacer(modifier = Modifier.width(7.dp))
-                            Text(
-                                text = item.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = tint,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = item.label,
+                            // Alt menu yazisi buyuk yazi ayarindan etkilenmez, tasma olmaz
+                            fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { 11.dp.toSp() },
+                            lineHeight = with(androidx.compose.ui.platform.LocalDensity.current) { 13.dp.toSp() },
+                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                            color = tint,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip
+                        )
                     }
                 }
             }
@@ -595,7 +605,7 @@ fun TekstilYoklamaApp(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "Yetkili Usta Modu: Yalnızca Günlük Personel Yoklamasına erişebilirsiniz.",
+                                    text = "Usta girişi: sadece yoklama alabilirsiniz",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = appColors.textSecondary,
                                     fontWeight = FontWeight.Medium,
@@ -612,7 +622,7 @@ fun TekstilYoklamaApp(
                             FloatingNavItem(
                                 tab = AppNavTab.ACCOUNTANT_PORTAL,
                                 icon = Icons.Default.Dashboard,
-                                label = "Müşterilerim",
+                                label = "Atölyeler",
                                 testTag = "accountant_nav_tab_accountant_portal"
                             ),
                             FloatingNavItem(
@@ -624,7 +634,7 @@ fun TekstilYoklamaApp(
                             FloatingNavItem(
                                 tab = AppNavTab.SALARY_REPORT,
                                 icon = Icons.Default.Calculate,
-                                label = "Maaş İcmali",
+                                label = "Maaş",
                                 testTag = "accountant_nav_tab_salary_report"
                             ),
                             FloatingNavItem(
@@ -648,11 +658,11 @@ fun TekstilYoklamaApp(
                 else -> {
                     val patronItems = remember {
                         listOf(
-                            FloatingNavItem(AppNavTab.DASHBOARD, Icons.Default.Dashboard, "Panel", "nav_tab_dashboard"),
+                            FloatingNavItem(AppNavTab.DASHBOARD, Icons.Default.Home, "Ana Sayfa", "nav_tab_dashboard"),
                             FloatingNavItem(AppNavTab.DAILY_ATTENDANCE, Icons.Default.AssignmentTurnedIn, "Yoklama", "nav_tab_daily_attendance"),
                             FloatingNavItem(AppNavTab.MONTHLY_PUANTAJ, Icons.Default.DateRange, "Puantaj", "nav_tab_monthly_puantaj"),
                             FloatingNavItem(AppNavTab.BATCH_PRODUCTION, Icons.Default.PrecisionManufacturing, "Fason", "nav_tab_batch_production"),
-                            FloatingNavItem(AppNavTab.SALARY_REPORT, Icons.Default.Calculate, "Maaşlar", "nav_tab_salary_report"),
+                            FloatingNavItem(AppNavTab.SALARY_REPORT, Icons.Default.Payments, "Maaş", "nav_tab_salary_report"),
                             FloatingNavItem(AppNavTab.EMPLOYEES, Icons.Default.People, "Personel", "nav_tab_employees")
                         )
                     }
