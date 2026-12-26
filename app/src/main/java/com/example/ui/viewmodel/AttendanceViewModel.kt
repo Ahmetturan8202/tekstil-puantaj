@@ -1015,7 +1015,8 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
                 AppNavTab.ACCOUNTANT_PORTAL,
                 AppNavTab.MONTHLY_PUANTAJ,
                 AppNavTab.SALARY_REPORT,
-                AppNavTab.EMPLOYEES
+                AppNavTab.EMPLOYEES,
+                AppNavTab.SETTINGS
             )
             if (!allowedAccountantTabs.contains(tab)) {
                 _currentTab.value = AppNavTab.ACCOUNTANT_PORTAL
