@@ -828,6 +828,12 @@ class AttendanceRepository(private val database: AppDatabase) {
     suspend fun getActiveEmployeesDirect(): List<EmployeeEntity> =
         employeeDao.getActiveEmployeesDirect()
 
+    suspend fun getEmployeeAttendanceBetween(employeeId: Long, fromDate: String, toDate: String): List<AttendanceEntity> =
+        attendanceDao.getEmployeeAttendanceBetween(employeeId, fromDate, toDate)
+
+    suspend fun getAttendanceBetween(fromDate: String, toDate: String): List<AttendanceEntity> =
+        attendanceDao.getAttendanceBetween(fromDate, toDate)
+
     suspend fun markBatchAttendance(attendances: List<AttendanceEntity>) {
         attendanceDao.insertOrUpdateAll(attendances)
     }
