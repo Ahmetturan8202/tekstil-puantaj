@@ -214,7 +214,7 @@ fun EmployeeReportDialog(
                             }
                             Row(Modifier.fillMaxWidth()) {
                                 StatBox("$unpaidLeave", "gün ücretsiz izin", c.textSecondary, Modifier.weight(1f))
-                                StatBox(hoursText(lateMin), "toplam geç kalma", c.statusLateFg, Modifier.weight(1f))
+                                StatBox(hoursText(lateMin), "geç kalma süresi", c.statusLateFg, Modifier.weight(1f))
                                 StatBox(hoursText(overtimeMin), "fazla mesai", c.statusOvertimeFg, Modifier.weight(1f))
                             }
                         }
@@ -270,6 +270,8 @@ fun EmployeeReportDialog(
                     Spacer(Modifier.width(8.dp))
                     Text("Karneyi paylaş", fontWeight = FontWeight.Bold)
                 }
+                // Hareket çubuğunun altında kalmasın
+                Spacer(Modifier.height(28.dp))
             }
         }
     }
@@ -461,7 +463,7 @@ private fun SectionCard(icon: ImageVector, title: String, content: @Composable (
 @Composable
 private fun StatBox(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
     val c = LocalAppColors.current
-    Column(modifier) {
+    Column(modifier.padding(end = 8.dp)) {
         Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = color, maxLines = 1)
         Text(label, style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 2)
     }
