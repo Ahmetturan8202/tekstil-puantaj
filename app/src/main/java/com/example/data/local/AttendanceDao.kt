@@ -26,6 +26,12 @@ interface AttendanceDao {
     @Query("SELECT * FROM attendance WHERE employeeId = :employeeId AND date = :date LIMIT 1")
     suspend fun getAttendance(employeeId: Long, date: String): AttendanceEntity?
 
+    @Query("SELECT * FROM attendance WHERE employeeId = :employeeId AND date >= :fromDate AND date <= :toDate ORDER BY date ASC")
+    suspend fun getEmployeeAttendanceBetween(employeeId: Long, fromDate: String, toDate: String): List<AttendanceEntity>
+
+    @Query("SELECT * FROM attendance WHERE date >= :fromDate AND date <= :toDate ORDER BY date ASC")
+    suspend fun getAttendanceBetween(fromDate: String, toDate: String): List<AttendanceEntity>
+
     @Query("SELECT * FROM attendance ORDER BY date DESC")
     suspend fun getAllAttendanceDirect(): List<AttendanceEntity>
 
