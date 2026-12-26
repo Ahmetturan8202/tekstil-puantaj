@@ -420,7 +420,7 @@ fun EmployeeItemCard(
                 if (employee.isActive) {
                     CardQuickAction(Icons.Default.Payments, "Avans ver", Modifier.weight(1f).testTag("advance_employee_${employee.id}"), onGiveAdvance)
                 }
-                CardQuickAction(Icons.Default.AccountBalanceWallet, "Tazminat hesapla", Modifier.weight(1f).testTag("severance_calc_button_${employee.id}"), onCalculateSeverance)
+                CardQuickAction(Icons.Default.AccountBalanceWallet, "Tazminat", Modifier.weight(1f).testTag("severance_calc_button_${employee.id}"), onCalculateSeverance)
             }
         }
     }
@@ -446,7 +446,7 @@ private fun CardQuickAction(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
-        color = c.surfaceContainerLow,
+        color = c.primary.copy(alpha = 0.10f),
         modifier = modifier.defaultMinSize(minHeight = 44.dp)
     ) {
         Row(
