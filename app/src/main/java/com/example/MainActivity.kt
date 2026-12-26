@@ -119,6 +119,7 @@ import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SubscriptionPaywallScreen
 import com.example.ui.theme.DialogShape
 import com.example.ui.theme.FloatingNavShape
+import com.example.ui.components.stitchedBorder
 import com.example.ui.theme.LocalAppColors
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.PillShape
@@ -447,11 +448,14 @@ private fun FloatingPillBottomBar(
             .testTag(barTestTag),
         contentAlignment = Alignment.Center
     ) {
+        // Kadife: alt menü koyu bordo kadife şerit, içinde kesikli dikiş; seçili sekme altın
         Surface(
-            shape = RoundedCornerShape(26.dp),
-            color = if (appColors.isDark) appColors.surfaceContainerHigh else appColors.textPrimary,
+            shape = FloatingNavShape,
+            color = if (appColors.isDark) appColors.surfaceContainerHigh else appColors.heroSurface,
             shadowElevation = 12.dp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .stitchedBorder(Color.White.copy(alpha = 0.22f), cornerRadius = 17.dp, inset = 4.dp)
         ) {
             Row(
                 modifier = Modifier
