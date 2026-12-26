@@ -1354,13 +1354,25 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
             if (base == null) { onResult(0, null); return@launch }
             var sourceDate: String? = null
             var source: List<AttendanceEntity> = emptyList()
+            // Önce gerçekten işaretlenmiş (elle alınmış) son günü ara; yoksa herhangi bir kaydı olan son güne düş
             for (i in 1..7) {
                 val d = base.minusDays(i.toLong()).toString()
                 val list = repository.getAttendanceForDateDirect(d)
-                if (list.isNotEmpty()) { sourceDate = d; source = list; break }
+                if (list.any { it.isExplicitlyMarked }) { sourceDate = d; source = list; break }
+            }
+            if (sourceDate == null) {
+                for (i in 1..7) {
+                    val d = base.minusDays(i.toLong()).toString()
+                    val list = repository.getAttendanceForDateDirect(d)
+                    if (list.isNotEmpty()) { sourceDate = d; source = list; break }
+                }
             }
             if (sourceDate == null) { onResult(0, null); return@launch }
-            val alreadyMarked = repository.getAttendanceForDateDirect(date).map { it.employeeId }.toSet()
+            // Arka planda açılan "varsayılan geldi" kayıtları işaretli sayılmaz, üzerine yazılır
+            val alreadyMarked = repository.getAttendanceForDateDirect(date)
+                .filter { it.isExplicitlyMarked }
+                .map { it.employeeId }
+                .toSet()
             val activeIds = repository.getActiveEmployeesDirect().map { it.id }.toSet()
             val copies = source
                 .filter { it.employeeId in activeIds && it.employeeId !in alreadyMarked }
