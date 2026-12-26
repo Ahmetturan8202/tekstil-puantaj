@@ -489,6 +489,7 @@ fun DashboardScreen(
                                 AlertKind.HOLIDAY -> Triple("Takvim", c.primary, AppNavTab.MONTHLY_PUANTAJ)
                                 AlertKind.OVERTIME -> Triple("Personel", if (a.isAbsence) c.statusAbsentFg else c.statusLateFg, AppNavTab.EMPLOYEES)
                                 AlertKind.REST -> Triple("Yoklama", c.statusLateFg, AppNavTab.DAILY_ATTENDANCE)
+                                AlertKind.WAGE -> Triple("Zam yap", c.statusAbsentFg, AppNavTab.EMPLOYEES)
                             }
                             TodoRow(a.text, label, color) { go(tab) }
                         }
@@ -926,7 +927,7 @@ private fun TodoRow(title: String, actionLabel: String, accent: Color, onClick: 
     }
 }
 
-private enum class AlertKind { ABSENCE, LEAVE, HOLIDAY, OVERTIME, REST }
+private enum class AlertKind { ABSENCE, LEAVE, HOLIDAY, OVERTIME, REST, WAGE }
 
 private data class PeopleAlert(
     val text: String,
@@ -958,6 +959,24 @@ private suspend fun buildPeopleAlerts(
         alerts += PeopleAlert("$whenText resmi tatil: ${h.name}. $extra", isAbsence = false, sortKey = 40 + days, kind = AlertKind.HOLIDAY)
     }
     if (employees.isEmpty()) return alerts
+
+    // Asgari ücret kontrolü (aylık maaşlılar, net)
+    val upcomingWage = com.example.util.MinimumWage.upcoming(today)
+    val wage = upcomingWage ?: com.example.util.MinimumWage.current(today)
+    if (wage != null) {
+        val below = employees.filter {
+            it.salaryType == com.example.data.model.SalaryType.MONTHLY && it.baseSalary < wage.net
+        }
+        if (below.isNotEmpty()) {
+            val who = if (below.size == 1) "${below.first().fullName} adlı işçinin" else "${below.size} işçinin"
+            val net = NumberFormatUtils.formatCurrency(wage.net)
+            val text = if (upcomingWage != null)
+                "1 Ocak'tan itibaren asgari ücret net $net. $who maaşı bunun altında kalıyor; Personel'deki Toplu zam ile güncelleyin."
+            else
+                "$who maaşı ${wage.year} asgari ücretinin (net $net) altında. Personel'deki Toplu zam ile güncelleyin."
+            alerts += PeopleAlert(text, isAbsence = true, sortKey = -40, kind = AlertKind.WAGE)
+        }
+    }
 
     val yearStart = today.withDayOfYear(1)
     val windowStart = today.minusDays(21)

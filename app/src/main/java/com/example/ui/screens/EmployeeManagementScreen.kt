@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -108,6 +109,7 @@ fun EmployeeManagementScreen(
     var deletingEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
     var severanceEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
     var reportEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
+    var showBulkRaise by remember { mutableStateOf(false) }
     var showSensitiveInfo by remember { mutableStateOf(false) }
 
     val departments = remember(allEmployees) {
@@ -149,7 +151,7 @@ fun EmployeeManagementScreen(
             item(key = "header") {
                 ScreenHeader(
                     title = "Personel",
-            help = "Atölyenizde çalışan herkesin listesi.\n\n• Yeni işçi eklemek için ekle düğmesine basın; adını, maaşını ve telefonunu yazın.\n• Bir kişiye dokunarak bilgilerini düzenleyebilirsiniz.\n• Kartta bu ay kaç gün geldiğini, gelmediğini ve geç kaldığını görürsünüz.\n• Ara ve WhatsApp düğmeleriyle işçiye tek dokunuşla ulaşırsınız.\n• Avans ver düğmesiyle verdiğiniz avans maaştan kendiliğinden düşülür.\n• Karne ve yıllık izin düğmesi; işçinin kaç gün izin hakkı kaldığını, son 12 ayın devam grafiğini ve devam puanını gösterir.\n• İşten ayrılan kişiyi silmek yerine pasif yapın; eski kayıtları kaybolmaz.",
+            help = "Atölyenizde çalışan herkesin listesi.\n\n• Yeni işçi eklemek için ekle düğmesine basın; adını, maaşını ve telefonunu yazın.\n• Bir kişiye dokunarak bilgilerini düzenleyebilirsiniz.\n• Kartta bu ay kaç gün geldiğini, gelmediğini ve geç kaldığını görürsünüz.\n• Ara ve WhatsApp düğmeleriyle işçiye tek dokunuşla ulaşırsınız.\n• Avans ver düğmesiyle verdiğiniz avans maaştan kendiliğinden düşülür.\n• Karne ve yıllık izin düğmesi; işçinin kaç gün izin hakkı kaldığını, son 12 ayın devam grafiğini ve devam puanını gösterir.\n• Toplu zam düğmesiyle herkese ya da bir bölüme yüzde veya tutar olarak zam yapabilir, asgari ücretin altında kalanları tek dokunuşla asgari ücrete çekebilirsiniz.\n• İşten ayrılan kişiyi silmek yerine pasif yapın; eski kayıtları kaybolmaz.",
                     subtitle = "${allEmployees.count { it.isActive }} aktif · toplam ${allEmployees.size}"
                 ) {
                     HeaderIconButton(
@@ -183,6 +185,41 @@ fun EmployeeManagementScreen(
                         selected = selectedDept ?: "Tümü",
                         onSelect = { dept -> viewModel.setDepartmentFilter(if (dept == "Tümü") null else dept) }
                     )
+                }
+            }
+
+            if (allEmployees.any { it.isActive }) {
+                item(key = "bulk_raise_banner") {
+                    val wage = remember { com.example.util.MinimumWage.upcoming() ?: com.example.util.MinimumWage.current() }
+                    val belowMin = allEmployees.count {
+                        it.isActive && it.salaryType == com.example.data.model.SalaryType.MONTHLY && wage != null && it.baseSalary < wage.net
+                    }
+                    Surface(
+                        onClick = { showBulkRaise = true },
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (belowMin > 0) c.statusLateFg.copy(alpha = 0.10f) else c.primary.copy(alpha = 0.08f),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("bulk_raise_banner")
+                    ) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Default.TrendingUp, null,
+                                tint = if (belowMin > 0) c.statusLateFg else c.primary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("Toplu zam", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = c.textPrimary)
+                                Text(
+                                    if (belowMin > 0 && wage != null)
+                                        "$belowMin kişinin maaşı ${wage.year} asgari ücretinin (net ${TimeUtils.formatCurrency(wage.net)}) altında"
+                                    else "Herkese ya da bir bölüme aynı anda zam yapın",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (belowMin > 0) c.statusLateFg else c.textSecondary
+                                )
+                            }
+                            Text("Aç", style = MaterialTheme.typography.labelLarge, color = c.primary)
+                        }
+                    }
                 }
             }
 
@@ -257,6 +294,18 @@ fun EmployeeManagementScreen(
     }
     severanceEmployee?.let { emp ->
         SeveranceCalculatorDialog(employee = emp, settings = companySettings, onDismiss = { severanceEmployee = null })
+    }
+    if (showBulkRaise) {
+        com.example.ui.components.BulkRaiseDialog(
+            employees = allEmployees,
+            onDismiss = { showBulkRaise = false },
+            onApply = { updates, summary ->
+                viewModel.applyBulkRaise(updates, summary) { n ->
+                    android.widget.Toast.makeText(context, "$n kişinin maaşı güncellendi", android.widget.Toast.LENGTH_LONG).show()
+                }
+                showBulkRaise = false
+            }
+        )
     }
     reportEmployee?.let { emp ->
         com.example.ui.components.EmployeeReportDialog(
