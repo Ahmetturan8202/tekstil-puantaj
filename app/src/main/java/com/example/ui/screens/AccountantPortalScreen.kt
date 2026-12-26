@@ -451,9 +451,14 @@ private fun WorkshopClientCard(
             )
         }
         Spacer(Modifier.height(12.dp))
-        KeyValueRow("Kayıtlı personel", "${workshop.registeredStaffCount} kişi")
-        KeyValueRow("Aylık maaş yükü", "₺${NumberFormatUtils.formatCurrency(workshop.monthlyStaffSalaries)}", valueColor = c.primary)
-        KeyValueRow("Konum", workshop.cityDistrict.split("/").firstOrNull()?.trim()?.ifBlank { null } ?: "İstanbul")
+        // Bulutta bilgisi olmayan alanlar uydurma değerle gösterilmez
+        if (workshop.registeredStaffCount > 0) {
+            KeyValueRow("Kayıtlı personel", "${workshop.registeredStaffCount} kişi")
+        }
+        if (workshop.monthlyStaffSalaries > 0.0) {
+            KeyValueRow("Aylık maaş yükü", NumberFormatUtils.formatCurrency(workshop.monthlyStaffSalaries), valueColor = c.primary)
+        }
+        workshop.cityDistrict.split("/").firstOrNull()?.trim()?.ifBlank { null }?.let { KeyValueRow("Konum", it) }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.TableView, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
@@ -610,15 +615,15 @@ private fun MonthlyPayrollIcmalTab(
                 ) {
                     Column {
                         Text("Toplam Net Maaş", fontSize = 11.sp, color = LocalAppColors.current.statusPresentFg)
-                        Text("₺${NumberFormatUtils.formatCurrency(totalNet)}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = LocalAppColors.current.statusPresentFg)
+                        Text("${NumberFormatUtils.formatCurrency(totalNet)}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = LocalAppColors.current.statusPresentFg)
                     }
                     Column {
                         Text("Toplam Mesai", fontSize = 11.sp, color = LocalAppColors.current.statusPresentFg)
-                        Text("₺${NumberFormatUtils.formatCurrency(totalOvertime)}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = LocalAppColors.current.statusPresentFg)
+                        Text("${NumberFormatUtils.formatCurrency(totalOvertime)}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = LocalAppColors.current.statusPresentFg)
                     }
                     Column {
                         Text("Toplam Avans", fontSize = 11.sp, color = LocalAppColors.current.statusPresentFg)
-                        Text("₺${NumberFormatUtils.formatCurrency(totalAdvance)}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = LocalAppColors.current.statusAbsentFg)
+                        Text("${NumberFormatUtils.formatCurrency(totalAdvance)}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = LocalAppColors.current.statusAbsentFg)
                     }
                 }
             }
@@ -675,7 +680,7 @@ private fun MonthlyPayrollIcmalTab(
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
-                                text = "₺${NumberFormatUtils.formatCurrency(net)}",
+                                text = "${NumberFormatUtils.formatCurrency(net)}",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
                                 color = LocalAppColors.current.tertiary
@@ -725,7 +730,7 @@ private fun MonthlyPayrollIcmalTab(
                     if (holidayExtra > 0.0) {
                         Surface(shape = RoundedCornerShape(6.dp), color = LocalAppColors.current.primaryContainer) {
                             Text(
-                                text = "Resmi Tatil Ek Ücret (md.47): +₺${NumberFormatUtils.formatCurrency(holidayExtra)}",
+                                text = "Resmi Tatil Ek Ücret (md.47): +${NumberFormatUtils.formatCurrency(holidayExtra)}",
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
@@ -744,12 +749,12 @@ private fun MonthlyPayrollIcmalTab(
                     ) {
                         Column {
                             Text("Normal Hak Ediş", fontSize = 10.sp, color = TextSecondarySleek)
-                            Text("₺${NumberFormatUtils.formatCurrency(regularWage)} ($daysPresent Gün)", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = TextPrimarySleek)
+                            Text("${NumberFormatUtils.formatCurrency(regularWage)} ($daysPresent Gün)", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = TextPrimarySleek)
                         }
                         Column {
                             Text("Fazla Mesai", fontSize = 10.sp, color = TextSecondarySleek)
                             Text(
-                                text = if (otPay > 0) "+₺${NumberFormatUtils.formatCurrency(otPay)} (${String.format(Locale("tr", "TR"), "%.1f", otHours)}s)" else "0,0 Saat",
+                                text = if (otPay > 0) "+${NumberFormatUtils.formatCurrency(otPay)} (${String.format(Locale("tr", "TR"), "%.1f", otHours)}s)" else "0,0 Saat",
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (otPay > 0) LocalAppColors.current.tertiary else TextSecondarySleek
@@ -759,7 +764,7 @@ private fun MonthlyPayrollIcmalTab(
                             Text("Avans & Kesinti", fontSize = 10.sp, color = TextSecondarySleek)
                             val totalDed = advance + penalty
                             Text(
-                                text = if (totalDed > 0) "-₺${NumberFormatUtils.formatCurrency(totalDed)}" else "₺0",
+                                text = if (totalDed > 0) "-${NumberFormatUtils.formatCurrency(totalDed)}" else "₺0",
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (totalDed > 0) LocalAppColors.current.statusAbsentFg else TextSecondarySleek
@@ -1073,7 +1078,7 @@ private fun FinancialOverviewTab(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text("Toplam Aylık Maaş Yükü:", fontSize = 12.sp, color = TextSecondarySleek)
-                        Text("₺${NumberFormatUtils.formatCurrency(totalNetSalaries)}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = LocalAppColors.current.tertiary)
+                        Text("${NumberFormatUtils.formatCurrency(totalNetSalaries)}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = LocalAppColors.current.tertiary)
                     }
                 }
             }
