@@ -550,6 +550,17 @@ private fun AccountantWorkshopDetailView(
             }
         }
 
+        // Mevzuat ve bordro uyarıları (asgari ücret, fazla mesai sınırı, hafta tatili...)
+        com.example.ui.components.WorkforceAlertsCard(
+            title = "Bordro uyarıları",
+            audience = com.example.ui.components.AlertAudience.MUHASEBECI,
+            loadEmployees = { viewModel.loadActiveEmployees() },
+            loadAttendance = { f, t -> viewModel.loadAttendanceBetween(f, t) },
+            refreshKey = "${workshop.id}-${activeEmployees.size}-$selectedYearMonth",
+            initiallyExpanded = false,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+        )
+
         // TAB CONTENTS
         when (selectedTab) {
             0 -> MonthlyPayrollIcmalTab(activeEmployees, monthlySummaries, showSensitiveInfo)

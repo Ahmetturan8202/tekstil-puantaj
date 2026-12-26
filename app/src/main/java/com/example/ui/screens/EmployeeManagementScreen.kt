@@ -110,6 +110,8 @@ fun EmployeeManagementScreen(
     var severanceEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
     var reportEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
     var showBulkRaise by remember { mutableStateOf(false) }
+    // Zam kararı patronundur; muhasebeci bu uyarıyı kendi panelindeki "Bordro uyarıları" kartında görür
+    val isAccountantMode by viewModel.isAccountantMode.collectAsStateWithLifecycle()
     var showSensitiveInfo by remember { mutableStateOf(false) }
 
     val departments = remember(allEmployees) {
@@ -188,7 +190,7 @@ fun EmployeeManagementScreen(
                 }
             }
 
-            if (allEmployees.any { it.isActive }) {
+            if (allEmployees.any { it.isActive } && !isAccountantMode) {
                 item(key = "bulk_raise_banner") {
                     val wage = remember { com.example.util.MinimumWage.upcoming() ?: com.example.util.MinimumWage.current() }
                     val belowMin = allEmployees.count {

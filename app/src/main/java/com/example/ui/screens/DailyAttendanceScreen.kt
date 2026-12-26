@@ -264,6 +264,16 @@ fun DailyAttendanceScreen(
                 item(key = "foreman_communication") {
                     CommunicationShortcuts(viewModel = viewModel, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
                 }
+                item(key = "foreman_alerts") {
+                    com.example.ui.components.WorkforceAlertsCard(
+                        title = "Dikkat edilecekler",
+                        audience = com.example.ui.components.AlertAudience.USTA,
+                        loadEmployees = { viewModel.loadActiveEmployees() },
+                        loadAttendance = { f, t -> viewModel.loadAttendanceBetween(f, t) },
+                        refreshKey = "$selectedDate-$markingProgress",
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+                }
             }
 
             item(key = "header") {
