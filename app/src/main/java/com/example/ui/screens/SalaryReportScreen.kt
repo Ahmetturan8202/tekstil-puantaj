@@ -209,21 +209,23 @@ fun SalaryReportScreen(
                         },
                         shape = RoundedCornerShape(18.dp),
                         border = BorderStroke(1.dp, c.outline),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)
                     ) {
                         Icon(Icons.Default.Calculate, null, tint = c.primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Maaş hesapla", color = c.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        Text("Maaş hesapla", color = c.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                     OutlinedButton(
                         onClick = { showExportDialog = true },
                         shape = RoundedCornerShape(18.dp),
                         border = BorderStroke(1.dp, c.outline),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("report_export_pdf_excel_btn")
                     ) {
                         Icon(Icons.Default.FileDownload, null, tint = c.primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("PDF / Excel", color = c.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        Text("PDF / Excel", color = c.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
                 AppCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
@@ -483,7 +485,7 @@ fun SalaryEmployeeCard(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (isPaid) {
-                    CardAction("Ödenmedi yap", null, c.statusAbsentFg, Modifier.weight(1f), onMarkUnpaid)
+                    CardAction("Ödemeyi geri al", null, c.statusAbsentFg, Modifier.weight(1f), onMarkUnpaid)
                 } else {
                     CardAction("Hesapla", Icons.Default.Calculate, c.primary, Modifier.weight(1f), onOpenCalculator)
                 }
@@ -508,7 +510,7 @@ private fun CardAction(label: String, icon: ImageVector?, tint: Color, modifier:
                 Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(5.dp))
             }
-            Text(label, style = MaterialTheme.typography.labelMedium, color = tint, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = tint, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }
