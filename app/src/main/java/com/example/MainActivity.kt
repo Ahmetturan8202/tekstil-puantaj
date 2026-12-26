@@ -755,10 +755,18 @@ fun TekstilYoklamaApp(
     }
 
     if (showOnboardingTutorial) {
-        AppOnboardingTutorialDialog(
-            viewModel = viewModel,
-            onDismiss = { viewModel.completeOnboardingTutorial() }
-        )
+        var showStepGuide by remember { mutableStateOf(false) }
+        if (!showStepGuide) {
+            com.example.ui.components.TutorialVideoDialog(
+                onFinished = { viewModel.completeOnboardingTutorial() },
+                onOpenGuide = { showStepGuide = true }
+            )
+        } else {
+            AppOnboardingTutorialDialog(
+                viewModel = viewModel,
+                onDismiss = { viewModel.completeOnboardingTutorial() }
+            )
+        }
     }
 
     if (showExitConfirmDialog) {
