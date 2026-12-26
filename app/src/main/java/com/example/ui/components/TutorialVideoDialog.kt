@@ -2,8 +2,8 @@ package com.example.ui.components
 
 import android.content.Context
 import android.media.AudioManager
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
+import android.media.MediaPlayer
+import com.example.R
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -53,7 +53,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -121,9 +120,7 @@ fun TutorialVideoDialog(
     val context = LocalContext.current
     val scenes = remember { buildScenes() }
 
-    var ttsReady by remember { mutableStateOf(false) }
     var soundOn by remember { mutableStateOf(true) }
-    var spokenDoneId by remember { mutableStateOf<String?>(null) }
     var sceneIndex by remember { mutableIntStateOf(0) }
     var sceneElapsed by remember { mutableLongStateOf(0L) }
     var sceneEstimate by remember { mutableLongStateOf(4000L) }
@@ -132,62 +129,54 @@ fun TutorialVideoDialog(
     var playKey by remember { mutableIntStateOf(0) }
     var volumeZero by remember { mutableStateOf(false) }
     val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager }
-
-    val tts = remember {
-        val holder = arrayOfNulls<TextToSpeech>(1)
-        val engine = TextToSpeech(context.applicationContext) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                val result = holder[0]?.setLanguage(Locale("tr", "TR")) ?: TextToSpeech.LANG_NOT_SUPPORTED
-                holder[0]?.setSpeechRate(1.05f)
-                ttsReady = result >= TextToSpeech.LANG_AVAILABLE
-            }
-        }
-        holder[0] = engine
-        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) {}
-            override fun onDone(utteranceId: String?) { spokenDoneId = utteranceId }
-            @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) { spokenDoneId = utteranceId }
-        })
-        engine
+    // Yapay zeka ile üretilmiş doğal Türkçe anlatım (her sahne için bir ses dosyası)
+    val sceneAudio = remember {
+        listOf(
+            R.raw.tutorial_scene_0, R.raw.tutorial_scene_1, R.raw.tutorial_scene_2,
+            R.raw.tutorial_scene_3, R.raw.tutorial_scene_4, R.raw.tutorial_scene_5,
+            R.raw.tutorial_scene_6
+        )
     }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            runCatching { tts.stop(); tts.shutdown() }
-        }
-    }
+    val currentPlayer = remember { arrayOfNulls<MediaPlayer>(1) }
 
     LaunchedEffect(soundOn) {
-        if (!soundOn) runCatching { tts.stop() }
+        val v = if (soundOn) 1f else 0f
+        runCatching { currentPlayer[0]?.setVolume(v, v) }
     }
 
     LaunchedEffect(sceneIndex, playKey) {
         val scene = scenes[sceneIndex]
         sceneElapsed = 0L
-        if (sceneIndex == 0) {
-            var waited = 0
-            while (!ttsReady && waited < 1500) { delay(100); waited += 100 }
-        }
-        val utteranceId = "scene_${playKey}_$sceneIndex"
-        val speaking = soundOn && ttsReady
-        if (speaking) {
-            runCatching { tts.speak(scene.narration, TextToSpeech.QUEUE_FLUSH, null, utteranceId) }
-        }
-        val estimate = maxOf(scene.minMs, scene.narration.length * 62L + 900L)
-        sceneEstimate = estimate
-        while (true) {
-            delay(50)
-            sceneElapsed += 50
-            totalElapsed += 50
-            if (sceneElapsed % 500L == 0L) {
-                volumeZero = (audioManager?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: 1) == 0
+        var audioDone = false
+        val player: MediaPlayer? = runCatching {
+            MediaPlayer.create(context, sceneAudio[sceneIndex])
+        }.getOrNull()
+        currentPlayer[0] = player
+        try {
+            val audioMs = player?.duration?.toLong()?.takeIf { it > 0 } ?: 0L
+            val estimate = if (player != null) maxOf(scene.minMs, audioMs + 300L)
+            else maxOf(scene.minMs, scene.narration.length * 62L + 900L)
+            sceneEstimate = estimate
+            if (player != null) {
+                player.setOnCompletionListener { audioDone = true }
+                val v = if (soundOn) 1f else 0f
+                player.setVolume(v, v)
+                player.start()
             }
-            val useVoice = speaking && soundOn
-            val voiceDone = spokenDoneId == utteranceId
-            val done = sceneElapsed >= scene.minMs &&
-                (if (useVoice) voiceDone else sceneElapsed >= estimate)
-            if (done || sceneElapsed > estimate * 2 + 4000) break
+            while (true) {
+                delay(50)
+                sceneElapsed += 50
+                totalElapsed += 50
+                if (sceneElapsed % 500L == 0L) {
+                    volumeZero = (audioManager?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: 1) == 0
+                }
+                val done = sceneElapsed >= scene.minMs &&
+                    (if (player != null) audioDone else sceneElapsed >= estimate)
+                if (done || sceneElapsed > estimate * 2 + 4000) break
+            }
+        } finally {
+            runCatching { player?.release() }
+            if (currentPlayer[0] === player) currentPlayer[0] = null
         }
         if (sceneIndex < scenes.lastIndex) {
             delay(350)
@@ -351,7 +340,6 @@ fun TutorialVideoDialog(
                         TextButton(onClick = {
                             ended = false
                             totalElapsed = 0L
-                            spokenDoneId = null
                             playKey += 1
                             sceneIndex = 0
                         }) {
