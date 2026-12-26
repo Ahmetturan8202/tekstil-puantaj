@@ -41,6 +41,10 @@ interface AttendanceDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateAll(attendances: List<AttendanceEntity>)
 
+    /** Muhasebeci atölye değiştirirken önceki atölyenin yoklamalarını temizlemek için. */
+    @Query("DELETE FROM attendance")
+    suspend fun deleteAllAttendance()
+
     @Update
     suspend fun updateAttendance(attendance: AttendanceEntity)
 

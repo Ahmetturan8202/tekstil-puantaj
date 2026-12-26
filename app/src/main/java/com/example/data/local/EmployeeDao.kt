@@ -11,6 +11,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface EmployeeDao {
+    /** Muhasebeci atölye değiştirirken önceki atölyenin personelini temizlemek için. */
+    @Query("DELETE FROM employees")
+    suspend fun deleteAllEmployees()
+
     @Query("SELECT * FROM employees WHERE isActive = 1 ORDER BY department ASC, fullName ASC")
     fun getActiveEmployees(): Flow<List<EmployeeEntity>>
 
