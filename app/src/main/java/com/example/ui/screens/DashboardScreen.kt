@@ -428,6 +428,18 @@ fun DashboardScreen(
             val unpaidCount = remember(monthlySummaries) { monthlySummaries.count { !it.isSalaryPaid } }
             val advanceEmpCount = remember(monthlySummaries) { monthlySummaries.count { it.salaryCalculation.advancesDeduction > 0.0 } }
             val totalAdvances = remember(monthlySummaries) { monthlySummaries.sumOf { it.salaryCalculation.advancesDeduction } }
+            val dueBatches = remember(batchesWithProgress) {
+                val today = java.time.LocalDate.now()
+                batchesWithProgress.mapNotNull { bw ->
+                    val b = bw.batch
+                    if (b.status != "ACTIVE") return@mapNotNull null
+                    val produced = bw.outputs.sumOf { it.quantity }
+                    if (b.targetQuantity > 0 && produced >= b.targetQuantity) return@mapNotNull null
+                    val deadline = runCatching { java.time.LocalDate.parse(b.deadlineDate) }.getOrNull() ?: return@mapNotNull null
+                    val daysLeft = java.time.temporal.ChronoUnit.DAYS.between(today, deadline).toInt()
+                    if (daysLeft > 3) null else Triple(b, daysLeft, b.targetQuantity - produced)
+                }.sortedBy { it.second }
+            }
 
             if (totalActive > 0) {
                 AppCard(modifier = Modifier.fillMaxWidth().testTag("dashboard_todo_card"), contentPadding = PaddingValues(0.dp)) {
@@ -436,7 +448,7 @@ fun DashboardScreen(
                         Spacer(Modifier.width(10.dp))
                         Text("Bugün yapılacaklar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary)
                     }
-                    val hasTodo = unmarkedToday > 0 || (settings.salaryPaymentReminderEnabled && daysUntilSalary in 0..3) || unpaidCount > 0 || totalAdvances > 0.0
+                    val hasTodo = unmarkedToday > 0 || (settings.salaryPaymentReminderEnabled && daysUntilSalary in 0..3) || unpaidCount > 0 || totalAdvances > 0.0 || dueBatches.isNotEmpty()
                     if (!hasTodo) {
                         Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.CheckCircle, null, tint = c.statusPresentFg, modifier = Modifier.size(16.dp))
@@ -451,6 +463,16 @@ fun DashboardScreen(
                             val msg = if (daysUntilSalary == 0) "Bugün maaş ödeme günü (ayın ${settings.salaryPaymentDay}'i)"
                             else "Maaş gününe $daysUntilSalary gün kaldı (ayın ${settings.salaryPaymentDay}'i)"
                             TodoRow(msg, "Bordro", c.statusAbsentFg) { go(AppNavTab.SALARY_REPORT) }
+                        }
+                        dueBatches.take(3).forEach { (b, daysLeft, remaining) ->
+                            val who = listOf(b.clientName, b.itemName).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { b.batchCode }
+                            val left = if (b.targetQuantity > 0) ", $remaining adet kaldı" else ""
+                            val msg = when {
+                                daysLeft < 0 -> "$who: teslim günü ${-daysLeft} gün geçti$left"
+                                daysLeft == 0 -> "$who: teslim günü bugün$left"
+                                else -> "$who: teslime $daysLeft gün kaldı$left"
+                            }
+                            TodoRow(msg, "Fason", if (daysLeft <= 0) c.statusAbsentFg else c.statusLateFg) { go(AppNavTab.BATCH_PRODUCTION) }
                         }
                         if (unpaidCount > 0) {
                             TodoRow("$unpaidCount personelin bu ayki maaşı ödenmedi", "Ödemeler", c.primary) { go(AppNavTab.SALARY_REPORT) }
