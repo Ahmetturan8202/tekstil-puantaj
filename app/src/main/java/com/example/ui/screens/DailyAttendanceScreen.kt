@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Engineering
 import androidx.compose.material.icons.filled.Info
@@ -266,7 +267,7 @@ fun DailyAttendanceScreen(
             }
 
             item(key = "header") {
-                ScreenHeader(title = "Yoklama", subtitle = settings.companyName, help = "Burada her gün kimin işe geldiğini işaretlersiniz.\n\n• Herkes geldiyse \"Tümünü Geldi yap\" düğmesine basın.\n• Gelmeyen, geç kalan veya izinli olan kişinin kartına dokunup durumunu seçin.\n• Bitince \"Yoklamayı Bitir\" deyin.\n\nBu bilgiler maaş hesabında otomatik kullanılır.")
+                ScreenHeader(title = "Yoklama", subtitle = settings.companyName, help = "Burada her gün kimin işe geldiğini işaretlersiniz.\n\n• Herkes geldiyse \"Tümünü Geldi yap\" düğmesine basın.\n• Gelmeyen, geç kalan veya izinli olan kişinin kartına dokunup durumunu seçin.\n• \"Dünkü gibi doldur\" son yoklamayı bugüne taşır: izinli, raporlu ve gelmeyenler aynen kalır, diğerleri Geldi olur.\n• Bitince \"Yoklamayı Bitir\" deyin.\n\nBu bilgiler maaş hesabında otomatik kullanılır.")
             }
 
             item(key = "top_date_bar") {
@@ -331,6 +332,31 @@ fun DailyAttendanceScreen(
                             Icon(Icons.Default.DoneAll, null, modifier = Modifier.size(16.dp), tint = c.primary)
                             Spacer(Modifier.width(6.dp))
                             Text("Tümünü Geldi yap", color = c.primary, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                    val fillContext = LocalContext.current
+                    Surface(
+                        onClick = {
+                            viewModel.fillLikePreviousDay { copied, fromDate ->
+                                val msg = when {
+                                    fromDate == null -> "Son 7 günde alınmış yoklama bulunamadı"
+                                    copied == 0 -> "Herkes zaten işaretli, değişiklik yapılmadı"
+                                    else -> "$copied kişi ${TimeUtils.formatDateToShortDisplay(fromDate)} gününe göre işaretlendi"
+                                }
+                                android.widget.Toast.makeText(fillContext, msg, android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        },
+                        shape = RoundedCornerShape(16.dp),
+                        color = c.primary.copy(alpha = 0.08f),
+                        modifier = Modifier.fillMaxWidth().testTag("fill_like_previous_day_btn")
+                    ) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.History, null, modifier = Modifier.size(18.dp), tint = c.primary)
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("Dünkü gibi doldur", color = c.primary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                Text("İzinli, raporlu ve gelmeyenler aynen taşınır; diğerleri Geldi olur", color = c.textSecondary, style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                     }
                 }
