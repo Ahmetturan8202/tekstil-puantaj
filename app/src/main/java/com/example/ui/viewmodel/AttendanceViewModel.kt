@@ -1489,6 +1489,41 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     // Employee Management with Direct Firestore Sync (.set / .delete) and Listeners
+    /**
+     * Toplu zam: verilen işçilerin taban ücretlerini yeni değerlerle günceller,
+     * buluta tek seferde yazar ve işlem geçmişine kaydeder.
+     */
+    fun applyBulkRaise(updates: List<Pair<EmployeeEntity, Double>>, summary: String, onDone: (Int) -> Unit) {
+        viewModelScope.launch {
+            var count = 0
+            val companyId = resolveActiveCompanyId()
+            val authUid = FirebaseAuth.getInstance().currentUser?.uid
+            val db = runCatching { FirebaseFirestore.getInstance() }.getOrNull()
+            updates.forEach { (emp, newSalary) ->
+                if (newSalary <= 0.0 || newSalary == emp.baseSalary) return@forEach
+                val updated = emp.copy(baseSalary = newSalary)
+                runCatching { repository.saveEmployee(updated) }.onSuccess { count++ }
+                if (!authUid.isNullOrBlank() && companyId.isNotBlank() && db != null) {
+                    runCatching {
+                        db.collection("employees")
+                            .document("${companyId}_${updated.id}")
+                            .set(hashMapOf<String, Any>(
+                                "baseSalary" to updated.baseSalary,
+                                "updatedAt" to System.currentTimeMillis()
+                            ), SetOptions.merge())
+                    }
+                }
+            }
+            val (currentUserName, currentRoleName, _) = getCurrentOperatorInfo()
+            logAction(
+                actionType = "TOPLU_ZAM",
+                description = "$currentUserName ($currentRoleName) - ${TimeUtils.getNowDateTimeString()} - $summary ($count kişi)",
+                targetItem = "Personel"
+            )
+            onDone(count)
+        }
+    }
+
     fun saveEmployee(employee: EmployeeEntity, onComplete: ((Boolean) -> Unit)? = null) {
         viewModelScope.launch {
             val savedId = repository.saveEmployee(employee)
