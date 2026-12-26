@@ -825,6 +825,9 @@ class AttendanceRepository(private val database: AppDatabase) {
     suspend fun getAttendanceForDateDirect(date: String): List<AttendanceEntity> =
         attendanceDao.getAttendanceForDateDirect(date)
 
+    suspend fun getActiveEmployeesDirect(): List<EmployeeEntity> =
+        employeeDao.getActiveEmployeesDirect()
+
     suspend fun markBatchAttendance(attendances: List<AttendanceEntity>) {
         attendanceDao.insertOrUpdateAll(attendances)
     }
