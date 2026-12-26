@@ -8,6 +8,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Sms
+import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -106,6 +107,7 @@ fun EmployeeManagementScreen(
     var editingEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
     var deletingEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
     var severanceEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
+    var reportEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
     var showSensitiveInfo by remember { mutableStateOf(false) }
 
     val departments = remember(allEmployees) {
@@ -147,7 +149,7 @@ fun EmployeeManagementScreen(
             item(key = "header") {
                 ScreenHeader(
                     title = "Personel",
-            help = "Atölyenizde çalışan herkesin listesi.\n\n• Yeni işçi eklemek için ekle düğmesine basın; adını, maaşını ve telefonunu yazın.\n• Bir kişiye dokunarak bilgilerini düzenleyebilirsiniz.\n• Kartta bu ay kaç gün geldiğini, gelmediğini ve geç kaldığını görürsünüz.\n• Ara ve WhatsApp düğmeleriyle işçiye tek dokunuşla ulaşırsınız.\n• Avans ver düğmesiyle verdiğiniz avans maaştan kendiliğinden düşülür.\n• İşten ayrılan kişiyi silmek yerine pasif yapın; eski kayıtları kaybolmaz.",
+            help = "Atölyenizde çalışan herkesin listesi.\n\n• Yeni işçi eklemek için ekle düğmesine basın; adını, maaşını ve telefonunu yazın.\n• Bir kişiye dokunarak bilgilerini düzenleyebilirsiniz.\n• Kartta bu ay kaç gün geldiğini, gelmediğini ve geç kaldığını görürsünüz.\n• Ara ve WhatsApp düğmeleriyle işçiye tek dokunuşla ulaşırsınız.\n• Avans ver düğmesiyle verdiğiniz avans maaştan kendiliğinden düşülür.\n• Karne ve yıllık izin düğmesi; işçinin kaç gün izin hakkı kaldığını, son 12 ayın devam grafiğini ve devam puanını gösterir.\n• İşten ayrılan kişiyi silmek yerine pasif yapın; eski kayıtları kaybolmaz.",
                     subtitle = "${allEmployees.count { it.isActive }} aktif · toplam ${allEmployees.size}"
                 ) {
                     HeaderIconButton(
@@ -211,7 +213,8 @@ fun EmployeeManagementScreen(
                             monthTitle = TimeUtils.formatYearMonthToDisplay(selectedYearMonth),
                             onCall = { openDialer(context, employee.phone) },
                             onWhatsApp = { openWhatsApp(context, employee.phone) },
-                            onGiveAdvance = { advanceEmployee = employee }
+                            onGiveAdvance = { advanceEmployee = employee },
+                            onOpenReport = { reportEmployee = employee }
                         )
                     }
                 }
@@ -255,6 +258,13 @@ fun EmployeeManagementScreen(
     severanceEmployee?.let { emp ->
         SeveranceCalculatorDialog(employee = emp, settings = companySettings, onDismiss = { severanceEmployee = null })
     }
+    reportEmployee?.let { emp ->
+        com.example.ui.components.EmployeeReportDialog(
+            employee = emp,
+            loadAttendance = { from, to -> viewModel.loadEmployeeAttendanceBetween(emp.id, from, to) },
+            onDismiss = { reportEmployee = null }
+        )
+    }
     deletingEmployee?.let { emp ->
         AlertDialog(
             onDismissRequest = { deletingEmployee = null },
@@ -286,7 +296,8 @@ fun EmployeeItemCard(
     monthTitle: String = "Bu ay",
     onCall: () -> Unit = {},
     onWhatsApp: () -> Unit = {},
-    onGiveAdvance: () -> Unit = {}
+    onGiveAdvance: () -> Unit = {},
+    onOpenReport: () -> Unit = {}
 ) {
     val c = LocalAppColors.current
     AppCard(
@@ -410,6 +421,7 @@ fun EmployeeItemCard(
         }
         Spacer(Modifier.height(8.dp))
         Column(Modifier.fillMaxWidth().padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CardQuickAction(Icons.Default.Assessment, "Karne ve yıllık izin", Modifier.fillMaxWidth().testTag("report_employee_${employee.id}"), onOpenReport)
             if (employee.phone.isNotBlank()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CardQuickAction(Icons.Default.Call, "Ara", Modifier.weight(1f).testTag("call_employee_${employee.id}"), onCall)

@@ -133,6 +133,14 @@ fun DashboardScreen(
     var showStats by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val absentToday by viewModel.absentOnSelectedDate.collectAsStateWithLifecycle()
 
+    // Personel uyarıları: üst üste gelmeyenler ve yaklaşan iş yıldönümleri (izin hakkı)
+    val peopleAlerts by androidx.compose.runtime.produceState<List<PeopleAlert>>(emptyList(), dailyProgress, selectedDate) {
+        value = buildPeopleAlerts(
+            employees = viewModel.loadActiveEmployees(),
+            loadAttendance = { from, to -> viewModel.loadAttendanceBetween(from, to) }
+        )
+    }
+
     val now = System.currentTimeMillis()
     val isSubscriptionActive = isPremiumUser || (abonelikDurumu == "Premium") || (userAccount?.isSubscriptionValid(now) == true)
 
@@ -448,7 +456,7 @@ fun DashboardScreen(
                         Spacer(Modifier.width(10.dp))
                         Text("Bugün yapılacaklar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary)
                     }
-                    val hasTodo = unmarkedToday > 0 || (settings.salaryPaymentReminderEnabled && daysUntilSalary in 0..3) || unpaidCount > 0 || totalAdvances > 0.0 || dueBatches.isNotEmpty()
+                    val hasTodo = unmarkedToday > 0 || (settings.salaryPaymentReminderEnabled && daysUntilSalary in 0..3) || unpaidCount > 0 || totalAdvances > 0.0 || dueBatches.isNotEmpty() || peopleAlerts.isNotEmpty()
                     if (!hasTodo) {
                         Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.CheckCircle, null, tint = c.statusPresentFg, modifier = Modifier.size(16.dp))
@@ -473,6 +481,13 @@ fun DashboardScreen(
                                 else -> "$who: teslime $daysLeft gün kaldı$left"
                             }
                             TodoRow(msg, "Fason", if (daysLeft <= 0) c.statusAbsentFg else c.statusLateFg) { go(AppNavTab.BATCH_PRODUCTION) }
+                        }
+                        peopleAlerts.take(4).forEach { a ->
+                            TodoRow(
+                                a.text,
+                                "Personel",
+                                if (a.isAbsence) c.statusAbsentFg else c.statusLeaveFg
+                            ) { go(AppNavTab.EMPLOYEES) }
                         }
                         if (unpaidCount > 0) {
                             TodoRow("$unpaidCount personelin bu ayki maaşı ödenmedi", "Ödemeler", c.primary) { go(AppNavTab.SALARY_REPORT) }
@@ -906,6 +921,63 @@ private fun TodoRow(title: String, actionLabel: String, accent: Color, onClick: 
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = accent, modifier = Modifier.size(18.dp))
         }
     }
+}
+
+private data class PeopleAlert(val text: String, val isAbsence: Boolean, val sortKey: Int)
+
+/**
+ * Ana sayfa personel uyarıları:
+ *  - Son kayıtlarında üst üste 2+ gün "Gelmedi" işaretlenen işçiler
+ *  - Önümüzdeki 7 gün içinde iş yıldönümü olanlar (yeni yıllık izin hakkı doğar)
+ */
+private suspend fun buildPeopleAlerts(
+    employees: List<EmployeeEntity>,
+    loadAttendance: suspend (String, String) -> List<com.example.data.model.AttendanceEntity>
+): List<PeopleAlert> {
+    if (employees.isEmpty()) return emptyList()
+    val today = java.time.LocalDate.now()
+    val tr = Locale("tr", "TR")
+    val dayFmt = java.time.format.DateTimeFormatter.ofPattern("d MMM", tr)
+    val alerts = mutableListOf<PeopleAlert>()
+
+    val records = loadAttendance(today.minusDays(21).toString(), today.toString())
+        .filter { it.isExplicitlyMarked }
+        .groupBy { it.employeeId }
+    employees.forEach { e ->
+        val list = records[e.id].orEmpty().sortedByDescending { it.date }
+        val streak = list.takeWhile { it.status == com.example.data.model.AttendanceStatus.ABSENT }
+        if (streak.size >= 2) {
+            val last = runCatching { java.time.LocalDate.parse(streak.first().date) }.getOrNull()
+            if (last != null && java.time.temporal.ChronoUnit.DAYS.between(last, today) <= 3) {
+                alerts += PeopleAlert(
+                    "${e.fullName} üst üste ${streak.size} gündür gelmiyor (son: ${last.format(dayFmt)}). Arayıp durumunu sorun.",
+                    isAbsence = true,
+                    sortKey = -streak.size
+                )
+            }
+        }
+    }
+
+    employees.forEach { e ->
+        val st = com.example.ui.components.AnnualLeaveRules.status(e, today) ?: return@forEach
+        val days = java.time.temporal.ChronoUnit.DAYS.between(today, st.nextAnniversary).toInt()
+        // Bugün yıldönümü ise status bir sonraki yılı gösterir; bugünü ayrıca yakala
+        val isToday = st.periodStart == today
+        if (isToday) {
+            alerts += PeopleAlert(
+                "${e.fullName} bugün ${st.completedYears}. yılını doldurdu. ${st.entitlement} gün yeni yıllık izin hakkı doğdu.",
+                isAbsence = false, sortKey = 100
+            )
+        } else if (days in 1..7) {
+            val year = st.completedYears + 1
+            val whenText = if (days == 1) "yarın" else "$days gün sonra"
+            alerts += PeopleAlert(
+                "${e.fullName} $whenText $year. yılını dolduruyor. ${st.nextEntitlement} gün yıllık izin hakkı doğacak.",
+                isAbsence = false, sortKey = 100 + days
+            )
+        }
+    }
+    return alerts.sortedBy { it.sortKey }
 }
 
 @Composable
