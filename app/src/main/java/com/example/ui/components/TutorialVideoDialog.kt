@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import android.content.Context
+import android.media.AudioManager
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.compose.animation.AnimatedContent
@@ -128,6 +130,8 @@ fun TutorialVideoDialog(
     var totalElapsed by remember { mutableLongStateOf(0L) }
     var ended by remember { mutableStateOf(false) }
     var playKey by remember { mutableIntStateOf(0) }
+    var volumeZero by remember { mutableStateOf(false) }
+    val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager }
 
     val tts = remember {
         val holder = arrayOfNulls<TextToSpeech>(1)
@@ -176,6 +180,9 @@ fun TutorialVideoDialog(
             delay(50)
             sceneElapsed += 50
             totalElapsed += 50
+            if (sceneElapsed % 500L == 0L) {
+                volumeZero = (audioManager?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: 1) == 0
+            }
             val useVoice = speaking && soundOn
             val voiceDone = spokenDoneId == utteranceId
             val done = sceneElapsed >= scene.minMs &&
@@ -271,6 +278,16 @@ fun TutorialVideoDialog(
                     }
                 }
 
+                if (soundOn && volumeZero) {
+                    Spacer(Modifier.height(8.dp))
+                    Surface(shape = RoundedCornerShape(14.dp), color = Color(0x33D7F75B), modifier = Modifier.fillMaxWidth()) {
+                        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.VolumeUp, null, tint = Neon, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Telefonun sesi kısık. Sesli anlatımı duymak için sesi açın.", color = Neon, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 AnimatedContent(
                     targetState = sceneIndex,
@@ -347,6 +364,7 @@ fun TutorialVideoDialog(
                         }
                     }
                 }
+                Spacer(Modifier.height(34.dp))
             }
         }
     }
