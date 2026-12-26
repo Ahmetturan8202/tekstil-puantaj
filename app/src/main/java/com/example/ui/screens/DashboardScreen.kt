@@ -482,12 +482,15 @@ fun DashboardScreen(
                             }
                             TodoRow(msg, "Fason", if (daysLeft <= 0) c.statusAbsentFg else c.statusLateFg) { go(AppNavTab.BATCH_PRODUCTION) }
                         }
-                        peopleAlerts.take(4).forEach { a ->
-                            TodoRow(
-                                a.text,
-                                "Personel",
-                                if (a.isAbsence) c.statusAbsentFg else c.statusLeaveFg
-                            ) { go(AppNavTab.EMPLOYEES) }
+                        peopleAlerts.take(5).forEach { a ->
+                            val (label, color, tab) = when (a.kind) {
+                                AlertKind.ABSENCE -> Triple("Personel", c.statusAbsentFg, AppNavTab.EMPLOYEES)
+                                AlertKind.LEAVE -> Triple("Personel", c.statusLeaveFg, AppNavTab.EMPLOYEES)
+                                AlertKind.HOLIDAY -> Triple("Takvim", c.primary, AppNavTab.MONTHLY_PUANTAJ)
+                                AlertKind.OVERTIME -> Triple("Personel", if (a.isAbsence) c.statusAbsentFg else c.statusLateFg, AppNavTab.EMPLOYEES)
+                                AlertKind.REST -> Triple("Yoklama", c.statusLateFg, AppNavTab.DAILY_ATTENDANCE)
+                            }
+                            TodoRow(a.text, label, color) { go(tab) }
                         }
                         if (unpaidCount > 0) {
                             TodoRow("$unpaidCount personelin bu ayki maaşı ödenmedi", "Ödemeler", c.primary) { go(AppNavTab.SALARY_REPORT) }
@@ -923,7 +926,14 @@ private fun TodoRow(title: String, actionLabel: String, accent: Color, onClick: 
     }
 }
 
-private data class PeopleAlert(val text: String, val isAbsence: Boolean, val sortKey: Int)
+private enum class AlertKind { ABSENCE, LEAVE, HOLIDAY, OVERTIME, REST }
+
+private data class PeopleAlert(
+    val text: String,
+    val isAbsence: Boolean,
+    val sortKey: Int,
+    val kind: AlertKind = if (isAbsence) AlertKind.ABSENCE else AlertKind.LEAVE
+)
 
 /**
  * Ana sayfa personel uyarıları:
@@ -934,15 +944,69 @@ private suspend fun buildPeopleAlerts(
     employees: List<EmployeeEntity>,
     loadAttendance: suspend (String, String) -> List<com.example.data.model.AttendanceEntity>
 ): List<PeopleAlert> {
-    if (employees.isEmpty()) return emptyList()
     val today = java.time.LocalDate.now()
     val tr = Locale("tr", "TR")
     val dayFmt = java.time.format.DateTimeFormatter.ofPattern("d MMM", tr)
     val alerts = mutableListOf<PeopleAlert>()
 
-    val records = loadAttendance(today.minusDays(21).toString(), today.toString())
-        .filter { it.isExplicitlyMarked }
+    // Yaklaşan resmi tatiller (7 gün içinde)
+    com.example.util.TurkishHolidays.upcoming(today, 7).take(2).forEach { h ->
+        val date = java.time.LocalDate.parse(h.date)
+        val days = java.time.temporal.ChronoUnit.DAYS.between(today, date).toInt()
+        val whenText = when (days) { 0 -> "Bugün"; 1 -> "Yarın"; else -> "$days gün sonra (${date.format(dayFmt)})" }
+        val extra = if (h.isHalfDay) "Öğleden sonra tatil (13.00'ten itibaren)." else "O gün çalışan işçiye bir günlük ek ücret ödenir."
+        alerts += PeopleAlert("$whenText resmi tatil: ${h.name}. $extra", isAbsence = false, sortKey = 40 + days, kind = AlertKind.HOLIDAY)
+    }
+    if (employees.isEmpty()) return alerts
+
+    val yearStart = today.withDayOfYear(1)
+    val windowStart = today.minusDays(21)
+    val from = if (yearStart.isBefore(windowStart)) yearStart else windowStart
+    val allRecords = loadAttendance(from.toString(), today.toString())
+    val windowStr = windowStart.toString()
+    val records = allRecords
+        .filter { it.isExplicitlyMarked && it.date >= windowStr }
         .groupBy { it.employeeId }
+
+    // Yıllık fazla mesai sınırı (İş Kanunu md. 41: 270 saat)
+    val yearStr = yearStart.toString()
+    val limitMin = com.example.ui.components.YEARLY_OVERTIME_LIMIT_HOURS * 60
+    allRecords.filter { it.date >= yearStr }.groupBy { it.employeeId }.forEach { (id, list) ->
+        val e = employees.find { it.id == id } ?: return@forEach
+        val ot = list.sumOf { it.overtimeMinutes }
+        if (ot >= limitMin * 8 / 10) {
+            val hours = ot / 60
+            val text = if (ot >= limitMin)
+                "${e.fullName} bu yıl $hours saat fazla mesai yaptı. Yasal 270 saat sınırı aşıldı!"
+            else
+                "${e.fullName} bu yıl $hours saat fazla mesai yaptı. 270 saatlik yasal sınıra ${(limitMin - ot) / 60} saat kaldı."
+            alerts += PeopleAlert(text, isAbsence = ot >= limitMin, sortKey = if (ot >= limitMin) -50 else 30, kind = AlertKind.OVERTIME)
+        }
+    }
+
+    // Hafta tatili: 7 gün ve üzeri ara vermeden çalışanlar (İş Kanunu md. 46)
+    val cameStatuses = setOf(
+        com.example.data.model.AttendanceStatus.PRESENT, com.example.data.model.AttendanceStatus.LATE,
+        com.example.data.model.AttendanceStatus.EARLY_LEAVE, com.example.data.model.AttendanceStatus.LATE_AND_EARLY
+    )
+    employees.forEach { e ->
+        val worked = records[e.id].orEmpty()
+            .filter { it.status in cameStatuses }
+            .mapNotNull { runCatching { java.time.LocalDate.parse(it.date) }.getOrNull() }
+            .toSortedSet()
+        if (worked.isEmpty()) return@forEach
+        val last = worked.last()
+        if (java.time.temporal.ChronoUnit.DAYS.between(last, today) > 1) return@forEach
+        var run = 1
+        var d = last.minusDays(1)
+        while (worked.contains(d)) { run++; d = d.minusDays(1) }
+        if (run >= 7) {
+            alerts += PeopleAlert(
+                "${e.fullName} $run gündür hiç ara vermeden çalışıyor. Yasaya göre haftada en az 1 gün (24 saat) dinlenmesi gerekir.",
+                isAbsence = false, sortKey = 20, kind = AlertKind.REST
+            )
+        }
+    }
     employees.forEach { e ->
         val list = records[e.id].orEmpty().sortedByDescending { it.date }
         val streak = list.takeWhile { it.status == com.example.data.model.AttendanceStatus.ABSENT }
