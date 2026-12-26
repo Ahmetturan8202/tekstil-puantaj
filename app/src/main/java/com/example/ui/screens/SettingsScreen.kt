@@ -152,6 +152,7 @@ fun SettingsScreen(
     val dynamicColorEnabled by viewModel.dynamicColorEnabled.collectAsStateWithLifecycle()
     val appLockEnabled by viewModel.appLockEnabled.collectAsStateWithLifecycle()
     val isForeman by viewModel.isForemanMode.collectAsStateWithLifecycle()
+    val isAccountant by viewModel.isAccountantMode.collectAsStateWithLifecycle()
     val appColors = LocalAppColors.current
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
@@ -241,7 +242,7 @@ fun SettingsScreen(
             modifier = Modifier.padding(start = 4.dp, end = 12.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { viewModel.setTab(AppNavTab.DASHBOARD) }) {
+            IconButton(onClick = { viewModel.setTab(if (isAccountant) AppNavTab.ACCOUNTANT_PORTAL else AppNavTab.DASHBOARD) }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Geri Dön (Panel)",
@@ -250,7 +251,7 @@ fun SettingsScreen(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text("Ayarlar", style = MaterialTheme.typography.headlineLarge, color = appColors.textPrimary)
-                Text("Görünüm, mesai saatleri, maaş kuralları, yedek", style = MaterialTheme.typography.bodyMedium, color = appColors.textSecondary)
+                Text(if (isAccountant) "Görünüm, yazı boyutu, güvenlik" else "Görünüm, mesai saatleri, maaş kuralları, yedek", style = MaterialTheme.typography.bodyMedium, color = appColors.textSecondary)
             }
         }
 
@@ -597,6 +598,8 @@ fun SettingsScreen(
                 }
             }
 
+            // Patron ayarları (muhasebeci göremez)
+            if (!isAccountant) {
             // 🎁 REFERRAL (DAVET KODU) KAMPANYA KARTI
             Card(
                 shape = MaterialTheme.shapes.large,
@@ -1626,6 +1629,8 @@ fun SettingsScreen(
                 }
             }
 
+            } // patron ayarları sonu
+
             // 🔐 GÜVENLİK (KVKK & Biyometrik Kilit)
             if (!isForeman) {
                 AppCard(
@@ -1709,6 +1714,7 @@ fun SettingsScreen(
                 }
             }
 
+            if (!isAccountant) {
             // 💾 VERİ (Tam JSON Yedekleme ve Geri Yükleme)
             AppCard(
                 shape = CardShape,
@@ -1858,6 +1864,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Ayarları Kaydet", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             }
+            } // yedek + kaydet sonu
 
             Spacer(modifier = Modifier.height(24.dp))
         }

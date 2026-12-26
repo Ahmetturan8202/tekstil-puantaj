@@ -55,6 +55,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TableView
@@ -168,6 +169,7 @@ fun AccountantPortalScreen(
                     viewModel.selectWorkshopForAccountant(workshop)
                 },
                 onOpenPortal = { viewModel.openPortalSelection() },
+                onOpenSettings = { viewModel.setTab(com.example.ui.viewmodel.AppNavTab.SETTINGS) },
                 onLogout = { viewModel.logout() }
             )
         } else {
@@ -259,6 +261,7 @@ private fun AccountantWorkshopListView(
     onSearchChange: (String) -> Unit,
     onSelectWorkshop: (WorkshopEntity) -> Unit,
     onOpenPortal: () -> Unit,
+    onOpenSettings: () -> Unit,
     onLogout: () -> Unit
 ) {
     val filtered = remember(workshops, searchQuery) {
@@ -318,6 +321,17 @@ private fun AccountantWorkshopListView(
                             Icon(Icons.Default.SwapHoriz, contentDescription = "Portal", modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Portal")
+                        }
+                        OutlinedButton(
+                            onClick = onOpenSettings,
+                            shape = RoundedCornerShape(18.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = hc.onHeroSurface),
+                            border = BorderStroke(1.dp, hc.onHeroMuted.copy(alpha = 0.5f)),
+                            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp).testTag("accountant_settings_btn")
+                        ) {
+                            Icon(Icons.Default.Settings, contentDescription = "Ayarlar", modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Ayarlar", maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = onLogout,
