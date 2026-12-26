@@ -436,7 +436,9 @@ fun SettingsScreen(
             }
 
             // Yoklama hatirlatmasi (gunluk bildirim)
-            com.example.ui.components.AttendanceReminderCard()
+            if (!isAccountant) {
+                com.example.ui.components.AttendanceReminderCard()
+            }
 
             // Google Account & Subscription Status Card
             Card(
@@ -458,14 +460,14 @@ fun SettingsScreen(
                             GoogleLogoIcon(modifier = Modifier.size(22.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                "Google Hesabı & Abonelik",
+                                if (isAccountant) "Google Hesabı" else "Google Hesabı & Abonelik",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = TextPrimarySleek
                             )
                         }
 
-                        Surface(
+                        if (!isAccountant) Surface(
                             shape = MaterialTheme.shapes.extraSmall,
                             color = if (userAccount?.isSubscriptionValid() == true) StatusPresentBg else GoldBadgeBg,
                             border = BorderStroke(1.dp, if (userAccount?.isSubscriptionValid() == true) StatusPresentBorder else GoldBadgeBorder)
@@ -572,15 +574,17 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Button(
-                            onClick = { showSubscriptionDialog = true },
-                            shape = MaterialTheme.shapes.small,
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimarySleek),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(Icons.Default.CreditCard, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Abonelik & Lisans", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        if (!isAccountant) {
+                            Button(
+                                onClick = { showSubscriptionDialog = true },
+                                shape = MaterialTheme.shapes.small,
+                                colors = ButtonDefaults.buttonColors(containerColor = PrimarySleek),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Default.CreditCard, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Abonelik & Lisans", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
 
                         OutlinedButton(
@@ -588,7 +592,8 @@ fun SettingsScreen(
                                 viewModel.logout()
                                 Toast.makeText(context, "Çıkış yapıldı.", Toast.LENGTH_SHORT).show()
                             },
-                            shape = MaterialTheme.shapes.small
+                            shape = MaterialTheme.shapes.small,
+                            modifier = if (isAccountant) Modifier.fillMaxWidth() else Modifier
                         ) {
                             Icon(Icons.Default.ExitToApp, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))

@@ -778,7 +778,7 @@ private fun MonthlyPayrollIcmalTab(
                             Text("Avans & Kesinti", fontSize = 10.sp, color = TextSecondarySleek)
                             val totalDed = advance + penalty
                             Text(
-                                text = if (totalDed > 0) "-${NumberFormatUtils.formatCurrency(totalDed)}" else "₺0",
+                                text = if (totalDed > 0) "-${NumberFormatUtils.formatCurrency(totalDed)}" else "0,00 ₺",
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (totalDed > 0) LocalAppColors.current.statusAbsentFg else TextSecondarySleek
