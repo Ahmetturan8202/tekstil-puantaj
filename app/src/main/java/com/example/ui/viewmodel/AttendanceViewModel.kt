@@ -384,6 +384,15 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
         sharedPrefs.edit().putBoolean("ui_dynamic_color", enabled).apply()
     }
 
+    // Yazi boyutu: 1.0 normal, 1.15 buyuk, 1.3 cok buyuk
+    private val _textScale = MutableStateFlow(sharedPrefs.getFloat("ui_text_scale", 1.0f))
+    val textScale: StateFlow<Float> = _textScale.asStateFlow()
+
+    fun setTextScale(scale: Float) {
+        _textScale.value = scale
+        sharedPrefs.edit().putFloat("ui_text_scale", scale).apply()
+    }
+
     // Firebase Cloud Messaging (FCM) Token State
     private val _fcmToken = MutableStateFlow<String?>(null)
     val fcmToken: StateFlow<String?> = _fcmToken.asStateFlow()
@@ -761,6 +770,15 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
     ) { dept, query, status ->
         Triple(dept, query, status)
     }
+
+    // Secili gun "Gelmedi" olarak isaretlenen personel (filtresiz, ana sayfa icin)
+    val absentOnSelectedDate: StateFlow<List<EmployeeEntity>> = combine(
+        repository.activeEmployees,
+        _selectedDate.flatMapLatest { date -> repository.getAttendanceForDate(date) }
+    ) { employees, attendances ->
+        val absentIds = attendances.filter { it.status == AttendanceStatus.ABSENT }.map { it.employeeId }.toSet()
+        employees.filter { it.id in absentIds }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Daily attendance items for selected date (unmarked defaults to PRESENT with isExplicitlyMarked = false)
     val dailyAttendanceItems: StateFlow<List<DailyAttendanceItem>> = combine(
