@@ -1309,7 +1309,8 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
 
     fun markAllPresent() {
         viewModelScope.launch {
-            val employees = activeEmployees.value
+            // StateFlow abonesi yoksa boş kalabildiği için listeyi doğrudan veritabanından al
+            val employees = repository.getActiveEmployeesDirect()
             val date = _selectedDate.value
             val settings = companySettings.value
 
@@ -1360,7 +1361,7 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
             }
             if (sourceDate == null) { onResult(0, null); return@launch }
             val alreadyMarked = repository.getAttendanceForDateDirect(date).map { it.employeeId }.toSet()
-            val activeIds = activeEmployees.value.map { it.id }.toSet()
+            val activeIds = repository.getActiveEmployeesDirect().map { it.id }.toSet()
             val copies = source
                 .filter { it.employeeId in activeIds && it.employeeId !in alreadyMarked }
                 .map { prev ->
