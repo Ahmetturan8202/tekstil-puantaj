@@ -198,10 +198,13 @@ fun DashboardScreen(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = greetingText,
+                        text = greetingText + " · " + remember {
+                            java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("d MMMM EEEE", trLocale))
+                        },
                         style = MaterialTheme.typography.labelLarge,
                         color = c.textSecondary,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = operatorFirstName,
@@ -840,15 +843,25 @@ private fun HeroChip(text: String) {
 @Composable
 private fun BigAction(title: String, subtitle: String, icon: ImageVector, bg: Color, fg: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = LocalAppColors.current
-    Surface(onClick = onClick, shape = CardShape, color = c.surfaceContainer, modifier = modifier.defaultMinSize(minHeight = 128.dp)) {
-        Column(Modifier.padding(14.dp)) {
-            Box(Modifier.size(48.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = fg, modifier = Modifier.size(26.dp))
+    // Kadife: renkli kumaş etiketi gibi kart — üstte renkli şerit, köşeli ikon rozeti, tırnaklı başlık
+    Surface(
+        onClick = onClick,
+        shape = CardShape,
+        color = c.surfaceContainer,
+        border = if (!c.isDark) BorderStroke(1.dp, c.outlineVariant) else null,
+        modifier = modifier.defaultMinSize(minHeight = 132.dp)
+    ) {
+        Column {
+            Box(Modifier.fillMaxWidth().height(5.dp).background(fg.copy(alpha = 0.85f)))
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 14.dp)) {
+            Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(bg), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = fg, modifier = Modifier.size(25.dp))
             }
             Spacer(Modifier.height(10.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = c.textPrimary)
+            Text(title, style = MaterialTheme.typography.titleLarge, color = c.textPrimary)
             Spacer(Modifier.height(2.dp))
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+            }
         }
     }
 }
@@ -856,9 +869,17 @@ private fun BigAction(title: String, subtitle: String, icon: ImageVector, bg: Co
 @Composable
 private fun SmallAction(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = LocalAppColors.current
-    Surface(onClick = onClick, shape = RoundedCornerShape(18.dp), color = c.surfaceContainer, modifier = modifier.defaultMinSize(minHeight = 52.dp)) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = c.surfaceContainer,
+        border = if (!c.isDark) BorderStroke(1.dp, c.outlineVariant) else null,
+        modifier = modifier.defaultMinSize(minHeight = 52.dp)
+    ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = c.primary, modifier = Modifier.size(22.dp))
+            Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(c.primaryContainer), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = c.onPrimaryContainer, modifier = Modifier.size(18.dp))
+            }
             Spacer(Modifier.width(8.dp))
             Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = c.textPrimary)
         }
