@@ -134,7 +134,7 @@ fun TutorialVideoDialog(
         listOf(
             R.raw.tutorial_voice_0, R.raw.tutorial_voice_1, R.raw.tutorial_voice_2,
             R.raw.tutorial_voice_3, R.raw.tutorial_voice_4, R.raw.tutorial_voice_5,
-            R.raw.tutorial_voice_6
+            R.raw.tutorial_voice_7, R.raw.tutorial_voice_6
         )
     }
     val currentPlayer = remember { arrayOfNulls<MediaPlayer>(1) }
@@ -399,6 +399,12 @@ private fun buildScenes(): List<VideoScene> = listOf(
         minMs = 5500,
         accent = Violet
     ) { p -> TeamScene(p) },
+    VideoScene(
+        title = "Atölyenizin yeni araçları",
+        narration = "Yeni araçlar da hazır! Haftanın dokusu ile son yedi günün devamını tek bakışta görün. Makinenin bakım günü gelince uygulama sizi uyarır. Arızaları, siparişleri atölye defterine not edin. Ay sonunda ayın yıldızını görün, özeti tek dokunuşla paylaşın.",
+        minMs = 7000,
+        accent = Neon
+    ) { p -> NewToolsScene(p) },
     VideoScene(
         title = "Hazırsınız!",
         narration = "Hepsi bu kadar! Şimdi ilk işçinizi ekleyin, yarın sabah ilk yoklamanızı alın. Kolay gelsin!",
@@ -684,6 +690,85 @@ private fun BatchScene(p: Float) {
             ) {
                 Text("Bu ay kalan kâr", color = Color(0xAAFFFFFF), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Text("${trNumber(profit)} ₺", color = GreenOk, fontSize = 40.sp, fontWeight = FontWeight.Black)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NewToolsScene(p: Float) {
+    // Haftanın dokusu: 4 işçi × 7 gün renkli hücre ızgarası, hücreler sırayla dolar
+    val pattern = listOf(
+        "GGGGGGG", "GGGLGGG", "GGDGGGI", "GGGGLGG"
+    )
+    val fillCells = (28 * easeOut(seg(p, 0.02f, 0.3f))).toInt()
+    val days = listOf("Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz")
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(CardBg)
+                .stitchedBorder(Color(0x44FFFFFF), cornerRadius = 18.dp, inset = 5.dp)
+                .padding(16.dp)
+        ) {
+            Text("Haftanın dokusu", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                days.forEach { d ->
+                    Text(d, color = Color(0xAAFFFFFF), fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            pattern.forEachIndexed { r, row ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    row.forEachIndexed { c, ch ->
+                        val shown = r * 7 + c < fillCells
+                        val col = when (ch) {
+                            'G' -> GreenOk
+                            'L' -> Neon
+                            'D' -> RedAlert
+                            else -> Violet
+                        }
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .height(16.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(if (shown) col else Color(0x22FFFFFF))
+                        )
+                    }
+                }
+            }
+        }
+        val items = listOf(
+            Triple(Icons.Default.Engineering, "Overlok makinesi", "Bakıma 2 gün kaldı"),
+            Triple(Icons.Default.Sms, "Atölye defteri", "Bugün 3 not: arıza, sipariş"),
+            Triple(Icons.Default.CheckCircle, "Ayın yıldızı", "Hiç devamsızlık yok"),
+        )
+        items.forEachIndexed { i, (icon, title, sub) ->
+            val a = easeOut(seg(p, 0.3f + i * 0.15f, 0.42f + i * 0.15f))
+            if (a > 0f) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .scale(0.9f + 0.1f * a)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(CardBg)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x33E9B949)),
+                        contentAlignment = Alignment.Center
+                    ) { Icon(icon, null, tint = Neon, modifier = Modifier.size(20.dp)) }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text(sub, color = Color(0xCCFFFFFF), fontSize = 13.sp)
+                    }
+                }
             }
         }
     }
