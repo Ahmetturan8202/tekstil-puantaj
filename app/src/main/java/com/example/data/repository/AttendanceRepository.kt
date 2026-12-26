@@ -368,23 +368,24 @@ class AttendanceRepository(private val database: AppDatabase) {
             val formattedAvgProfit = String.format(Locale("tr", "TR"), "%,.0f ₺", avgProfit)
 
             val analysisMessage = buildString {
-                append("Bu ay net kârınız $formattedCurProfit olarak gerçekleşti. ")
+                val trL = Locale("tr", "TR")
+                val absCur = String.format(trL, "%,.0f ₺", abs(curProfit))
+                if (curProfit < 0) {
+                    append("Bu ay $absCur zarardasınız: giderler ve maaşlar, alınan paradan fazla. ")
+                } else if (curProfit > 0) {
+                    append("Bu ay $formattedCurProfit kâr ettiniz. ")
+                } else {
+                    append("Bu ay ne kâr ne zarar var. ")
+                }
                 if (profitChangePercentage != null) {
-                    if (profitChangePercentage > 0) {
-                        append("Geçen aya ($formattedPrevProfit) kıyasla kârınız %${String.format(Locale("tr", "TR"), "%.1f", profitChangePercentage)} artış gösterdi. ")
-                    } else if (profitChangePercentage < 0) {
-                        append("Geçen aya ($formattedPrevProfit) kıyasla kârınız %${String.format(Locale("tr", "TR"), "%.1f", abs(profitChangePercentage))} düşüş kaydetti. ")
-                    } else {
-                        append("Geçen ayki kârlılık düzeyi ($formattedPrevProfit) ile dengeli devam ediyor. ")
+                    when {
+                        curProfit > prevProfit -> append("Geçen aydan ($formattedPrevProfit) daha iyi durumdasınız. ")
+                        curProfit < prevProfit -> append("Geçen aydan ($formattedPrevProfit) daha kötü durumdasınız. ")
+                        else -> append("Geçen ayla ($formattedPrevProfit) aynı durumdasınız. ")
                     }
                 }
-
-                if (comparisonToAvg > 0) {
-                    append("Genel atölye aylık ortalama net kârı ($formattedAvgProfit) baz alındığında ortalamanın %${String.format(Locale("tr", "TR"), "%.1f", comparisonToAvg)} üzerindesiniz. Fason üretim kapasitesi ve termin planlaması başarılı seyrediyor.")
-                } else if (comparisonToAvg < 0) {
-                    append("Genel atölye ortalama kârının ($formattedAvgProfit) %${String.format(Locale("tr", "TR"), "%.1f", abs(comparisonToAvg))} altında kalındı. İplik/gider maliyetlerini veya günlük bant çıkış hızını artırmak kârlılığı yükseltecektir.")
-                } else {
-                    append("Genel ortalama kârlılık seviyesindesiniz ($formattedAvgProfit).")
+                if (curProfit < 0) {
+                    append("Alınacak paraları toplamak ve giderleri azaltmak zararı kapatır.")
                 }
             }
 
