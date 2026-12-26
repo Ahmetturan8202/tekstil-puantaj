@@ -45,8 +45,8 @@ object TurkishHolidays {
         HolidayInfo("2027-01-01", "Yılbaşı"),
         HolidayInfo("2027-04-23", "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı"),
         HolidayInfo("2027-05-01", "1 Mayıs Emek ve Dayanışma Günü"),
-        // 2027-05-19 hem 19 Mayıs hem Kurban Bayramı 3. Gününe denk gelir
-        HolidayInfo("2027-05-19", "19 Mayıs Gençlik ve Spor Bayramı & Kurban Bayramı 3. Gün"),
+        // 2027-05-19 hem 19 Mayıs hem Kurban Bayramı 4. Gününe denk gelir
+        HolidayInfo("2027-05-19", "19 Mayıs Gençlik ve Spor Bayramı & Kurban Bayramı 4. Gün"),
         HolidayInfo("2027-07-15", "15 Temmuz Demokrasi ve Millî Birlik Günü"),
         HolidayInfo("2027-08-30", "30 Ağustos Zafer Bayramı"),
         HolidayInfo("2027-10-29", "29 Ekim Cumhuriyet Bayramı"),
@@ -57,12 +57,19 @@ object TurkishHolidays {
         HolidayInfo("2027-03-10", "Ramazan Bayramı 2. Gün"),
         HolidayInfo("2027-03-11", "Ramazan Bayramı 3. Gün"),
 
-        // 2027 Kurban Bayramı
-        HolidayInfo("2027-05-16", "Kurban Bayramı Arifesi", isHalfDay = true),
-        HolidayInfo("2027-05-17", "Kurban Bayramı 1. Gün"),
-        HolidayInfo("2027-05-18", "Kurban Bayramı 2. Gün"),
-        HolidayInfo("2027-05-20", "Kurban Bayramı 4. Gün")
+        // 2027 Kurban Bayramı (Diyanet: arife 15 Mayıs Cumartesi, bayram 16-19 Mayıs)
+        HolidayInfo("2027-05-15", "Kurban Bayramı Arifesi", isHalfDay = true),
+        HolidayInfo("2027-05-16", "Kurban Bayramı 1. Gün"),
+        HolidayInfo("2027-05-17", "Kurban Bayramı 2. Gün"),
+        HolidayInfo("2027-05-18", "Kurban Bayramı 3. Gün")
     )
+
+    /** Bugünden itibaren [withinDays] gün içindeki tatiller (bugün dahil), tarihe göre sıralı. */
+    fun upcoming(today: java.time.LocalDate, withinDays: Int): List<HolidayInfo> {
+        val from = today.toString()
+        val to = today.plusDays(withinDays.toLong()).toString()
+        return holidayList.filter { it.date >= from && it.date <= to }.sortedBy { it.date }
+    }
 
     private val holidaysByDate: Map<String, HolidayInfo> = holidayList.associateBy { it.date }
 
