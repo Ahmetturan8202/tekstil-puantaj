@@ -1341,6 +1341,18 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    /** İşçi karnesi için: bir işçinin iki tarih arasındaki (dahil) yoklama kayıtları. */
+    suspend fun loadEmployeeAttendanceBetween(employeeId: Long, fromDate: String, toDate: String): List<AttendanceEntity> =
+        runCatching { repository.getEmployeeAttendanceBetween(employeeId, fromDate, toDate) }.getOrDefault(emptyList())
+
+    /** Ana sayfa uyarıları için: tüm işçilerin iki tarih arasındaki yoklama kayıtları. */
+    suspend fun loadAttendanceBetween(fromDate: String, toDate: String): List<AttendanceEntity> =
+        runCatching { repository.getAttendanceBetween(fromDate, toDate) }.getOrDefault(emptyList())
+
+    /** Ana sayfa uyarıları için: aktif işçiler (doğrudan veritabanından). */
+    suspend fun loadActiveEmployees(): List<EmployeeEntity> =
+        runCatching { repository.getActiveEmployeesDirect() }.getOrDefault(emptyList())
+
     /**
      * Seçili günü, son yoklama alınan günün durumlarıyla doldurur (en fazla 7 gün geriye bakar).
      * Sadece bugün henüz işaretlenmemiş personele dokunur. Geç/erken durumları "Geldi" olarak taşınır;
