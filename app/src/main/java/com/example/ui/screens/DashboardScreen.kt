@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.HelpOutline
@@ -136,6 +137,7 @@ fun DashboardScreen(
     val absentToday by viewModel.absentOnSelectedDate.collectAsStateWithLifecycle()
     var showMachines by remember { mutableStateOf(false) }
     var showLogbook by remember { mutableStateOf(false) }
+    var showPieceCost by remember { mutableStateOf(false) }
     var toolsVersion by remember { mutableStateOf(0) }
     val monthLabel = remember(selectedYearMonth) {
         runCatching {
@@ -385,6 +387,7 @@ fun DashboardScreen(
                             "Ay sonu özetini paylaş"
                         )
                     }
+                    SmallAction("Parça maliyeti", Icons.Default.Calculate, Modifier.weight(1f).testTag("dashboard_piece_cost_button")) { showPieceCost = true }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SmallAction("Nasıl kullanılır?", Icons.Default.HelpOutline, Modifier.weight(1f).testTag("dashboard_tutorial_button")) { viewModel.startOnboardingTutorial() }
@@ -811,6 +814,14 @@ fun DashboardScreen(
 
     if (showMachines) {
         com.example.ui.components.MachineMaintenanceDialog(onDismiss = { showMachines = false; toolsVersion++ })
+    }
+    if (showPieceCost) {
+        val salaries = monthlySummaries.map { it.employee.baseSalary }.filter { it > 0 }
+        com.example.ui.components.PieceCostDialog(
+            defaultWorkers = monthlySummaries.size,
+            defaultAvgSalary = if (salaries.isEmpty()) 0.0 else salaries.average(),
+            onDismiss = { showPieceCost = false }
+        )
     }
     if (showLogbook) {
         com.example.ui.components.WorkshopLogbookDialog(onDismiss = { showLogbook = false; toolsVersion++ })
