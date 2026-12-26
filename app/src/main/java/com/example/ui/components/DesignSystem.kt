@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -345,9 +347,11 @@ fun ScreenHeader(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    help: String? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val c = LocalAppColors.current
+    var showHelp by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     Row(
         modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 18.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -359,7 +363,29 @@ fun ScreenHeader(
             }
             Text(title, style = MaterialTheme.typography.headlineLarge, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), content = actions)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!help.isNullOrBlank()) {
+                HeaderIconButton(
+                    icon = androidx.compose.material.icons.Icons.AutoMirrored.Filled.HelpOutline,
+                    contentDescription = "Bu ekran ne işe yarar?",
+                    onClick = { showHelp = true },
+                    tint = c.primary
+                )
+            }
+            actions()
+        }
+    }
+    if (showHelp && !help.isNullOrBlank()) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showHelp = false },
+            containerColor = c.surface,
+            icon = { Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.HelpOutline, null, tint = c.primary) },
+            title = { Text("$title ne işe yarar?", style = MaterialTheme.typography.titleLarge) },
+            text = { Text(help, style = MaterialTheme.typography.bodyLarge, color = c.textPrimary) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { showHelp = false }) { Text("Anladım", style = MaterialTheme.typography.labelLarge) }
+            }
+        )
     }
 }
 
