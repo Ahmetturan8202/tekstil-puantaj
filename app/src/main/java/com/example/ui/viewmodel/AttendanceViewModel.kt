@@ -711,7 +711,23 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
     val selectedWorkshopForAccountant: StateFlow<WorkshopEntity?> = _selectedWorkshopForAccountant.asStateFlow()
 
     fun selectWorkshopForAccountant(workshop: WorkshopEntity?) {
+        val previous = _selectedWorkshopForAccountant.value
         _selectedWorkshopForAccountant.value = workshop
+        // Muhasebeci bir atölye seçince o atölyenin personelini ve yoklamalarını buluttan indir.
+        // Önceki atölyenin verileri karışmasın diye önce yerel personel/yoklama temizlenir.
+        if (workshop != null && _userRole.value == UserRole.MUHASEBECI &&
+            !workshop.ownerEmail.equals(previous?.ownerEmail, ignoreCase = true)
+        ) {
+            viewModelScope.launch {
+                runCatching {
+                    withContext(Dispatchers.IO) {
+                        database.attendanceDao().deleteAllAttendance()
+                        database.employeeDao().deleteAllEmployees()
+                    }
+                }
+                fetchUserDataFromFirestore(workshop.ownerEmail)
+            }
+        }
     }
 
     // All active employees
@@ -4022,10 +4038,54 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
                     .addOnFailureListener { e ->
                         Log.w("AttendanceViewModel", "employees fetch skipped: ${e.message}")
                     }
+                pullAttendanceFromCloud(db, normalizedCompanyId)
             } catch (e: Exception) {
                 Log.w("AttendanceViewModel", "fetchWorkshopSpecificDataFromFirestore error: ${e.message}")
             }
         }
+    }
+
+    /**
+     * Buluttaki yoklama kayıtlarını (yoklamalar koleksiyonu) bu cihaza indirir.
+     * Girişte yerel veriler silindiği için; usta, muhasebeci ve yeniden giriş yapan patron
+     * geçmiş yoklamaları buradan alır. Son ~400 günlük kayıtlar indirilir.
+     */
+    private fun pullAttendanceFromCloud(db: FirebaseFirestore, companyId: String) {
+        val cleanId = companyId.trim().lowercase()
+        if (cleanId.isBlank()) return
+        val fromDate = java.time.LocalDate.now().minusDays(400).toString()
+        db.collection("yoklamalar")
+            .whereEqualTo("companyId", cleanId)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val list = snapshot.documents.mapNotNull { doc ->
+                    runCatching {
+                        val date = doc.getString("date") ?: return@runCatching null
+                        if (date < fromDate) return@runCatching null
+                        AttendanceEntity(
+                            employeeId = doc.getLong("employeeId") ?: return@runCatching null,
+                            date = date,
+                            status = runCatching { AttendanceStatus.valueOf(doc.getString("status") ?: "PRESENT") }.getOrDefault(AttendanceStatus.PRESENT),
+                            arrivalTime = doc.getString("arrivalTime"),
+                            departureTime = doc.getString("departureTime"),
+                            lateMinutes = (doc.getLong("lateMinutes") ?: 0L).toInt(),
+                            earlyMinutes = (doc.getLong("earlyMinutes") ?: 0L).toInt(),
+                            overtimeMinutes = (doc.getLong("overtimeMinutes") ?: 0L).toInt(),
+                            note = doc.getString("note"),
+                            isExplicitlyMarked = true
+                        )
+                    }.getOrNull()
+                }
+                if (list.isNotEmpty()) {
+                    viewModelScope.launch {
+                        runCatching { database.attendanceDao().insertOrUpdateAll(list) }
+                            .onFailure { Log.w("AttendanceViewModel", "attendance restore failed: ${it.message}") }
+                    }
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.w("AttendanceViewModel", "attendance fetch skipped: ${e.message}")
+            }
     }
 
     fun fetchForemanSpecificDataFromFirestore(foremanEmail: String) {
@@ -4133,6 +4193,7 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
                     .addOnFailureListener { e ->
                         Log.w("AttendanceViewModel", "employees fetch skipped: ${e.message}")
                     }
+                pullAttendanceFromCloud(db, cleanCompanyId)
             } catch (e: Exception) {
                 Log.w("AttendanceViewModel", "fetchUserDataFromFirestore error: ${e.message}")
             }
@@ -4150,17 +4211,34 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
                     .addOnSuccessListener { querySnapshot ->
                         val list = querySnapshot.documents.mapNotNull { doc ->
                             val name = doc.getString("companyName") ?: doc.getString("workshopName") ?: return@mapNotNull null
-                            val ownerName = doc.getString("ownerName") ?: "Firma Sahibi"
+                            val ownerName = doc.getString("ownerName")?.ifBlank { null }
+                                ?: doc.getString("displayName")?.ifBlank { null }
+                                ?: (doc.getString("ownerEmail") ?: doc.id).substringBefore("@")
                             val ownerEmail = doc.getString("ownerEmail") ?: doc.id
                             val ownerPhone = doc.getString("ownerPhone") ?: ""
                             WorkshopEntity(
+                                // Listede her atölyenin anahtarı farklı olsun (aynı id ile çökmesin)
+                                id = (doc.id.hashCode().toLong() and 0x7fffffffL) + 1L,
                                 workshopName = name,
                                 ownerName = ownerName,
                                 ownerEmail = ownerEmail,
                                 ownerPhone = ownerPhone,
-                                registeredStaffCount = doc.getLong("registeredStaffCount")?.toInt() ?: 18,
-                                fullAddress = doc.getString("fullAddress") ?: "İstanbul",
-                                cityDistrict = doc.getString("cityDistrict") ?: "İstanbul",
+                                // Bulutta yoksa uydurma sayı göstermeyelim
+                                registeredStaffCount = doc.getLong("registeredStaffCount")?.toInt() ?: 0,
+                                monthlyStaffSalaries = doc.getDouble("monthlyStaffSalaries") ?: 0.0,
+                                departmentCount = doc.getLong("departmentCount")?.toInt() ?: 0,
+                                licenseStatus = doc.getString("licenseStatus") ?: "ACTIVE_TRIAL",
+                                licensePlanName = doc.getString("licensePlanName") ?: "",
+                                lastActiveDate = doc.getString("lastActiveDate") ?: "",
+                                monthlyProductionPieces = doc.getLong("monthlyProductionPieces")?.toInt() ?: 0,
+                                monthlyTotalRevenue = doc.getDouble("monthlyTotalRevenue") ?: 0.0,
+                                monthlyExpenses = doc.getDouble("monthlyExpenses") ?: 0.0,
+                                monthlyFasonIncome = doc.getDouble("monthlyFasonIncome") ?: 0.0,
+                                monthlyFasonExpense = doc.getDouble("monthlyFasonExpense") ?: 0.0,
+                                activeFasonJobsCount = doc.getLong("activeFasonJobsCount")?.toInt() ?: 0,
+                                fasonDetailsSummary = doc.getString("fasonDetailsSummary") ?: "",
+                                fullAddress = doc.getString("fullAddress") ?: "",
+                                cityDistrict = doc.getString("cityDistrict") ?: "",
                                 accountantEmail = cleanEmail
                             )
                         }
