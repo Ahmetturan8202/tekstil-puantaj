@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BeachAccess
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.Insights
@@ -114,8 +115,12 @@ object AnnualLeaveRules {
 
 private data class ReportData(
     val records: List<AttendanceEntity>,
-    val leaveUsed: Int
+    val leaveUsed: Int,
+    val yearOvertimeMinutes: Int
 )
+
+/** İş Kanunu md. 41: bir işçiye yılda en fazla 270 saat fazla çalışma yaptırılabilir. */
+const val YEARLY_OVERTIME_LIMIT_HOURS = 270
 
 private val CAME = setOf(
     AttendanceStatus.PRESENT, AttendanceStatus.LATE,
@@ -139,14 +144,16 @@ fun EmployeeReportDialog(
     val trLocale = remember { Locale("tr", "TR") }
 
     val data by produceState<ReportData?>(initialValue = null, employee.id) {
-        val fromCandidates = listOfNotNull(firstMonth.atDay(1), leave?.periodStart)
+        val yearStart = today.withDayOfYear(1)
+        val fromCandidates = listOfNotNull(firstMonth.atDay(1), leave?.periodStart, yearStart)
         val from = fromCandidates.minOrNull() ?: firstMonth.atDay(1)
         val all = loadAttendance(from.toString(), today.toString())
         val used = leave?.periodStart?.let { ps ->
             all.count { it.status == AttendanceStatus.LEAVE_PAID && it.date >= ps.toString() }
         } ?: 0
         val last12 = all.filter { it.date >= firstMonth.atDay(1).toString() }
-        value = ReportData(last12, used)
+        val yearOt = all.filter { it.date >= yearStart.toString() }.sumOf { it.overtimeMinutes }
+        value = ReportData(last12, used, yearOt)
     }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -193,6 +200,9 @@ fun EmployeeReportDialog(
 
                     // Yıllık izin
                     LeaveCard(leave = leave, used = d.leaveUsed, today = today)
+
+                    // Yıllık fazla mesai sınırı
+                    OvertimeLimitCard(minutes = d.yearOvertimeMinutes, year = today.year)
 
                     // 12 aylık grafik
                     SectionCard(Icons.Default.Insights, "Son 12 ay devam oranı") {
@@ -377,6 +387,43 @@ private fun LeaveCard(leave: AnnualLeaveRules.LeaveStatus?, used: Int, today: Lo
             style = MaterialTheme.typography.bodySmall,
             color = c.textSecondary,
             modifier = Modifier.padding(top = 8.dp)
+        )
+    }
+}
+
+@Composable
+private fun OvertimeLimitCard(minutes: Int, year: Int) {
+    val c = LocalAppColors.current
+    val limitMin = YEARLY_OVERTIME_LIMIT_HOURS * 60
+    val ratio = minutes.toFloat() / limitMin
+    val color = when {
+        ratio >= 1f -> c.statusAbsentFg
+        ratio >= 0.8f -> c.statusLateFg
+        else -> c.statusOvertimeFg
+    }
+    SectionCard(Icons.Default.Bolt, "$year fazla mesai sınırı") {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(hoursText(minutes), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = color)
+            Spacer(Modifier.width(8.dp))
+            Text("/ $YEARLY_OVERTIME_LIMIT_HOURS saat", style = MaterialTheme.typography.titleSmall, color = c.textSecondary, modifier = Modifier.padding(bottom = 3.dp))
+        }
+        LinearProgressIndicator(
+            progress = { ratio.coerceIn(0f, 1f) },
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(8.dp).clip(RoundedCornerShape(4.dp)),
+            color = color,
+            trackColor = c.surfaceContainer,
+            strokeCap = StrokeCap.Round
+        )
+        val leftMin = (limitMin - minutes).coerceAtLeast(0)
+        Text(
+            when {
+                ratio >= 1f -> "Yasal sınır aşıldı! Bu yıl bu işçiye daha fazla mesai yazmayın; ceza riski var."
+                ratio >= 0.8f -> "Sınıra yaklaştı. Bu yıl en fazla ${hoursText(leftMin)} daha mesai yapabilir."
+                else -> "Bu yıl ${hoursText(leftMin)} daha fazla mesai yapabilir."
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = if (ratio >= 0.8f) color else c.textSecondary,
+            modifier = Modifier.padding(top = 6.dp)
         )
     }
 }
