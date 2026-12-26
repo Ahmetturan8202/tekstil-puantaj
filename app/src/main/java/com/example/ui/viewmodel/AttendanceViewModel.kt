@@ -1502,7 +1502,10 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
             updates.forEach { (emp, newSalary) ->
                 if (newSalary <= 0.0 || newSalary == emp.baseSalary) return@forEach
                 val updated = emp.copy(baseSalary = newSalary)
-                runCatching { repository.saveEmployee(updated) }.onSuccess { count++ }
+                runCatching { repository.saveEmployee(updated) }.onSuccess {
+                count++
+                runCatching { com.example.util.SalaryHistory.record(getApplication<Application>(), emp.id, emp.baseSalary, newSalary, summary) }
+            }
                 if (!authUid.isNullOrBlank() && companyId.isNotBlank() && db != null) {
                     runCatching {
                         db.collection("employees")
@@ -1526,8 +1529,14 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
 
     fun saveEmployee(employee: EmployeeEntity, onComplete: ((Boolean) -> Unit)? = null) {
         viewModelScope.launch {
+            val previous = if (employee.id != 0L) allEmployees.value.find { it.id == employee.id } else null
             val savedId = repository.saveEmployee(employee)
             val updatedEmployee = if (employee.id == 0L) employee.copy(id = savedId) else employee
+            if (previous != null && previous.baseSalary != updatedEmployee.baseSalary) {
+                runCatching {
+                    com.example.util.SalaryHistory.record(getApplication<Application>(), updatedEmployee.id, previous.baseSalary, updatedEmployee.baseSalary, "Elle düzenlendi")
+                }
+            }
             val authUid = FirebaseAuth.getInstance().currentUser?.uid
             val companyId = resolveActiveCompanyId()
             if (authUid.isNullOrBlank() || companyId.isBlank()) {
