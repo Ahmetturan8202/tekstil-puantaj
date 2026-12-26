@@ -81,8 +81,7 @@ fun SalarySlipDialog(
     val calc = summary.salaryCalculation
     val emp = summary.employee
 
-    fun shareSalarySlip() {
-        val text = buildString {
+    fun buildSlipText(): String = buildString {
             appendLine("📋 ${settings.companyName.uppercase()}")
             appendLine("🗓️ DÖNEM: ${TimeUtils.formatYearMonthToDisplay(yearMonth)}")
             appendLine("===============================")
@@ -117,6 +116,25 @@ fun SalarySlipDialog(
             appendLine("Tarih: ${TimeUtils.getTodayDateString()}")
         }
 
+    fun sendSlipToWhatsApp() {
+        val d = emp.phone.filter { it.isDigit() }
+        val number = when {
+            d.startsWith("90") && d.length == 12 -> d
+            d.startsWith("0") && d.length == 11 -> "9$d"
+            d.length == 10 -> "90$d"
+            else -> d
+        }
+        val ok = try {
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://wa.me/$number?text=" + android.net.Uri.encode(buildSlipText())))
+            )
+            true
+        } catch (e: Exception) { false }
+        if (!ok) Toast.makeText(context, "WhatsApp açılamadı", Toast.LENGTH_SHORT).show()
+    }
+
+    fun shareSalarySlip() {
+        val text = buildSlipText()
         val sendIntent = Intent().apply {
             action = Intent.ACTION_SEND
             putExtra(Intent.EXTRA_TEXT, text)
@@ -293,6 +311,19 @@ fun SalarySlipDialog(
                                 }
                             }
                         }
+                    }
+                }
+                if (emp.phone.filter { it.isDigit() }.length >= 10) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = { sendSlipToWhatsApp() },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1FA855)),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth().testTag("slip_whatsapp_button")
+                    ) {
+                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("${emp.fullName.substringBefore(' ')} adlı işçiye WhatsApp'tan gönder", fontSize = 13.sp, maxLines = 2)
                     }
                 }
             }
