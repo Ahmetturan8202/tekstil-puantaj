@@ -1340,6 +1340,64 @@ class AttendanceViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    /**
+     * Seçili günü, son yoklama alınan günün durumlarıyla doldurur (en fazla 7 gün geriye bakar).
+     * Sadece bugün henüz işaretlenmemiş personele dokunur. Geç/erken durumları "Geldi" olarak taşınır;
+     * izin, rapor ve devamsızlık olduğu gibi taşınır.
+     */
+    fun fillLikePreviousDay(onResult: (copied: Int, fromDate: String?) -> Unit) {
+        viewModelScope.launch {
+            val date = _selectedDate.value
+            val settings = companySettings.value
+            val base = runCatching { java.time.LocalDate.parse(date) }.getOrNull()
+            if (base == null) { onResult(0, null); return@launch }
+            var sourceDate: String? = null
+            var source: List<AttendanceEntity> = emptyList()
+            for (i in 1..7) {
+                val d = base.minusDays(i.toLong()).toString()
+                val list = repository.getAttendanceForDateDirect(d)
+                if (list.isNotEmpty()) { sourceDate = d; source = list; break }
+            }
+            if (sourceDate == null) { onResult(0, null); return@launch }
+            val alreadyMarked = repository.getAttendanceForDateDirect(date).map { it.employeeId }.toSet()
+            val activeIds = activeEmployees.value.map { it.id }.toSet()
+            val copies = source
+                .filter { it.employeeId in activeIds && it.employeeId !in alreadyMarked }
+                .map { prev ->
+                    val keep = prev.status in setOf(
+                        AttendanceStatus.ABSENT, AttendanceStatus.LEAVE_PAID,
+                        AttendanceStatus.LEAVE_UNPAID, AttendanceStatus.SICK_REPORT, AttendanceStatus.PRESENT
+                    )
+                    val status = if (keep) prev.status else AttendanceStatus.PRESENT
+                    val worked = status == AttendanceStatus.PRESENT
+                    AttendanceEntity(
+                        employeeId = prev.employeeId,
+                        date = date,
+                        status = status,
+                        arrivalTime = if (worked) settings.shiftStartTime else null,
+                        departureTime = if (worked) settings.shiftEndTime else null,
+                        lateMinutes = 0,
+                        earlyMinutes = 0,
+                        overtimeMinutes = 0,
+                        note = if (status == AttendanceStatus.PRESENT) null else prev.note,
+                        isExplicitlyMarked = true
+                    )
+                }
+            if (copies.isNotEmpty()) {
+                repository.markBatchAttendance(copies)
+                copies.forEach { syncAttendanceToFirestore(it) }
+                AttendanceWidgetUpdater.updateAll(getApplication())
+                val (currentUserName, currentRoleName, _) = getCurrentOperatorInfo()
+                logAction(
+                    actionType = "YOKLAMA_DUNKU_GIBI",
+                    description = "$currentUserName ($currentRoleName) - ${TimeUtils.getNowDateTimeString()} - $date yoklaması $sourceDate gününe göre dolduruldu (${copies.size} kişi)",
+                    targetItem = "Yoklama"
+                )
+            }
+            onResult(copies.size, sourceDate)
+        }
+    }
+
     fun clearAttendance(attendance: AttendanceEntity) {
         viewModelScope.launch {
             captureUndoSnapshot(attendance.employeeId, attendance.date)
