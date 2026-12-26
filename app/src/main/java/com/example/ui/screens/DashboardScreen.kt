@@ -134,11 +134,14 @@ fun DashboardScreen(
     val absentToday by viewModel.absentOnSelectedDate.collectAsStateWithLifecycle()
 
     // Personel uyarıları: üst üste gelmeyenler ve yaklaşan iş yıldönümleri (izin hakkı)
-    val peopleAlerts by androidx.compose.runtime.produceState<List<PeopleAlert>>(emptyList(), dailyProgress, selectedDate) {
-        value = buildPeopleAlerts(
-            employees = viewModel.loadActiveEmployees(),
-            loadAttendance = { from, to -> viewModel.loadAttendanceBetween(from, to) }
-        )
+    val peopleAlerts by androidx.compose.runtime.produceState<List<com.example.ui.components.WorkforceAlert>>(emptyList(), dailyProgress, selectedDate) {
+        value = runCatching {
+            com.example.ui.components.buildWorkforceAlerts(
+                employees = viewModel.loadActiveEmployees(),
+                loadAttendance = { from, to -> viewModel.loadAttendanceBetween(from, to) },
+                audience = com.example.ui.components.AlertAudience.PATRON
+            )
+        }.getOrDefault(emptyList())
     }
 
     val now = System.currentTimeMillis()
@@ -484,12 +487,14 @@ fun DashboardScreen(
                         }
                         peopleAlerts.take(5).forEach { a ->
                             val (label, color, tab) = when (a.kind) {
-                                AlertKind.ABSENCE -> Triple("Personel", c.statusAbsentFg, AppNavTab.EMPLOYEES)
-                                AlertKind.LEAVE -> Triple("Personel", c.statusLeaveFg, AppNavTab.EMPLOYEES)
-                                AlertKind.HOLIDAY -> Triple("Takvim", c.primary, AppNavTab.MONTHLY_PUANTAJ)
-                                AlertKind.OVERTIME -> Triple("Personel", if (a.isAbsence) c.statusAbsentFg else c.statusLateFg, AppNavTab.EMPLOYEES)
-                                AlertKind.REST -> Triple("Yoklama", c.statusLateFg, AppNavTab.DAILY_ATTENDANCE)
-                                AlertKind.WAGE -> Triple("Zam yap", c.statusAbsentFg, AppNavTab.EMPLOYEES)
+                                com.example.ui.components.WorkforceAlertKind.ABSENCE -> Triple("Personel", c.statusAbsentFg, AppNavTab.EMPLOYEES)
+                                com.example.ui.components.WorkforceAlertKind.LEAVE -> Triple("Personel", c.statusLeaveFg, AppNavTab.EMPLOYEES)
+                                com.example.ui.components.WorkforceAlertKind.HOLIDAY -> Triple("Takvim", c.primary, AppNavTab.MONTHLY_PUANTAJ)
+                                com.example.ui.components.WorkforceAlertKind.OVERTIME -> Triple("Personel", if (a.isAbsence) c.statusAbsentFg else c.statusLateFg, AppNavTab.EMPLOYEES)
+                                com.example.ui.components.WorkforceAlertKind.REST -> Triple("Yoklama", c.statusLateFg, AppNavTab.DAILY_ATTENDANCE)
+                                com.example.ui.components.WorkforceAlertKind.WAGE -> Triple("Zam yap", c.statusAbsentFg, AppNavTab.EMPLOYEES)
+                                com.example.ui.components.WorkforceAlertKind.PROBATION -> Triple("Personel", c.statusLateFg, AppNavTab.EMPLOYEES)
+                                com.example.ui.components.WorkforceAlertKind.SGK -> Triple("Personel", c.statusAbsentFg, AppNavTab.EMPLOYEES)
                             }
                             TodoRow(a.text, label, color) { go(tab) }
                         }
@@ -925,142 +930,6 @@ private fun TodoRow(title: String, actionLabel: String, accent: Color, onClick: 
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = accent, modifier = Modifier.size(18.dp))
         }
     }
-}
-
-private enum class AlertKind { ABSENCE, LEAVE, HOLIDAY, OVERTIME, REST, WAGE }
-
-private data class PeopleAlert(
-    val text: String,
-    val isAbsence: Boolean,
-    val sortKey: Int,
-    val kind: AlertKind = if (isAbsence) AlertKind.ABSENCE else AlertKind.LEAVE
-)
-
-/**
- * Ana sayfa personel uyarıları:
- *  - Son kayıtlarında üst üste 2+ gün "Gelmedi" işaretlenen işçiler
- *  - Önümüzdeki 7 gün içinde iş yıldönümü olanlar (yeni yıllık izin hakkı doğar)
- */
-private suspend fun buildPeopleAlerts(
-    employees: List<EmployeeEntity>,
-    loadAttendance: suspend (String, String) -> List<com.example.data.model.AttendanceEntity>
-): List<PeopleAlert> {
-    val today = java.time.LocalDate.now()
-    val tr = Locale("tr", "TR")
-    val dayFmt = java.time.format.DateTimeFormatter.ofPattern("d MMM", tr)
-    val alerts = mutableListOf<PeopleAlert>()
-
-    // Yaklaşan resmi tatiller (7 gün içinde)
-    com.example.util.TurkishHolidays.upcoming(today, 7).take(2).forEach { h ->
-        val date = java.time.LocalDate.parse(h.date)
-        val days = java.time.temporal.ChronoUnit.DAYS.between(today, date).toInt()
-        val whenText = when (days) { 0 -> "Bugün"; 1 -> "Yarın"; else -> "$days gün sonra (${date.format(dayFmt)})" }
-        val extra = if (h.isHalfDay) "Öğleden sonra tatil (13.00'ten itibaren)." else "O gün çalışan işçiye bir günlük ek ücret ödenir."
-        alerts += PeopleAlert("$whenText resmi tatil: ${h.name}. $extra", isAbsence = false, sortKey = 40 + days, kind = AlertKind.HOLIDAY)
-    }
-    if (employees.isEmpty()) return alerts
-
-    // Asgari ücret kontrolü (aylık maaşlılar, net)
-    val upcomingWage = com.example.util.MinimumWage.upcoming(today)
-    val wage = upcomingWage ?: com.example.util.MinimumWage.current(today)
-    if (wage != null) {
-        val below = employees.filter {
-            it.salaryType == com.example.data.model.SalaryType.MONTHLY && it.baseSalary < wage.net
-        }
-        if (below.isNotEmpty()) {
-            val who = if (below.size == 1) "${below.first().fullName} adlı işçinin" else "${below.size} işçinin"
-            val net = NumberFormatUtils.formatCurrency(wage.net)
-            val text = if (upcomingWage != null)
-                "1 Ocak'tan itibaren asgari ücret net $net. $who maaşı bunun altında kalıyor; Personel'deki Toplu zam ile güncelleyin."
-            else
-                "$who maaşı ${wage.year} asgari ücretinin (net $net) altında. Personel'deki Toplu zam ile güncelleyin."
-            alerts += PeopleAlert(text, isAbsence = true, sortKey = -40, kind = AlertKind.WAGE)
-        }
-    }
-
-    val yearStart = today.withDayOfYear(1)
-    val windowStart = today.minusDays(21)
-    val from = if (yearStart.isBefore(windowStart)) yearStart else windowStart
-    val allRecords = loadAttendance(from.toString(), today.toString())
-    val windowStr = windowStart.toString()
-    val records = allRecords
-        .filter { it.isExplicitlyMarked && it.date >= windowStr }
-        .groupBy { it.employeeId }
-
-    // Yıllık fazla mesai sınırı (İş Kanunu md. 41: 270 saat)
-    val yearStr = yearStart.toString()
-    val limitMin = com.example.ui.components.YEARLY_OVERTIME_LIMIT_HOURS * 60
-    allRecords.filter { it.date >= yearStr }.groupBy { it.employeeId }.forEach { (id, list) ->
-        val e = employees.find { it.id == id } ?: return@forEach
-        val ot = list.sumOf { it.overtimeMinutes }
-        if (ot >= limitMin * 8 / 10) {
-            val hours = ot / 60
-            val text = if (ot >= limitMin)
-                "${e.fullName} bu yıl $hours saat fazla mesai yaptı. Yasal 270 saat sınırı aşıldı!"
-            else
-                "${e.fullName} bu yıl $hours saat fazla mesai yaptı. 270 saatlik yasal sınıra ${(limitMin - ot) / 60} saat kaldı."
-            alerts += PeopleAlert(text, isAbsence = ot >= limitMin, sortKey = if (ot >= limitMin) -50 else 30, kind = AlertKind.OVERTIME)
-        }
-    }
-
-    // Hafta tatili: 7 gün ve üzeri ara vermeden çalışanlar (İş Kanunu md. 46)
-    val cameStatuses = setOf(
-        com.example.data.model.AttendanceStatus.PRESENT, com.example.data.model.AttendanceStatus.LATE,
-        com.example.data.model.AttendanceStatus.EARLY_LEAVE, com.example.data.model.AttendanceStatus.LATE_AND_EARLY
-    )
-    employees.forEach { e ->
-        val worked = records[e.id].orEmpty()
-            .filter { it.status in cameStatuses }
-            .mapNotNull { runCatching { java.time.LocalDate.parse(it.date) }.getOrNull() }
-            .toSortedSet()
-        if (worked.isEmpty()) return@forEach
-        val last = worked.last()
-        if (java.time.temporal.ChronoUnit.DAYS.between(last, today) > 1) return@forEach
-        var run = 1
-        var d = last.minusDays(1)
-        while (worked.contains(d)) { run++; d = d.minusDays(1) }
-        if (run >= 7) {
-            alerts += PeopleAlert(
-                "${e.fullName} $run gündür hiç ara vermeden çalışıyor. Yasaya göre haftada en az 1 gün (24 saat) dinlenmesi gerekir.",
-                isAbsence = false, sortKey = 20, kind = AlertKind.REST
-            )
-        }
-    }
-    employees.forEach { e ->
-        val list = records[e.id].orEmpty().sortedByDescending { it.date }
-        val streak = list.takeWhile { it.status == com.example.data.model.AttendanceStatus.ABSENT }
-        if (streak.size >= 2) {
-            val last = runCatching { java.time.LocalDate.parse(streak.first().date) }.getOrNull()
-            if (last != null && java.time.temporal.ChronoUnit.DAYS.between(last, today) <= 3) {
-                alerts += PeopleAlert(
-                    "${e.fullName} üst üste ${streak.size} gündür gelmiyor (son: ${last.format(dayFmt)}). Arayıp durumunu sorun.",
-                    isAbsence = true,
-                    sortKey = -streak.size
-                )
-            }
-        }
-    }
-
-    employees.forEach { e ->
-        val st = com.example.ui.components.AnnualLeaveRules.status(e, today) ?: return@forEach
-        val days = java.time.temporal.ChronoUnit.DAYS.between(today, st.nextAnniversary).toInt()
-        // Bugün yıldönümü ise status bir sonraki yılı gösterir; bugünü ayrıca yakala
-        val isToday = st.periodStart == today
-        if (isToday) {
-            alerts += PeopleAlert(
-                "${e.fullName} bugün ${st.completedYears}. yılını doldurdu. ${st.entitlement} gün yeni yıllık izin hakkı doğdu.",
-                isAbsence = false, sortKey = 100
-            )
-        } else if (days in 1..7) {
-            val year = st.completedYears + 1
-            val whenText = if (days == 1) "yarın" else "$days gün sonra"
-            alerts += PeopleAlert(
-                "${e.fullName} $whenText $year. yılını dolduruyor. ${st.nextEntitlement} gün yıllık izin hakkı doğacak.",
-                isAbsence = false, sortKey = 100 + days
-            )
-        }
-    }
-    return alerts.sortedBy { it.sortKey }
 }
 
 @Composable
