@@ -281,7 +281,7 @@ fun EmployeeReportDialog(
                     Text("Karneyi paylaş", fontWeight = FontWeight.Bold)
                 }
                 // Hareket çubuğunun altında kalmasın
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(44.dp))
             }
         }
     }
@@ -351,7 +351,7 @@ private fun LeaveCard(leave: AnnualLeaveRules.LeaveStatus?, used: Int, today: Lo
                 progress = { (1f - daysToNext / 365f).coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(8.dp).clip(RoundedCornerShape(4.dp)),
                 color = c.primary,
-                trackColor = c.surfaceContainer,
+                trackColor = c.surfaceContainerHighest,
                 strokeCap = StrokeCap.Round
             )
             return@SectionCard
@@ -371,7 +371,7 @@ private fun LeaveCard(leave: AnnualLeaveRules.LeaveStatus?, used: Int, today: Lo
             progress = { if (leave.entitlement == 0) 0f else (used.toFloat() / leave.entitlement).coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(8.dp).clip(RoundedCornerShape(4.dp)),
             color = if (used > leave.entitlement) c.statusAbsentFg else c.statusLeaveFg,
-            trackColor = c.surfaceContainer,
+            trackColor = c.surfaceContainerHighest,
             strokeCap = StrokeCap.Round
         )
         if (used > leave.entitlement) {
@@ -411,7 +411,7 @@ private fun OvertimeLimitCard(minutes: Int, year: Int) {
             progress = { ratio.coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(8.dp).clip(RoundedCornerShape(4.dp)),
             color = color,
-            trackColor = c.surfaceContainer,
+            trackColor = c.surfaceContainerHighest,
             strokeCap = StrokeCap.Round
         )
         val leftMin = (limitMin - minutes).coerceAtLeast(0)
