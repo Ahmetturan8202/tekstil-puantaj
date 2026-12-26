@@ -348,7 +348,7 @@ fun DailyAttendanceScreen(
                         },
                         shape = RoundedCornerShape(16.dp),
                         color = c.primary.copy(alpha = 0.08f),
-                        modifier = Modifier.fillMaxWidth().testTag("fill_like_previous_day_btn")
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("fill_like_previous_day_btn")
                     ) {
                         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.History, null, modifier = Modifier.size(18.dp), tint = c.primary)
