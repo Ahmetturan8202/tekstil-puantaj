@@ -88,10 +88,10 @@ private data class VideoScene(
     val content: @Composable (progress: Float) -> Unit
 )
 
-private val VideoBgTop = Color(0xFF1B1446)
-private val VideoBgBottom = Color(0xFF0B0820)
-private val Neon = Color(0xFFD7F75B)
-private val Violet = Color(0xFF8B7BFF)
+private val VideoBgTop = Color(0xFF5A1430)
+private val VideoBgBottom = Color(0xFF16070C)
+private val Neon = Color(0xFFE9B949)
+private val Violet = Color(0xFFFFB1C4)
 private val GreenOk = Color(0xFF3DDC84)
 private val Orange = Color(0xFFFFB347)
 private val RedAlert = Color(0xFFFF6B6B)
@@ -202,6 +202,7 @@ fun TutorialVideoDialog(
             Modifier
                 .fillMaxSize()
                 .background(Brush.verticalGradient(listOf(VideoBgTop, VideoBgBottom)))
+                .stitchedBorder(Color(0x33FFFFFF), cornerRadius = 22.dp, inset = 8.dp)
                 .testTag("tutorial_video_dialog")
         ) {
             Column(
@@ -269,7 +270,7 @@ fun TutorialVideoDialog(
 
                 if (soundOn && volumeZero) {
                     Spacer(Modifier.height(8.dp))
-                    Surface(shape = RoundedCornerShape(14.dp), color = Color(0x33D7F75B), modifier = Modifier.fillMaxWidth()) {
+                    Surface(shape = RoundedCornerShape(14.dp), color = Color(0x33E9B949), modifier = Modifier.fillMaxWidth()) {
                         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.VolumeUp, null, tint = Neon, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
@@ -286,9 +287,10 @@ fun TutorialVideoDialog(
                     Text(
                         scenes[idx].title,
                         color = Color.White,
-                        fontSize = 28.sp,
-                        lineHeight = 33.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 29.sp,
+                        lineHeight = 34.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -330,7 +332,7 @@ fun TutorialVideoDialog(
                     Spacer(Modifier.height(12.dp))
                     Button(
                         onClick = onFinished,
-                        colors = ButtonDefaults.buttonColors(containerColor = Neon, contentColor = Color(0xFF1B1446)),
+                        colors = ButtonDefaults.buttonColors(containerColor = Neon, contentColor = Color(0xFF261A00)),
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier.fillMaxWidth().height(54.dp).testTag("tutorial_video_start")
                     ) {
@@ -422,7 +424,7 @@ private fun HookScene(p: Float) {
     val s = pulse()
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Box(
-            Modifier.size(110.dp).scale(s).clip(CircleShape).background(Color(0x33D7F75B)),
+            Modifier.size(110.dp).scale(s).clip(CircleShape).background(Color(0x33E9B949)),
             contentAlignment = Alignment.Center
         ) {
             Icon(Icons.Default.AccessTime, null, tint = Neon, modifier = Modifier.size(64.dp))
@@ -739,7 +741,7 @@ private fun FinalScene(p: Float) {
     val s = pulse(0.92f, 1.1f, 700)
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Box(
-            Modifier.size(140.dp).scale(s).clip(CircleShape).background(Color(0x33D7F75B)),
+            Modifier.size(140.dp).scale(s).clip(CircleShape).background(Color(0x33E9B949)),
             contentAlignment = Alignment.Center
         ) {
             Icon(Icons.Default.CheckCircle, null, tint = Neon, modifier = Modifier.size(96.dp))
