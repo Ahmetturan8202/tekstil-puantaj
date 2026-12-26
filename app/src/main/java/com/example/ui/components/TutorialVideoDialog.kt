@@ -132,9 +132,9 @@ fun TutorialVideoDialog(
     // Yapay zeka ile üretilmiş doğal Türkçe anlatım (her sahne için bir ses dosyası)
     val sceneAudio = remember {
         listOf(
-            R.raw.tutorial_scene_0, R.raw.tutorial_scene_1, R.raw.tutorial_scene_2,
-            R.raw.tutorial_scene_3, R.raw.tutorial_scene_4, R.raw.tutorial_scene_5,
-            R.raw.tutorial_scene_6
+            R.raw.tutorial_voice_0, R.raw.tutorial_voice_1, R.raw.tutorial_voice_2,
+            R.raw.tutorial_voice_3, R.raw.tutorial_voice_4, R.raw.tutorial_voice_5,
+            R.raw.tutorial_voice_6
         )
     }
     val currentPlayer = remember { arrayOfNulls<MediaPlayer>(1) }
