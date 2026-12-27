@@ -159,16 +159,30 @@ private fun FullScreen(onDismiss: () -> Unit, content: @Composable () -> Unit) {
         val view = androidx.compose.ui.platform.LocalView.current
         val density = androidx.compose.ui.platform.LocalDensity.current
         var padTop by remember { mutableStateOf(0) }
-        var padBottom by remember { mutableStateOf(0) }
+        var overflowBars by remember { mutableStateOf(0) }   // pencerenin sistem çubuklarının altına taşan kısmı
+        var viewBottomOnScreen by remember { mutableStateOf(0) }
+        var screenHeight by remember { mutableStateOf(0) }
+        // Pencereyi telefon kendisi kaydırmasın; klavye boşluğunu biz veriyoruz (yoksa iki kez kayıyor)
+        androidx.compose.runtime.SideEffect {
+            (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+                ?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
+        }
+        val imeBottom = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(density)
         androidx.compose.runtime.DisposableEffect(view) {
             val measure = {
                 val r = android.graphics.Rect()
                 view.getWindowVisibleDisplayFrame(r)
                 val loc = IntArray(2)
                 view.getLocationOnScreen(loc)
-                val top = (r.top - loc[1]).coerceAtLeast(0)
-                val bottom = (loc[1] + view.height - r.bottom).coerceAtLeast(0)
-                if (view.height > 0) { padTop = top; padBottom = bottom }
+                @Suppress("DEPRECATION")
+                val dm = android.util.DisplayMetrics().also { view.display?.getRealMetrics(it) }
+                if (view.height > 0) {
+                    padTop = (r.top - loc[1]).coerceAtLeast(0)
+                    viewBottomOnScreen = loc[1] + view.height
+                    screenHeight = if (dm.heightPixels > 0) dm.heightPixels else r.bottom
+                    // Klavye açıkken görünen alan küçülür; çubuk taşmasını yalnızca klavye kapalıyken ölç
+                    if (r.bottom >= screenHeight - (screenHeight / 6)) overflowBars = (viewBottomOnScreen - r.bottom).coerceAtLeast(0)
+                }
             }
             val listener = android.view.ViewTreeObserver.OnGlobalLayoutListener { measure() }
             view.viewTreeObserver.addOnGlobalLayoutListener(listener)
@@ -180,7 +194,10 @@ private fun FullScreen(onDismiss: () -> Unit, content: @Composable () -> Unit) {
                 Modifier
                     .padding(
                         top = with(density) { padTop.toDp() }.coerceAtLeast(8.dp),
-                        bottom = with(density) { padBottom.toDp() } + 12.dp
+                        bottom = with(density) {
+                            val imeOverlap = if (imeBottom > 0 && screenHeight > 0) imeBottom + viewBottomOnScreen - screenHeight else 0
+                            maxOf(overflowBars, imeOverlap).coerceAtLeast(0).toDp()
+                        } + 12.dp
                     )
                     .consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.systemBars.union(androidx.compose.foundation.layout.WindowInsets.ime))
             ) { content() }
