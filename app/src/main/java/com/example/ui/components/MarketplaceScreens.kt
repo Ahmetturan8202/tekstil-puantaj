@@ -114,7 +114,7 @@ private fun mDate(iso: String): String = runCatching {
     SimpleDateFormat("d MMM yyyy", trLoc).format(d)
 }.getOrDefault(iso)
 private fun mDateTime(ms: Long): String = if (ms <= 0) "" else SimpleDateFormat("d MMM HH:mm", trLoc).format(Date(ms))
-private fun parseNum(s: String): Double? = s.trim().replace(".", "").replace(',', '.').toDoubleOrNull()
+private fun parseNum(s: String): Double? = s.trim().replace(',', '.').toDoubleOrNull()
 
 private fun dial(context: Context, phone: String) {
     if (phone.isBlank()) return
@@ -144,8 +144,8 @@ private fun openMediaFile(context: Context, m: MediaPayload) {
 
 @Composable
 private fun FullScreen(onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(color = LocalAppColors.current.background, modifier = Modifier.fillMaxSize()) { content() }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Surface(color = LocalAppColors.current.background, modifier = Modifier.fillMaxSize()) { Box(Modifier.padding(bottom = 6.dp)) { content() } }
     }
 }
 
@@ -260,7 +260,7 @@ private fun RatingLine(r: FirmRating?) {
 }
 
 @Composable
-private fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), type: KeyboardType = KeyboardType.Text, singleLine: Boolean = true, minLines: Int = 1) {
+private fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), type: KeyboardType = KeyboardType.Text, singleLine: Boolean = true, minLines: Int = 1, numeric: Boolean = false) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
@@ -268,6 +268,7 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit, modi
         singleLine = singleLine,
         minLines = minLines,
         keyboardOptions = KeyboardOptions(keyboardType = type),
+        visualTransformation = if (numeric) com.example.util.ThousandsTransformation else androidx.compose.ui.text.input.VisualTransformation.None,
         shape = RoundedCornerShape(12.dp),
         modifier = modifier
     )
@@ -321,6 +322,11 @@ fun FirmPortalScreen(onExit: () -> Unit) {
         loading = false
     }
 
+    // Geri tuşu: profil düzenleniyorsa düzenlemeyi kapatır, değilse giriş seçimine döner
+    androidx.activity.compose.BackHandler(enabled = !loading) {
+        if (editProfile && firm != null) editProfile = false else onExit()
+    }
+
     Surface(color = c.background, modifier = Modifier.fillMaxSize().testTag("firm_portal")) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             when {
@@ -353,7 +359,7 @@ private fun FirmProfileForm(initial: FirmProfile?, onSaved: (FirmProfile) -> Uni
         TopBar(
             if (initial == null) "Firma girişi" else "Firma profili",
             "Mal diktirmek isteyen firmalar için. Bilgileriniz ilanlarınızda görünür.",
-            onClose = onCancel
+            onClose = onCancel ?: onExit
         )
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Field("Firma adı", name, { name = it.take(80) })
@@ -362,8 +368,7 @@ private fun FirmProfileForm(initial: FirmProfile?, onSaved: (FirmProfile) -> Uni
             Field("Şehir / semt", city, { city = it.take(40) })
             Field("Firma hakkında (isteğe bağlı)", about, { about = it.take(400) }, singleLine = false, minLines = 3)
             Text("E-posta: ${MarketplaceRepository.email}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
-        }
-        Column(Modifier.padding(20.dp)) {
+            Spacer(Modifier.height(8.dp))
             Button(
                 onClick = {
                     if (name.isBlank() || phone.isBlank()) {
@@ -382,9 +387,7 @@ private fun FirmProfileForm(initial: FirmProfile?, onSaved: (FirmProfile) -> Uni
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth().height(52.dp).testTag("firm_profile_save")
             ) { Text(if (saving) "Kaydediliyor…" else if (initial == null) "Kaydet ve devam et" else "Kaydet", fontWeight = FontWeight.SemiBold) }
-            if (initial == null) {
-                TextButton(onClick = onExit, modifier = Modifier.fillMaxWidth()) { Text("Geri dön", color = c.textSecondary) }
-            }
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -664,8 +667,8 @@ private fun CreateListingDialog(firm: FirmProfile, onDismiss: () -> Unit) {
                 SectionLabel("Hangi işler yapılacak?")
                 Chips(MarketOptions.SECTIONS, { it in sections }, { if (it in sections) sections.remove(it) else sections.add(it) })
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Field("Adet", qty, { v -> qty = v.filter { it.isDigit() }.take(8) }, Modifier.weight(1f), KeyboardType.Number)
-                    Field("Parça fiyatı (₺)", price, { v -> price = v.filter { it.isDigit() || it == ',' || it == '.' }.take(10) }, Modifier.weight(1f), KeyboardType.Decimal)
+                    Field("Adet", qty, { v -> qty = v.filter { it.isDigit() }.take(8) }, Modifier.weight(1f), KeyboardType.Number, numeric = true)
+                    Field("Parça fiyatı (₺)", price, { v -> val s = v.replace('.', ',').filter { it.isDigit() || it == ',' }.take(10); if (s.count { it == ',' } <= 1) price = s }, Modifier.weight(1f), KeyboardType.Decimal, numeric = true)
                 }
                 Field("Teslim tarihi (yyyy-aa-gg)", deadline, { deadline = it.take(10) })
                 Field("Kumaş (ör. %100 pamuk poplin)", fabric, { fabric = it.take(80) })
@@ -949,10 +952,15 @@ private fun ListingDetailDialog(
                         CircularProgressIndicator(color = c.primary)
                     }
                 } else if (photos.isNotEmpty()) {
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (photos.size == 1) {
+                        val bmp = remember(photos[0].base64) { MarketplaceRepository.decodeBitmap(photos[0].base64) }
+                        Box(Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(18.dp)).background(c.surfaceContainerHigh).clickable { zoom = bmp }) {
+                            bmp?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                        }
+                    } else Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         photos.forEach { p ->
                             val bmp = remember(p.base64) { MarketplaceRepository.decodeBitmap(p.base64) }
-                            Box(Modifier.size(width = if (photos.size == 1) 340.dp else 260.dp, height = 240.dp).clip(RoundedCornerShape(18.dp)).background(c.surfaceContainerHigh).clickable { zoom = bmp }) {
+                            Box(Modifier.width(260.dp).height(240.dp).clip(RoundedCornerShape(18.dp)).background(c.surfaceContainerHigh).clickable { zoom = bmp }) {
                                 bmp?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                             }
                         }
@@ -1049,7 +1057,7 @@ private fun ContactDialog(l: JobListing, companyName: String, defaultPhone: Stri
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var phone by remember { mutableStateOf(defaultPhone) }
-    var offer by remember { mutableStateOf(String.format(trLoc, "%.2f", l.unitPrice)) }
+    var offer by remember { mutableStateOf(String.format(Locale.US, "%.2f", l.unitPrice).replace('.', ',')) }
     var msg by remember { mutableStateOf("Merhaba, ilanınızla ilgileniyoruz. Atölyemiz bu işi zamanında teslim edebilir.") }
     var sending by remember { mutableStateOf(false) }
     androidx.compose.material3.AlertDialog(
@@ -1059,7 +1067,7 @@ private fun ContactDialog(l: JobListing, companyName: String, defaultPhone: Stri
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Atölye: ${companyName.ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
                 Field("Telefonunuz", phone, { phone = it.take(20) }, type = KeyboardType.Phone)
-                Field("Teklif ettiğiniz parça fiyatı (₺)", offer, { v -> offer = v.filter { it.isDigit() || it == ',' || it == '.' }.take(10) }, type = KeyboardType.Decimal)
+                Field("Teklif ettiğiniz parça fiyatı (₺)", offer, { v -> val s = v.replace('.', ',').filter { it.isDigit() || it == ',' }.take(10); if (s.count { it == ',' } <= 1) offer = s }, type = KeyboardType.Decimal, numeric = true)
                 Field("Mesajınız", msg, { msg = it.take(1000) }, singleLine = false, minLines = 3)
             }
         },

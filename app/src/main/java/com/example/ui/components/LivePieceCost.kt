@@ -33,7 +33,10 @@ data class LivePieceCostInfo(
     val estimated: Boolean
 )
 
-val LocalLivePieceCost = compositionLocalOf<LivePieceCostInfo?> { null }
+/** Ayın ham değerleri: toplam gider, üretilen adet, devam eden işlerin adedi. */
+data class LivePieceCostBase(val totalExpenses: Double, val produced: Int, val planned: Int)
+
+val LocalLivePieceCost = compositionLocalOf<LivePieceCostBase?> { null }
 
 fun computeLivePieceCost(totalExpenses: Double, producedPieces: Int, plannedPieces: Int): LivePieceCostInfo? {
     if (totalExpenses <= 0.0) return null
@@ -49,9 +52,10 @@ private fun money(v: Double) = String.format(tr, "%,.2f ₺", v)
 
 /** Fiyatın yanında parça başı maliyet, kâr/zarar ve toplam kâr. */
 @Composable
-fun LivePieceCostRow(unitPrice: Double, quantity: Int, modifier: Modifier = Modifier, showExplanation: Boolean = false) {
+fun LivePieceCostRow(unitPrice: Double, quantity: Int, modifier: Modifier = Modifier, showExplanation: Boolean = false, extraPlanned: Int = 0) {
     val c = LocalAppColors.current
-    val info = LocalLivePieceCost.current
+    val base = LocalLivePieceCost.current
+    val info = base?.let { computeLivePieceCost(it.totalExpenses, it.produced, it.planned + extraPlanned.coerceAtLeast(0)) }
     Column(
         modifier
             .fillMaxWidth()
