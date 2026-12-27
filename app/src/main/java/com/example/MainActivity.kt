@@ -2,6 +2,8 @@ package com.example
 
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Payments
 import com.example.ui.components.AppUpdateAutoChecker
 import android.Manifest
@@ -80,6 +82,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -435,10 +438,11 @@ fun AppRootNavigation(
 }
 
 private data class FloatingNavItem(
-    val tab: AppNavTab,
+    val tab: AppNavTab?,
     val icon: ImageVector,
     val label: String,
-    val testTag: String
+    val testTag: String,
+    val action: String? = null
 )
 
 @Composable
@@ -449,6 +453,8 @@ private fun FloatingPillBottomBar(
     activeContentColor: Color,
     inactiveContentColor: Color,
     barTestTag: String,
+    moreSelected: Boolean = false,
+    onAction: (String) -> Unit = {},
     onSelect: (AppNavTab) -> Unit
 ) {
     val appColors = LocalAppColors.current
@@ -478,7 +484,12 @@ private fun FloatingPillBottomBar(
                 horizontalArrangement = Arrangement.spacedBy(1.dp)
             ) {
                 items.forEach { item ->
-                    val isSelected = selectedTab == item.tab
+                    val isSelected = (item.tab != null && selectedTab == item.tab) || (item.action == "more" && moreSelected)
+                    val iconScale by androidx.compose.animation.core.animateFloatAsState(
+                        targetValue = if (isSelected) 1.08f else 1f,
+                        animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow),
+                        label = "nav_scale"
+                    )
                     val indicator by animateColorAsState(
                         targetValue = if (isSelected) appColors.primaryContainer else Color.Transparent,
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
@@ -499,7 +510,7 @@ private fun FloatingPillBottomBar(
                                 indication = null
                             ) {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSelect(item.tab)
+                                if (item.action != null) onAction(item.action) else item.tab?.let(onSelect)
                             }
                             .padding(vertical = 6.dp, horizontal = 0.dp)
                             .testTag(item.testTag),
@@ -510,7 +521,7 @@ private fun FloatingPillBottomBar(
                             imageVector = item.icon,
                             contentDescription = null,
                             tint = tint,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(24.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale }
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
@@ -544,6 +555,8 @@ fun TekstilYoklamaApp(
     val showOnboardingTutorial by viewModel.showOnboardingTutorial.collectAsStateWithLifecycle()
     var showSubscriptionDialog by remember { mutableStateOf(false) }
     var showExitConfirmDialog by remember { mutableStateOf(false) }
+    var showJobMarket by remember { mutableStateOf(false) }
+    var showMoreMenu by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     BackHandler {
@@ -677,12 +690,13 @@ fun TekstilYoklamaApp(
                         listOf(
                             FloatingNavItem(AppNavTab.DASHBOARD, Icons.Default.Home, "Ana Sayfa", "nav_tab_dashboard"),
                             FloatingNavItem(AppNavTab.DAILY_ATTENDANCE, Icons.Default.AssignmentTurnedIn, "Yoklama", "nav_tab_daily_attendance"),
-                            FloatingNavItem(AppNavTab.MONTHLY_PUANTAJ, Icons.Default.DateRange, "Puantaj", "nav_tab_monthly_puantaj"),
                             FloatingNavItem(AppNavTab.BATCH_PRODUCTION, Icons.Default.PrecisionManufacturing, "Fason", "nav_tab_batch_production"),
-                            FloatingNavItem(AppNavTab.SALARY_REPORT, Icons.Default.Payments, "Maaş", "nav_tab_salary_report"),
-                            FloatingNavItem(AppNavTab.EMPLOYEES, Icons.Default.People, "Personel", "nav_tab_employees")
+                            FloatingNavItem(null, Icons.Default.Storefront, "İlanlar", "nav_tab_job_market", action = "market"),
+                            FloatingNavItem(null, Icons.Default.MoreHoriz, "Daha fazla", "nav_tab_more", action = "more")
                         )
                     }
+                    // Daha fazla menüsünde açılan ekranlar seçiliyken "Daha fazla" sekmesi vurgulanır
+                    val moreTabs = remember { setOf(AppNavTab.MONTHLY_PUANTAJ, AppNavTab.SALARY_REPORT, AppNavTab.EMPLOYEES, AppNavTab.SETTINGS) }
                     FloatingPillBottomBar(
                         items = patronItems,
                         selectedTab = currentTab,
@@ -690,6 +704,8 @@ fun TekstilYoklamaApp(
                         activeContentColor = appColors.onPrimaryContainer,
                         inactiveContentColor = appColors.textSecondary,
                         barTestTag = "bottom_nav_bar",
+                        moreSelected = currentTab in moreTabs,
+                        onAction = { a -> if (a == "market") showJobMarket = true else showMoreMenu = true },
                         onSelect = { viewModel.setTab(it) }
                     )
                 }
@@ -729,17 +745,17 @@ fun TekstilYoklamaApp(
                         val initialIdx = tabOrder.indexOf(initialState)
                         val targetIdx = tabOrder.indexOf(targetState)
                         val forward = targetIdx >= initialIdx
+                        // Sakin geçiş: hafif kayma + solma + çok az büyüme (abartısız)
+                        val ease = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(280, easing = androidx.compose.animation.core.FastOutSlowInEasing)
                         val slideIn = slideInHorizontally(
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioLowBouncy,
-                                stiffness = Spring.StiffnessMedium
-                            ),
-                            initialOffsetX = { fullWidth -> if (forward) fullWidth / 6 else -fullWidth / 6 }
-                        ) + fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMedium))
+                            animationSpec = ease,
+                            initialOffsetX = { fullWidth -> if (forward) fullWidth / 12 else -fullWidth / 12 }
+                        ) + fadeIn(animationSpec = androidx.compose.animation.core.tween(240, delayMillis = 40)) +
+                            androidx.compose.animation.scaleIn(initialScale = 0.985f, animationSpec = androidx.compose.animation.core.tween(280))
                         val slideOut = slideOutHorizontally(
-                            animationSpec = spring(stiffness = Spring.StiffnessMedium),
-                            targetOffsetX = { fullWidth -> if (forward) -fullWidth / 8 else fullWidth / 8 }
-                        ) + fadeOut(animationSpec = spring(stiffness = Spring.StiffnessMedium))
+                            animationSpec = ease,
+                            targetOffsetX = { fullWidth -> if (forward) -fullWidth / 16 else fullWidth / 16 }
+                        ) + fadeOut(animationSpec = androidx.compose.animation.core.tween(160))
                         slideIn togetherWith slideOut
                     },
                     label = "tab_transition"
@@ -762,6 +778,35 @@ fun TekstilYoklamaApp(
 
     // Yeni surum varsa uygulama icinden guncelleme penceresi
     AppUpdateAutoChecker()
+
+    if (showJobMarket) {
+        val companySettings by viewModel.companySettings.collectAsStateWithLifecycle()
+        com.example.ui.components.JobMarketDialog(companyName = companySettings.companyName, defaultPhone = "", onDismiss = { showJobMarket = false })
+    }
+    if (showMoreMenu) {
+        com.example.ui.components.MoreMenuSheet(
+            onPick = { s ->
+                showMoreMenu = false
+                when (s) {
+                    com.example.ui.components.AppShortcut.ATTENDANCE -> viewModel.setTab(AppNavTab.DAILY_ATTENDANCE)
+                    com.example.ui.components.AppShortcut.EMPLOYEES -> viewModel.setTab(AppNavTab.EMPLOYEES)
+                    com.example.ui.components.AppShortcut.SALARY -> viewModel.setTab(AppNavTab.SALARY_REPORT)
+                    com.example.ui.components.AppShortcut.PUANTAJ -> viewModel.setTab(AppNavTab.MONTHLY_PUANTAJ)
+                    com.example.ui.components.AppShortcut.FASON -> viewModel.setTab(AppNavTab.BATCH_PRODUCTION)
+                    com.example.ui.components.AppShortcut.SETTINGS -> viewModel.setTab(AppNavTab.SETTINGS)
+                    com.example.ui.components.AppShortcut.JOB_MARKET -> showJobMarket = true
+                    com.example.ui.components.AppShortcut.TUTORIAL -> viewModel.startOnboardingTutorial()
+                    com.example.ui.components.AppShortcut.PORTAL -> viewModel.openPortalSelection()
+                    else -> {
+                        // Araçlar ana sayfadaki pencerelerde açılır
+                        com.example.ui.components.AppActionBus.pending.value = s
+                        viewModel.setTab(AppNavTab.DASHBOARD)
+                    }
+                }
+            },
+            onDismiss = { showMoreMenu = false }
+        )
+    }
 
     if (showSubscriptionDialog) {
         SubscriptionManagementDialog(
