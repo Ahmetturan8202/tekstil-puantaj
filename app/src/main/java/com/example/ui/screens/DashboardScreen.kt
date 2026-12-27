@@ -419,7 +419,8 @@ fun DashboardScreen(
                 onEdit = { showShortcutEditor = true }
             )
         }
-        // ---------------------------------------------------------------- İletişim        item(key = "communication") {
+        // ---------------------------------------------------------------- İletişim
+        item(key = "communication") {
             CommunicationShortcuts(viewModel = viewModel)
         }
         // ---------------------------------------------------------------- Maaş günü hatırlatması
