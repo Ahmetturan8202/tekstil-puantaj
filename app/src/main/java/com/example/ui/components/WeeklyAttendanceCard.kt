@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.model.AttendanceEntity
 import com.example.data.model.AttendanceStatus
 import com.example.data.model.EmployeeEntity
@@ -112,7 +113,14 @@ fun WeeklyAttendanceCard(
             Spacer(Modifier.width(nameWidth))
             d.dayRates.forEach { rate ->
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-                    Text(rate?.let { "%$it" } ?: "–", style = MaterialTheme.typography.labelSmall, color = c.textSecondary, maxLines = 1)
+                    Text(
+                        rate?.let { "%$it" } ?: "–",
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.sp),
+                        color = c.textSecondary,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Visible
+                    )
                     Spacer(Modifier.height(2.dp))
                     val frac = ((rate ?: 0) / 100f).coerceIn(0.06f, 1f)
                     Box(
