@@ -299,6 +299,10 @@ fun AppRootNavigation(
         } catch (_: Exception) {}
     }
 
+    // Firma (mal diktiren) girişi: atölye rollerinden bağımsız, kendi panelini açar
+    val firmPrefs = remember { context.getSharedPreferences("firm_portal", android.content.Context.MODE_PRIVATE) }
+    var firmPortalOpen by remember { mutableStateOf(firmPrefs.getBoolean("open", false)) }
+
     Box(modifier = Modifier.fillMaxSize()) {
         val currentAccount = userAccount
         when {
@@ -306,9 +310,19 @@ fun AppRootNavigation(
             !firebaseSignedIn -> {
                 AuthScreen(viewModel = viewModel)
             }
+            firmPortalOpen -> {
+                com.example.ui.components.FirmPortalScreen(onExit = {
+                    firmPrefs.edit().putBoolean("open", false).apply()
+                    firmPortalOpen = false
+                    viewModel.openPortalSelection()
+                })
+            }
             // Portal Selection Screen (Ana Kapı): Shown after Google Sign-In before redirecting
             showPortalSelection || (authenticatedGoogleUser != null && currentAccount == null && !needsOnboarding) -> {
-                PortalSelectionScreen(viewModel = viewModel)
+                PortalSelectionScreen(viewModel = viewModel, onOpenFirmPortal = {
+                    firmPrefs.edit().putBoolean("open", true).apply()
+                    firmPortalOpen = true
+                })
             }
             // User chosen to create new account / onboarding for a specific role
             needsOnboarding -> {
@@ -448,14 +462,13 @@ private fun FloatingPillBottomBar(
             .testTag(barTestTag),
         contentAlignment = Alignment.Center
     ) {
-        // Kadife: alt menü koyu bordo kadife şerit, içinde kesikli dikiş; seçili sekme altın
+        // Sade: buzlu cam gibi açık hap menü, ince çizgi; seçili sekme mavi
         Surface(
             shape = FloatingNavShape,
-            color = if (appColors.isDark) appColors.surfaceContainerHigh else appColors.heroSurface,
-            shadowElevation = 12.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .stitchedBorder(Color.White.copy(alpha = 0.22f), cornerRadius = 17.dp, inset = 4.dp)
+            color = if (appColors.isDark) appColors.surfaceContainerHigh.copy(alpha = 0.96f) else Color.White.copy(alpha = 0.96f),
+            shadowElevation = 10.dp,
+            border = androidx.compose.foundation.BorderStroke(0.5.dp, appColors.outlineVariant),
+            modifier = Modifier.fillMaxWidth()
         ) {
             Row(
                 modifier = Modifier
@@ -467,12 +480,12 @@ private fun FloatingPillBottomBar(
                 items.forEach { item ->
                     val isSelected = selectedTab == item.tab
                     val indicator by animateColorAsState(
-                        targetValue = if (isSelected) appColors.energy else Color.Transparent,
+                        targetValue = if (isSelected) appColors.primaryContainer else Color.Transparent,
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                         label = "nav_indicator"
                     )
                     val tint by animateColorAsState(
-                        targetValue = if (isSelected) appColors.onEnergy else Color.White.copy(alpha = 0.85f),
+                        targetValue = if (isSelected) appColors.primary else appColors.textSecondary,
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                         label = "nav_tint"
                     )
@@ -505,7 +518,7 @@ private fun FloatingPillBottomBar(
                             // Alt menu yazisi buyuk yazi ayarindan etkilenmez, tasma olmaz
                             fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { 10.dp.toSp() },
                             lineHeight = with(androidx.compose.ui.platform.LocalDensity.current) { 13.dp.toSp() },
-                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                             color = tint,
                             maxLines = 1,
                             softWrap = false,
