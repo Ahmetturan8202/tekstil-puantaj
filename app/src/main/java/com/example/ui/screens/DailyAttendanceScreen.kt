@@ -204,7 +204,7 @@ fun DailyAttendanceScreen(
                             }
                             Button(
                                 onClick = completeAttendance,
-                                colors = ButtonDefaults.buttonColors(containerColor = c.energy, contentColor = c.onEnergy),
+                                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                                 shape = RoundedCornerShape(50),
                                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
                                 modifier = Modifier.defaultMinSize(minHeight = 52.dp).testTag("complete_and_notify_patron_btn")

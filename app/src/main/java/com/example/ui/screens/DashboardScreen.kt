@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.HelpOutline
@@ -138,6 +139,23 @@ fun DashboardScreen(
     var showMachines by remember { mutableStateOf(false) }
     var showLogbook by remember { mutableStateOf(false) }
     var showPieceCost by remember { mutableStateOf(false) }
+    var showJobMarket by remember { mutableStateOf(false) }
+    // Firmanın onayladığı ilanlar Fason listesine kendiliğinden eklenir
+    com.example.ui.components.AcceptedJobsImporter { r ->
+        val today = java.time.LocalDate.now().toString()
+        viewModel.addOrUpdateBatch(
+            com.example.data.model.JobBatchEntity(
+                batchCode = "ILN-" + r.listingId.take(5).uppercase(),
+                clientName = r.firmName,
+                itemName = r.listingTitle,
+                targetQuantity = r.quantity,
+                unitPrice = r.offerPrice,
+                startDate = today,
+                deadlineDate = r.deadline.ifBlank { today },
+                note = "İş ilanları üzerinden alındı"
+            )
+        )
+    }
     var toolsVersion by remember { mutableStateOf(0) }
     val monthLabel = remember(selectedYearMonth) {
         runCatching {
@@ -374,6 +392,25 @@ fun DashboardScreen(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     BigAction("Aylık çizelge", "Kim ayda kaç gün geldi (puantaj)", Icons.Default.CalendarMonth, c.primaryContainer, c.onPrimaryContainer, Modifier.weight(1f).testTag("home_action_puantaj")) { go(AppNavTab.MONTHLY_PUANTAJ) }
                     BigAction("Fason ve gider", "Gelen işler, gelir ve giderler", Icons.Default.Factory, c.tertiaryContainer, c.onTertiaryContainer, Modifier.weight(1f).testTag("home_action_batch")) { go(AppNavTab.BATCH_PRODUCTION) }
+                }
+                // İş ilanları: firmaların diktirmek istediği işler
+                Surface(
+                    onClick = { showJobMarket = true },
+                    shape = RoundedCornerShape(18.dp),
+                    color = c.primaryContainer,
+                    modifier = Modifier.fillMaxWidth().testTag("dashboard_job_market_button")
+                ) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(c.primary), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.Storefront, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(24.dp))
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("İş ilanları", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onPrimaryContainer)
+                            Text("Firmaların diktireceği işleri gör, yeni parti al", style = MaterialTheme.typography.bodySmall, color = c.onPrimaryContainer.copy(alpha = 0.8f))
+                        }
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.onPrimaryContainer)
+                    }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SmallAction("Makine bakımı", Icons.Default.Build, Modifier.weight(1f).testTag("dashboard_machines_button")) { showMachines = true }
@@ -814,6 +851,13 @@ fun DashboardScreen(
 
     if (showMachines) {
         com.example.ui.components.MachineMaintenanceDialog(onDismiss = { showMachines = false; toolsVersion++ })
+    }
+    if (showJobMarket) {
+        com.example.ui.components.JobMarketDialog(
+            companyName = settings.companyName,
+            defaultPhone = "",
+            onDismiss = { showJobMarket = false }
+        )
     }
     if (showPieceCost) {
         val salaries = monthlySummaries.map { it.employee.baseSalary }.filter { it > 0 }

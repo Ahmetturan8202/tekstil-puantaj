@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Engineering
 import androidx.compose.material.icons.filled.PrecisionManufacturing
 import androidx.compose.material.icons.filled.Security
@@ -73,7 +74,8 @@ import com.example.ui.viewmodel.AttendanceViewModel
 @Composable
 fun PortalSelectionScreen(
     viewModel: AttendanceViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenFirmPortal: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val appColors = LocalAppColors.current
@@ -218,6 +220,18 @@ fun PortalSelectionScreen(
                             }
                         }
                     }
+                )
+
+                PortalCard(
+                    title = "Firma",
+                    badge = "Mal diktirmek istiyorum",
+                    description = "Ürününüzün fotoğrafı ve özellikleriyle ilan verin, atölyeler size teklif versin.",
+                    icon = Icons.Default.Storefront,
+                    accentColor = appColors.onInfoContainer,
+                    badgeBgColor = appColors.infoContainer,
+                    testTag = "portal_btn_firma",
+                    enabled = !isChecking,
+                    onClick = onOpenFirmPortal
                 )
 
                 Spacer(Modifier.height(8.dp))
