@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.example.ui.components
 
 import android.content.Context
@@ -22,6 +24,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -144,8 +151,17 @@ private fun openMediaFile(context: Context, m: MediaPayload) {
 
 @Composable
 private fun FullScreen(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    // Pencere içinde sistem çubuğu boşlukları gelmeyebiliyor: ölçüyü uygulamanın kendi penceresinden alıp elle veriyoruz
+    val topInset = androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding().coerceAtLeast(28.dp)
+    val bottomInset = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(24.dp)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Surface(color = LocalAppColors.current.background, modifier = Modifier.fillMaxSize()) { Box(Modifier.padding(bottom = 6.dp)) { content() } }
+        Surface(color = LocalAppColors.current.background, modifier = Modifier.fillMaxSize()) {
+            Box(
+                Modifier
+                    .padding(top = topInset, bottom = bottomInset)
+                    .consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.systemBars)
+            ) { content() }
+        }
     }
 }
 
