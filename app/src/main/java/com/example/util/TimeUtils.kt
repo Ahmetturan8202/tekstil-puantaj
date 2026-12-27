@@ -177,9 +177,9 @@ object TimeUtils {
     }
 
     fun formatCurrency(amount: Double): String {
-        val format = NumberFormat.getCurrencyInstance(turkishLocale)
+        // Tüm uygulamada tek biçim: "36.521,10 ₺"
         return try {
-            format.format(amount)
+            NumberFormatUtils.formatCurrency(amount)
         } catch (e: Exception) {
             String.format(Locale.US, "%.2f ₺", amount)
         }
