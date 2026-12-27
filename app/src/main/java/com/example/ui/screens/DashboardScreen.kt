@@ -200,6 +200,36 @@ fun DashboardScreen(
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         viewModel.setTab(tab)
     }
+    var homeShortcuts by remember { mutableStateOf(com.example.ui.components.ShortcutStore.load(context)) }
+    var showShortcutEditor by remember { mutableStateOf(false) }
+    fun runShortcut(s: com.example.ui.components.AppShortcut) {
+        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+        when (s) {
+            com.example.ui.components.AppShortcut.ATTENDANCE -> viewModel.setTab(AppNavTab.DAILY_ATTENDANCE)
+            com.example.ui.components.AppShortcut.EMPLOYEES -> viewModel.setTab(AppNavTab.EMPLOYEES)
+            com.example.ui.components.AppShortcut.SALARY -> viewModel.setTab(AppNavTab.SALARY_REPORT)
+            com.example.ui.components.AppShortcut.PUANTAJ -> viewModel.setTab(AppNavTab.MONTHLY_PUANTAJ)
+            com.example.ui.components.AppShortcut.FASON -> viewModel.setTab(AppNavTab.BATCH_PRODUCTION)
+            com.example.ui.components.AppShortcut.JOB_MARKET -> showJobMarket = true
+            com.example.ui.components.AppShortcut.MACHINES -> showMachines = true
+            com.example.ui.components.AppShortcut.LOGBOOK -> showLogbook = true
+            com.example.ui.components.AppShortcut.PIECE_COST -> showPieceCost = true
+            com.example.ui.components.AppShortcut.MONTH_SUMMARY -> com.example.ui.components.shareText(
+                context,
+                com.example.ui.components.buildMonthEndSummary(settings.companyName, "$monthLabel ${selectedYearMonth.take(4)}", monthlySummaries),
+                "Ay sonu özetini paylaş"
+            )
+            com.example.ui.components.AppShortcut.SETTINGS -> viewModel.setTab(AppNavTab.SETTINGS)
+            com.example.ui.components.AppShortcut.TUTORIAL -> viewModel.startOnboardingTutorial()
+            com.example.ui.components.AppShortcut.REFERRAL -> showReferralDialog = true
+            com.example.ui.components.AppShortcut.PORTAL -> viewModel.openPortalSelection()
+        }
+    }
+    // Alt menüdeki "Daha fazla"dan gelen araç isteği
+    val pendingAction by com.example.ui.components.AppActionBus.pending.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(pendingAction) {
+        pendingAction?.let { com.example.ui.components.AppActionBus.pending.value = null; runShortcut(it) }
+    }
 
     LazyColumn(
         modifier = modifier
@@ -381,62 +411,15 @@ fun DashboardScreen(
             }
         }
 
-        // ---------------------------------------------------------------- Ne yapmak istiyorsunuz?
+        // ---------------------------------------------------------------- Kısayollar (kişiye göre düzenlenebilir)
         item(key = "main_actions") {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Ne yapmak istiyorsunuz?", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.textPrimary, modifier = Modifier.padding(start = 4.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BigAction("Personel", "İşçi ekle, bilgilerini düzenle", Icons.Default.People, c.infoContainer, c.onInfoContainer, Modifier.weight(1f).testTag("home_action_employees")) { go(AppNavTab.EMPLOYEES) }
-                    BigAction("Maaşlar", "Maaşı hesapla, ödendi işaretle", Icons.Default.Payments, c.secondaryContainer, c.onSecondaryContainer, Modifier.weight(1f).testTag("home_action_salary")) { go(AppNavTab.SALARY_REPORT) }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BigAction("Aylık çizelge", "Kim ayda kaç gün geldi (puantaj)", Icons.Default.CalendarMonth, c.primaryContainer, c.onPrimaryContainer, Modifier.weight(1f).testTag("home_action_puantaj")) { go(AppNavTab.MONTHLY_PUANTAJ) }
-                    BigAction("Fason ve gider", "Gelen işler, gelir ve giderler", Icons.Default.Factory, c.tertiaryContainer, c.onTertiaryContainer, Modifier.weight(1f).testTag("home_action_batch")) { go(AppNavTab.BATCH_PRODUCTION) }
-                }
-                // İş ilanları: firmaların diktirmek istediği işler
-                Surface(
-                    onClick = { showJobMarket = true },
-                    shape = RoundedCornerShape(18.dp),
-                    color = c.primaryContainer,
-                    modifier = Modifier.fillMaxWidth().testTag("dashboard_job_market_button")
-                ) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(c.primary), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Storefront, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(24.dp))
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("İş ilanları", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.onPrimaryContainer)
-                            Text("Firmaların diktireceği işleri gör, yeni parti al", style = MaterialTheme.typography.bodySmall, color = c.onPrimaryContainer.copy(alpha = 0.8f))
-                        }
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.onPrimaryContainer)
-                    }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SmallAction("Makine bakımı", Icons.Default.Build, Modifier.weight(1f).testTag("dashboard_machines_button")) { showMachines = true }
-                    SmallAction("Atölye defteri", Icons.Default.Book, Modifier.weight(1f).testTag("dashboard_logbook_button")) { showLogbook = true }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SmallAction("Ay sonu özetini paylaş", Icons.Default.Share, Modifier.weight(1f).testTag("dashboard_month_summary_button")) {
-                        com.example.ui.components.shareText(
-                            context,
-                            com.example.ui.components.buildMonthEndSummary(settings.companyName, "$monthLabel ${selectedYearMonth.take(4)}", monthlySummaries),
-                            "Ay sonu özetini paylaş"
-                        )
-                    }
-                    SmallAction("Parça maliyeti", Icons.Default.Calculate, Modifier.weight(1f).testTag("dashboard_piece_cost_button")) { showPieceCost = true }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SmallAction("Nasıl kullanılır?", Icons.Default.HelpOutline, Modifier.weight(1f).testTag("dashboard_tutorial_button")) { viewModel.startOnboardingTutorial() }
-                    SmallAction("Ayarlar", Icons.Default.Settings, Modifier.weight(1f).testTag("dashboard_settings_button")) { go(AppNavTab.SETTINGS) }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SmallAction("Giriş türünü değiştir", Icons.Default.SwapHoriz, Modifier.weight(1f).testTag("dashboard_portal_button")) { viewModel.openPortalSelection() }
-                    SmallAction("Davet et, kazan", Icons.Default.CardGiftcard, Modifier.weight(1f).testTag("dashboard_referral_campaign_button")) { showReferralDialog = true }
-                }
-            }
-        }        // ---------------------------------------------------------------- İletişim
-        item(key = "communication") {
+            com.example.ui.components.ShortcutGrid(
+                shortcuts = homeShortcuts,
+                onClick = { runShortcut(it) },
+                onEdit = { showShortcutEditor = true }
+            )
+        }
+        // ---------------------------------------------------------------- İletişim        item(key = "communication") {
             CommunicationShortcuts(viewModel = viewModel)
         }
         // ---------------------------------------------------------------- Maaş günü hatırlatması
@@ -865,6 +848,13 @@ fun DashboardScreen(
             defaultWorkers = monthlySummaries.size,
             defaultAvgSalary = if (salaries.isEmpty()) 0.0 else salaries.average(),
             onDismiss = { showPieceCost = false }
+        )
+    }
+    if (showShortcutEditor) {
+        com.example.ui.components.ShortcutEditSheet(
+            current = homeShortcuts,
+            onSave = { homeShortcuts = it; com.example.ui.components.ShortcutStore.save(context, it); showShortcutEditor = false },
+            onDismiss = { showShortcutEditor = false }
         )
     }
     if (showLogbook) {
