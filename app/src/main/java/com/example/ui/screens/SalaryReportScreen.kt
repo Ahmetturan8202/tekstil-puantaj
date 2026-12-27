@@ -229,9 +229,9 @@ fun SalaryReportScreen(
                     }
                 }
                 AppCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
-                    KeyValueRow("Kesintiler", "−${NumberFormatUtils.formatCurrency(totalDeductions)}", valueColor = c.statusAbsentFg)
-                    KeyValueRow("Fazla mesai", "+${NumberFormatUtils.formatCurrency(totalOvertimePay)}", valueColor = c.statusPresentFg)
-                    KeyValueRow("Avanslar", "−${NumberFormatUtils.formatCurrency(totalAdvances)}", valueColor = c.statusLateFg)
+                    KeyValueRow("Kesintiler", (if (totalDeductions > 0.004) "−" else "") + NumberFormatUtils.formatCurrency(totalDeductions), valueColor = if (totalDeductions > 0.004) c.statusAbsentFg else c.textSecondary)
+                    KeyValueRow("Fazla mesai", (if (totalOvertimePay > 0.004) "+" else "") + NumberFormatUtils.formatCurrency(totalOvertimePay), valueColor = if (totalOvertimePay > 0.004) c.statusPresentFg else c.textSecondary)
+                    KeyValueRow("Avanslar", (if (totalAdvances > 0.004) "−" else "") + NumberFormatUtils.formatCurrency(totalAdvances), valueColor = if (totalAdvances > 0.004) c.statusLateFg else c.textSecondary)
                 }
             }
         }

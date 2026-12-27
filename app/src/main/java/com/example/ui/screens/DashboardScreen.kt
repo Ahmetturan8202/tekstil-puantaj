@@ -315,7 +315,7 @@ fun DashboardScreen(
                 Text(
                     if (totalActive == 0) "Henüz aktif personel yok"
                     else if (markedToday >= totalActive) "Yoklama tamamlandı"
-                    else "Yoklaması alınmayan: ${totalActive - markedToday} kişi",
+                    else "İşaretlenen $markedToday / $totalActive · ${totalActive - markedToday} kişi henüz işaretlenmedi (şimdilik \"geldi\" sayılıyor)",
                     style = MaterialTheme.typography.bodySmall,
                     color = c.onHeroMuted
                 )
