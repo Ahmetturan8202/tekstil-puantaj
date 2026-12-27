@@ -401,7 +401,7 @@ fun AuthScreen(
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Google hesabınızla devam edin", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = appColors.textPrimary)
                     Text(
-                        "Şifre gerekmez. Rolünüzü (patron, usta, muhasebeci) bir sonraki adımda seçersiniz.",
+                        "Şifre gerekmez. Rolünüzü (patron, usta, muhasebeci, firma) bir sonraki adımda seçersiniz.",
                         style = MaterialTheme.typography.bodySmall,
                         color = appColors.textSecondary
                     )

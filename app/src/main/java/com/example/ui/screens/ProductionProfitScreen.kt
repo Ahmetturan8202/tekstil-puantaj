@@ -146,7 +146,7 @@ fun ProductionProfitScreen(
     val summary by viewModel.monthlyFinancialSummary.collectAsStateWithLifecycle()
     val allBatches by viewModel.batchesWithProgress.collectAsStateWithLifecycle()
     val planned = allBatches.filter { !it.isCompleted }.sumOf { it.batch.targetQuantity }
-    val live = com.example.ui.components.computeLivePieceCost(summary.totalAllExpenses, summary.totalPiecesProducedThisMonth, planned)
+    val live = com.example.ui.components.LivePieceCostBase(summary.totalAllExpenses, summary.totalPiecesProducedThisMonth, planned)
     androidx.compose.runtime.CompositionLocalProvider(com.example.ui.components.LocalLivePieceCost provides live) {
         ProductionProfitScreenContent(viewModel, modifier)
     }
@@ -1845,14 +1845,16 @@ fun AddEditJobBatchDialog(
                         value = targetQuantityStr,
                         onValueChange = { targetQuantityStr = it.filter { ch -> ch.isDigit() } },
                         label = { Text("Toplam Adet") },
+                        visualTransformation = com.example.util.ThousandsTransformation,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
                         value = unitPriceStr,
-                        onValueChange = { unitPriceStr = it.replace(',', '.') },
+                        onValueChange = { v -> val s = v.replace(',', '.').filter { it.isDigit() || it == '.' }; if (s.count { it == '.' } <= 1) unitPriceStr = s },
                         label = { Text("Fason Birim (₺)") },
+                        visualTransformation = com.example.util.ThousandsTransformation,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -1881,7 +1883,7 @@ fun AddEditJobBatchDialog(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                 }
-                com.example.ui.components.LivePieceCostRow(unitPrice = price, quantity = qty, showExplanation = true)
+                com.example.ui.components.LivePieceCostRow(unitPrice = price, quantity = qty, showExplanation = true, extraPlanned = if (batchToEdit == null) qty else 0)
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2043,6 +2045,7 @@ fun AddDailyOutputDialog(
                     value = quantityStr,
                     onValueChange = { quantityStr = it.filter { ch -> ch.isDigit() } },
                     label = { Text("Bugün Çıkan Adet") },
+                    visualTransformation = com.example.util.ThousandsTransformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -2370,8 +2373,9 @@ fun AddEditExpenseDialog(
 
                 OutlinedTextField(
                     value = amountStr,
-                    onValueChange = { amountStr = it.replace(',', '.') },
+                    onValueChange = { v -> val s = v.replace(',', '.').filter { it.isDigit() || it == '.' }; if (s.count { it == '.' } <= 1) amountStr = s },
                     label = { Text("Tutar (₺)") },
+                    visualTransformation = com.example.util.ThousandsTransformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()

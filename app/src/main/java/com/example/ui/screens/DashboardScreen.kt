@@ -898,7 +898,7 @@ private fun HeroChip(text: String) {
 @Composable
 private fun BigAction(title: String, subtitle: String, icon: ImageVector, bg: Color, fg: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = LocalAppColors.current
-    // Kadife: renkli kumaş etiketi gibi kart — üstte renkli şerit, köşeli ikon rozeti, tırnaklı başlık
+    // Sade: düz kart, renkli ikon rozeti, sakin başlık
     Surface(
         onClick = onClick,
         shape = CardShape,
@@ -907,8 +907,7 @@ private fun BigAction(title: String, subtitle: String, icon: ImageVector, bg: Co
         modifier = modifier.defaultMinSize(minHeight = 132.dp)
     ) {
         Column {
-            Box(Modifier.fillMaxWidth().height(5.dp).background(fg.copy(alpha = 0.85f)))
-            Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 14.dp)) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
             Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(bg), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = fg, modifier = Modifier.size(25.dp))
             }
