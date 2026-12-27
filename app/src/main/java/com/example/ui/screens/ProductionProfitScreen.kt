@@ -142,6 +142,21 @@ fun ProductionProfitScreen(
     viewModel: AttendanceViewModel,
     modifier: Modifier = Modifier
 ) {
+    // Parça başı maliyet: ayın güncel giderleri / üretilen adet (canlı hesaplanır)
+    val summary by viewModel.monthlyFinancialSummary.collectAsStateWithLifecycle()
+    val allBatches by viewModel.batchesWithProgress.collectAsStateWithLifecycle()
+    val planned = allBatches.filter { !it.isCompleted }.sumOf { it.batch.targetQuantity }
+    val live = com.example.ui.components.computeLivePieceCost(summary.totalAllExpenses, summary.totalPiecesProducedThisMonth, planned)
+    androidx.compose.runtime.CompositionLocalProvider(com.example.ui.components.LocalLivePieceCost provides live) {
+        ProductionProfitScreenContent(viewModel, modifier)
+    }
+}
+
+@Composable
+private fun ProductionProfitScreenContent(
+    viewModel: AttendanceViewModel,
+    modifier: Modifier = Modifier
+) {
     val selectedYearMonth by viewModel.selectedYearMonth.collectAsStateWithLifecycle()
     val batchesWithProgress by viewModel.batchesWithProgress.collectAsStateWithLifecycle()
     val incomes by viewModel.incomesForMonth.collectAsStateWithLifecycle()
@@ -668,6 +683,12 @@ fun JobBatchCard(
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            com.example.ui.components.LivePieceCostRow(
+                unitPrice = batch.unitPrice,
+                quantity = (batch.targetQuantity - batchProgress.totalProduced).coerceAtLeast(0).let { if (it == 0) batch.targetQuantity else it }
+            )
 
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -1860,6 +1881,8 @@ fun AddEditJobBatchDialog(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                 }
+                com.example.ui.components.LivePieceCostRow(unitPrice = price, quantity = qty, showExplanation = true)
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
