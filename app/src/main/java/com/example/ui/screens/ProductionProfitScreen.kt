@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
 import com.example.ui.theme.LocalAppColors
 
 import androidx.compose.animation.AnimatedVisibility
@@ -177,9 +180,32 @@ private fun ProductionProfitScreenContent(
     var showAddExpenseDialog by remember { mutableStateOf(false) }
     var editingExpense by remember { mutableStateOf<ExpenseEntity?>(null) }
 
+    // Üst kısım (başlık, ay, sekmeler) liste kaydırılınca yukarı kayar, geri kaydırınca geri gelir
+    var headerHeight by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    var headerOffset by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val headerScroll = remember {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                val next = (headerOffset + available.y).coerceIn(-headerHeight.toFloat(), 0f)
+                val used = next - headerOffset
+                headerOffset = next
+                return androidx.compose.ui.geometry.Offset(0f, used)
+            }
+        }
+    }
     Column(
         modifier = modifier.fillMaxSize()
+            .nestedScroll(headerScroll)
+            .clipToBounds()
     ) {
+      Column(
+        Modifier.layout { measurable, constraints ->
+            val p = measurable.measure(constraints.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+            if (headerHeight != p.height) headerHeight = p.height
+            val off = kotlin.math.round(headerOffset).toInt()
+            layout(p.width, (p.height + off).coerceAtLeast(0)) { p.place(0, off) }
+        }
+      ) {
         // Başlık + ay seçici + segmentli alt sekmeler
         com.example.ui.components.ScreenHeader(title = "Fason ve gider", subtitle = "Gelen işler, gelir, gider ve kâr", help = "Fason: başka firmadan aldığınız işlerdir (parti).\n\n• Yeni bir iş gelince parti olarak ekleyin, kaç adet ve kaç liradan olduğunu yazın.\n• Her gün ne kadar ürettiğinizi girin.\n• Firmadan para aldıkça gelir olarak kaydedin.\n• Kira, elektrik gibi masrafları gider olarak ekleyin.\n\nUygulama ayın sonunda ne kadar kâr ettiğinizi hesaplar.")
         com.example.ui.components.PeriodSwitcher(
@@ -235,6 +261,7 @@ private fun ProductionProfitScreenContent(
             }
         }
         Spacer(modifier = Modifier.height(6.dp))
+      }
 
         // Sub-Tab Content
         when (selectedSubTab) {
@@ -1787,6 +1814,7 @@ fun AddEditJobBatchDialog(
         Card(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
+                .padding(top = 20.dp, bottom = 40.dp)
                 .verticalScroll(rememberScrollState()),
             shape = MaterialTheme.shapes.large,
             colors = CardDefaults.cardColors(containerColor = SurfaceSleek)
