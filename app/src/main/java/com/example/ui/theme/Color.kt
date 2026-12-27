@@ -285,7 +285,9 @@ val DarkAppExtendedColors = AppExtendedColors(
     energy = Color(0xFFFFFFFF),
     onEnergy = Color(0xFF0062CC),
     stitch = LineVariantDark
-)val LocalAppColors = staticCompositionLocalOf { LightAppExtendedColors }
+)
+
+val LocalAppColors = staticCompositionLocalOf { LightAppExtendedColors }
 
 // -----------------------------------------------------------------------------
 // Temaya bağlı isimli erişimciler (mevcut ekranların tamamı bunları kullanır)
