@@ -88,10 +88,10 @@ private data class VideoScene(
     val content: @Composable (progress: Float) -> Unit
 )
 
-private val VideoBgTop = Color(0xFF5A1430)
-private val VideoBgBottom = Color(0xFF16070C)
-private val Neon = Color(0xFFE9B949)
-private val Violet = Color(0xFFFFB1C4)
+private val VideoBgTop = Color(0xFF1C1C1E)
+private val VideoBgBottom = Color(0xFF000000)
+private val Neon = Color(0xFF2997FF)
+private val Violet = Color(0xFF9FD0FF)
 private val GreenOk = Color(0xFF3DDC84)
 private val Orange = Color(0xFFFFB347)
 private val RedAlert = Color(0xFFFF6B6B)
@@ -290,7 +290,7 @@ fun TutorialVideoDialog(
                         fontSize = 29.sp,
                         lineHeight = 34.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -332,7 +332,7 @@ fun TutorialVideoDialog(
                     Spacer(Modifier.height(12.dp))
                     Button(
                         onClick = onFinished,
-                        colors = ButtonDefaults.buttonColors(containerColor = Neon, contentColor = Color(0xFF261A00)),
+                        colors = ButtonDefaults.buttonColors(containerColor = Neon, contentColor = Color.White),
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier.fillMaxWidth().height(54.dp).testTag("tutorial_video_start")
                     ) {
@@ -713,7 +713,7 @@ private fun NewToolsScene(p: Float) {
                 .padding(16.dp)
         ) {
             Text("Haftanın dokusu", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+                fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif)
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 days.forEach { d ->

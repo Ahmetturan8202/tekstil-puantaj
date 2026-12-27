@@ -142,9 +142,9 @@ fun AppUpdateDialog(
     AlertDialog(
         onDismissRequest = { if (!downloading) onDismiss() },
         icon = {
-            Surface(shape = CircleShape, color = c.energy, modifier = Modifier.size(56.dp)) {
+            Surface(shape = CircleShape, color = c.primary, modifier = Modifier.size(56.dp)) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.SystemUpdate, null, tint = c.onEnergy, modifier = Modifier.size(28.dp))
+                    Icon(Icons.Default.SystemUpdate, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(28.dp))
                 }
             }
         },

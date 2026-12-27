@@ -101,9 +101,9 @@ fun AppCard(
         label = "app_card_press"
     )
     val m = modifier.graphicsLayer { scaleX = scale; scaleY = scale }
-    // Kadife: açık temada kağıt kart hissi için ince kenar çizgisi
+    // Sade: kartlar çizgisiz; beyaz kart açık gri zeminde kendiliğinden ayrılır
     val c = LocalAppColors.current
-    val border = border ?: if (!c.isDark && containerColor == c.surfaceContainer) BorderStroke(1.dp, c.outlineVariant) else null
+    val border = border
     if (onClick != null) {
         Surface(
             onClick = onClick,
@@ -325,8 +325,8 @@ fun ShimmerCardSkeleton(modifier: Modifier = Modifier, height: Dp = 96.dp) {
 }
 
 /**
- * Hero yüzeyi (Kadife): koyu bordo gradyan + hafif "dimi" (twill) dokusu +
- * kenardan içeride kesikli "dikiş" çizgisi. Panelin ana kartı ve ekran üstleri için.
+ * Hero yüzeyi (Sade): sakin mavi, çok hafif gradyan; süs ve doku yok.
+ * Panelin ana kartı ve ekran üstleri için.
  */
 @Composable
 fun HeroSurface(
@@ -340,57 +340,14 @@ fun HeroSurface(
         modifier
             .clip(shape)
             .background(Brush.linearGradient(listOf(c.heroSurface, c.heroSurfaceEnd), start = Offset(0f, 0f), end = Offset(900f, 700f)))
-            .drawBehind {
-                // Dimi dokusu: çok hafif çapraz iplik çizgileri
-                val step = 18.dp.toPx()
-                val stroke = 1.dp.toPx()
-                var x = -size.height
-                while (x < size.width) {
-                    drawLine(
-                        color = Color.White.copy(alpha = 0.045f),
-                        start = Offset(x, size.height),
-                        end = Offset(x + size.height, 0f),
-                        strokeWidth = stroke
-                    )
-                    x += step
-                }
-            }
-            .drawWithContent {
-                drawContent()
-                // Dikiş: kenardan 7dp içeride kesikli çizgi
-                val inset = 7.dp.toPx()
-                drawRoundRect(
-                    color = Color.White.copy(alpha = 0.30f),
-                    topLeft = Offset(inset, inset),
-                    size = androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(20.dp.toPx(), 20.dp.toPx()),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(
-                        width = 1.3.dp.toPx(),
-                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(9.dp.toPx(), 6.dp.toPx()))
-                    )
-                )
-            }
             .padding(contentPadding),
         content = content
     )
 }
 
-/** Kartlar için kesikli dikiş çizgisi (Kadife). Kenardan [inset] kadar içeride. */
-fun Modifier.stitchedBorder(color: Color, cornerRadius: Dp = 16.dp, inset: Dp = 6.dp): Modifier =
-    this.drawWithContent {
-        drawContent()
-        val i = inset.toPx()
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(i, i),
-            size = androidx.compose.ui.geometry.Size(size.width - i * 2, size.height - i * 2),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius.toPx(), cornerRadius.toPx()),
-            style = androidx.compose.ui.graphics.drawscope.Stroke(
-                width = 1.2.dp.toPx(),
-                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))
-            )
-        )
-    }
+/** Eski "Kadife" dikiş çizgisi. Sade tasarımda süs yok: hiçbir şey çizmez (uyumluluk için duruyor). */
+@Suppress("UNUSED_PARAMETER")
+fun Modifier.stitchedBorder(color: Color, cornerRadius: Dp = 16.dp, inset: Dp = 6.dp): Modifier = this
 
 // -----------------------------------------------------------------------------
 // Ortak parçalar
@@ -417,8 +374,6 @@ fun ScreenHeader(
                 Spacer(Modifier.height(2.dp))
             }
             Text(title, style = MaterialTheme.typography.headlineLarge, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            // Kadife: başlığın altında altın "etiket şeridi"
-            Box(Modifier.padding(top = 4.dp).size(width = 34.dp, height = 4.dp).clip(PillShape).background(c.energy))
         }
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (!help.isNullOrBlank()) {

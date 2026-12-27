@@ -126,7 +126,7 @@ fun WeeklyAttendanceCard(
                     Box(
                         Modifier.width(14.dp).fillMaxHeight(frac * 0.62f)
                             .clip(RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp))
-                            .background(if (rate == null) c.surfaceContainerHigh else if (rate >= 90) c.primary else if (rate >= 70) c.energy else c.statusAbsentFg)
+                            .background(if (rate == null) c.surfaceContainerHigh else if (rate >= 90) c.primary else if (rate >= 70) c.accentAmber else c.statusAbsentFg)
                     )
                 }
             }
@@ -188,7 +188,7 @@ private fun cellColor(cell: DayCell): Color {
     val c = LocalAppColors.current
     return when (cell) {
         DayCell.PRESENT -> c.primary
-        DayCell.LATE -> c.energy
+        DayCell.LATE -> c.accentAmber
         DayCell.ABSENT -> c.statusAbsentFg
         DayCell.LEAVE -> c.info
         DayCell.NONE -> c.surfaceContainerHigh

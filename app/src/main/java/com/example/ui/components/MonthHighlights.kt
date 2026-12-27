@@ -53,8 +53,8 @@ fun StarOfMonthCard(summaries: List<MonthlyEmployeeSummary>, monthLabel: String,
     val onTime = star.daysLate + star.daysEarlyLeave == 0
     AppCard(modifier = modifier.fillMaxWidth().testTag("star_of_month_card")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(c.energy), contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.EmojiEvents, null, tint = c.onEnergy, modifier = Modifier.size(26.dp))
+            Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(c.goldBadgeBg), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.EmojiEvents, null, tint = c.goldBadgeFg, modifier = Modifier.size(26.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
