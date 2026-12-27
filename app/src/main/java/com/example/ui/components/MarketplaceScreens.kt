@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -151,15 +153,36 @@ private fun openMediaFile(context: Context, m: MediaPayload) {
 
 @Composable
 private fun FullScreen(onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    // Pencere içinde sistem çubuğu boşlukları gelmeyebiliyor: ölçüyü uygulamanın kendi penceresinden alıp elle veriyoruz
-    val topInset = androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding().coerceAtLeast(28.dp)
-    val bottomInset = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().coerceAtLeast(24.dp)
+    // Bazı telefonlarda pencere ekrandan taşıyor. Ekranda gerçekten görünen alanı ölçüp
+    // üstten ve alttan taşan kısım kadar boşluk veriyoruz (klavye açılınca da yeniden ölçülür).
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val view = androidx.compose.ui.platform.LocalView.current
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        var padTop by remember { mutableStateOf(0) }
+        var padBottom by remember { mutableStateOf(0) }
+        androidx.compose.runtime.DisposableEffect(view) {
+            val measure = {
+                val r = android.graphics.Rect()
+                view.getWindowVisibleDisplayFrame(r)
+                val loc = IntArray(2)
+                view.getLocationOnScreen(loc)
+                val top = (r.top - loc[1]).coerceAtLeast(0)
+                val bottom = (loc[1] + view.height - r.bottom).coerceAtLeast(0)
+                if (view.height > 0) { padTop = top; padBottom = bottom }
+            }
+            val listener = android.view.ViewTreeObserver.OnGlobalLayoutListener { measure() }
+            view.viewTreeObserver.addOnGlobalLayoutListener(listener)
+            measure()
+            onDispose { view.viewTreeObserver.removeOnGlobalLayoutListener(listener) }
+        }
         Surface(color = LocalAppColors.current.background, modifier = Modifier.fillMaxSize()) {
             Box(
                 Modifier
-                    .padding(top = topInset, bottom = bottomInset)
-                    .consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.systemBars)
+                    .padding(
+                        top = with(density) { padTop.toDp() }.coerceAtLeast(8.dp),
+                        bottom = with(density) { padBottom.toDp() } + 12.dp
+                    )
+                    .consumeWindowInsets(androidx.compose.foundation.layout.WindowInsets.systemBars.union(androidx.compose.foundation.layout.WindowInsets.ime))
             ) { content() }
         }
     }
